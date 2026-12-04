@@ -8,7 +8,7 @@ const areas = [
   { title: 'Showroom', image: images.areaShowroom, text: 'Cars on display under one roof, with a reception desk and seating to talk through a purchase.', to: '/showroom', cta: 'Browse the showroom' },
   { title: 'Service & repair bay', image: images.areaService, text: 'Lifts, tool stations and marked bays for servicing, diagnostics and repairs.', to: '/workshop', cta: 'Inside the workshop' },
   { title: 'Auto customization', image: images.areaCustomization, text: 'A dedicated space for wraps, styling and performance work, with finishes on hand to compare.', to: '/configurator', cta: 'Try the 3D configurator' },
-  { title: 'Parts warehouse', image: images.areaParts, text: 'Wheels, tyres and parts stored on site and organized by aisle.', to: '/services', cta: 'See our services' },
+  { title: 'Parts warehouse', image: images.areaParts, text: 'Wheels, tires and parts stored on site and organized by aisle.', to: '/services', cta: 'See our services' },
   { title: 'Customer lounge', image: images.areaLounge, text: 'A comfortable place to wait while your vehicle is in the workshop.', to: '/contact', cta: 'Plan a visit' },
 ]
 

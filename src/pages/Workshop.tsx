@@ -20,7 +20,7 @@ const facilities = [
 
 const activities = [
   'Scheduled servicing and oil changes',
-  'Brake, tyre and suspension work',
+  'Brake, tire and suspension work',
   'Clutch, transmission and drivetrain repairs',
   'Cooling, exhaust and electrical repairs',
   'Pre-sale preparation of showroom vehicles',

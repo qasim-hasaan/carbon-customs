@@ -1,4 +1,5 @@
 export type VehicleCategory = 'car' | 'motorcycle'
+export type VehicleSegment = 'sports' | 'suv' | 'sedan' | 'motorcycle'
 export type Availability = 'available' | 'reserved' | 'sold' | 'incoming'
 
 export interface VehicleSpecifications {
@@ -7,7 +8,7 @@ export interface VehicleSpecifications {
   torqueNm: number
   transmission: string
   drivetrain: string
-  fuel: 'Petrol' | 'Diesel' | 'Hybrid' | 'Electric'
+  fuel: 'Gasoline' | 'Diesel' | 'Hybrid' | 'Electric'
   bodyStyle: string
   exteriorColor: string
   interiorColor?: string
@@ -28,7 +29,8 @@ export interface Vehicle {
   trim?: string
   year: number
   category: VehicleCategory
-  /** Stored in kilometres. */
+  segment: VehicleSegment
+  /** Stored in kilometers. */
   mileageKm: number
   pricing: VehiclePricing
   availability: Availability
@@ -36,9 +38,16 @@ export interface Vehicle {
   description: string
   features: string[]
   featured: boolean
-  image?: string
-  imageSrcSet?: string
-  imageCredit?: PhotoCredit
+  /** Filled in by vehicleService from config/images.ts; the first photo is the cover. */
+  photos?: VehiclePhoto[]
+}
+
+export interface VehiclePhoto {
+  src: string
+  srcSet: string
+  /** What the photo shows, e.g. 'front three-quarter view'. */
+  view: string
+  credit: PhotoCredit
 }
 
 /** Attribution for a licensed photo (Creative Commons requires author, license and source). */
@@ -51,7 +60,7 @@ export interface PhotoCredit {
   sourceUrl: string
 }
 
-export type ServiceCategory = 'service' | 'custom' | 'care'
+export type ServiceCategory = 'service' | 'performance' | 'styling'
 
 export interface WorkshopService {
   id: string
@@ -60,6 +69,7 @@ export interface WorkshopService {
   /** Key into the UI icon map (components/ServiceIcon). */
   icon: string
   summary: string
+  benefits: string[]
   includes: string[]
   appliesTo: VehicleCategory[]
 }
@@ -76,9 +86,13 @@ export interface Inquiry {
   name: string
   email: string
   phone?: string
+  /** Inquiry category, e.g. 'Book a service'. */
+  topic: string
   subject: string
   message: string
   vehicleId?: string
+  /** Preferred appointment date, YYYY-MM-DD. */
+  preferredDate?: string
 }
 
 export type AppointmentStatus = 'requested' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled'

@@ -1,6 +1,7 @@
 import { ArrowRight, Car, Paintbrush, Wrench } from 'lucide-react'
-import type { CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
+import { CarStage } from '../components/CarStage'
 import { CtaSection } from '../components/CtaSection'
 import { FacilityTour } from '../components/FacilityTour'
 import { Seo } from '../components/Seo'
@@ -8,17 +9,21 @@ import { SectionHeading } from '../components/SectionHeading'
 import { ServiceIcon } from '../components/ServiceIcon'
 import { SmartImage } from '../components/SmartImage'
 import { SplitText } from '../components/SplitText'
+import { StatsBand } from '../components/StatsBand'
+import { TeamSection } from '../components/TeamSection'
 import { LoadError, Loading } from '../components/StatusMessage'
 import { VehicleCard } from '../components/VehicleCard'
 import { images } from '../config/images'
 import { useAsync } from '../hooks/useAsync'
 import { getFeaturedVehicles } from '../services/vehicleService'
 import { getWorkshopServices } from '../services/workshopService'
+import { carModel } from '../config/images'
+import { parseBuild } from '../lib/configurator'
 
 const pillars = [
-  { icon: Car, title: 'Showroom', text: 'Selected cars and motorcycles, inspected in our own workshop before they are listed.' },
-  { icon: Wrench, title: 'Workshop', text: 'Maintenance, diagnostics and repairs for the vehicles we sell and the ones you already own.' },
-  { icon: Paintbrush, title: 'Customization', text: 'Styling, performance and personal details, planned with you and fitted in-house.' },
+  { icon: Car, title: 'Showroom', text: 'Supercars, performance SUVs, sedans and superbikes, each through our 120-point inspection before it is listed.' },
+  { icon: Wrench, title: 'Engineering', text: 'Manufacturer-level diagnostics, servicing and dyno-validated performance work for cars and motorcycles.' },
+  { icon: Paintbrush, title: 'Studio', text: 'Carbon fiber, wraps, paint protection film and ceramic coatings, finished in a dust-controlled studio.' },
 ]
 
 const delay = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
@@ -31,7 +36,7 @@ export default function Home() {
 
   return (
     <>
-      <Seo description="Carbon Customs sells, services and customizes cars and motorcycles. Browse the showroom, book workshop work or plan a custom build in our 3D configurator." />
+      <Seo description="Carbon Customs: premium sports cars, SUVs and superbikes, performance engineering, customization and protection in Tempe, Arizona. Explore the inventory or build your car in 3D." />
       {/* Layers: photo drifts down, text drifts up and fades as you scroll away. */}
       <section className="relative flex min-h-[calc(100svh-4rem)] items-end overflow-hidden md:min-h-[calc(100svh-5rem)]">
         <div className="hero-drift absolute inset-0">
@@ -45,7 +50,7 @@ export default function Home() {
             <SplitText text="Engineered for the road." /> <span className="text-accent"><SplitText text="Built for performance." start={5} /></span>
           </h1>
           <p className="intro mt-6 max-w-xl text-base leading-relaxed text-fg/85 md:text-lg" style={delay(1150)}>
-            A vehicle showroom and a working automotive workshop in one building. Buy, service and customize cars and motorcycles with one team.
+            A premium showroom, performance workshop and customization studio in one building. Buy, service and build your car or motorcycle with one team.
           </p>
           <div className="intro mt-9 flex flex-wrap gap-3" style={delay(1300)}>
             <Link to="/showroom" className="btn btn-primary">Explore Showroom <ArrowRight className="size-4" aria-hidden /></Link>
@@ -53,6 +58,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <StatsBand />
 
       <section className="section">
         <div className="container-page grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
@@ -71,7 +78,7 @@ export default function Home() {
         </div>
       </section>
 
-      <FacilityTour />
+      <ShowroomIn3D />
 
       <section className="section border-t border-line bg-surface/40">
         <div className="container-page">
@@ -97,14 +104,14 @@ export default function Home() {
           </SectionHeading>
           <div className="mt-10 flex flex-wrap gap-3">
             <Link to="/configurator" className="btn btn-primary">Open the configurator <ArrowRight className="size-4" aria-hidden /></Link>
-            <Link to="/services#customization-and-performance" className="btn btn-secondary">Customization services</Link>
+            <Link to="/services#styling-and-protection" className="btn btn-secondary">Styling services</Link>
           </div>
         </div>
       </section>
 
       <section className="section border-t border-line">
         <div className="container-page grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-          <div data-reveal="image" className="border border-line">
+          <div data-reveal="image" className="overflow-hidden border border-line">
             <SmartImage src={images.workshopBays.src} alt={images.workshopBays.alt} width={images.workshopBays.width} height={images.workshopBays.height} className="reveal-zoom aspect-[4/3] w-full object-cover" />
           </div>
           <div>
@@ -143,7 +150,41 @@ export default function Home() {
         </div>
       </section>
 
+      <FacilityTour />
+      <TeamSection showLink />
+
       <CtaSection />
     </>
+  )
+}
+
+const defaultBuild = parseBuild(new URLSearchParams())
+
+/** 3D showroom: a still render until the visitor chooses to explore, then the live model (rotate, zoom, reset, full screen). */
+function ShowroomIn3D() {
+  const [live, setLive] = useState(false)
+  const [view, setView] = useState<'front' | 'side' | 'rear'>('front')
+  return (
+    <section className="section border-t border-line">
+      <div className="container-page">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <SectionHeading eyebrow="3D showroom" title="Walk around it before you build it.">
+            <p>Rotate, zoom and inspect a {carModel.name} from any angle, on desktop or touch screen. Then open the configurator to change paint, wheels, calipers and carbon-fiber parts.</p>
+          </SectionHeading>
+          <Link to="/configurator" className="btn btn-secondary self-start md:self-auto">Open the configurator <ArrowRight className="size-4" aria-hidden /></Link>
+        </div>
+        <div data-reveal="image" className="relative mt-12 aspect-[4/3] overflow-hidden border border-line sm:aspect-[16/9]">
+          <CarStage live={live} onStart={() => setLive(true)} build={defaultBuild} view={view} onReset={() => setView('front')} />
+          {live && (
+            <div className="absolute bottom-3 left-3 flex border border-line-strong bg-bg/70" role="group" aria-label="Camera view">
+              {(['front', 'side', 'rear'] as const).map((v) => (
+                <button key={v} type="button" onClick={() => setView(v)} aria-pressed={view === v}
+                  className={`min-h-11 px-4 font-display text-sm font-semibold uppercase tracking-wider transition-colors ${view === v ? 'bg-fg text-bg' : 'text-muted hover:text-fg'}`}>{v}</button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
   )
 }

@@ -1,14 +1,18 @@
-import { Bike, ClipboardCheck, Cog, Droplets, Gauge, Paintbrush, ScanLine, Wrench, type LucideProps } from 'lucide-react'
+import { Bike, Cpu, Disc3, Droplets, Gauge, Layers, Paintbrush, ScanLine, ShieldCheck, Wind, Wrench, CircleDot, type LucideProps } from 'lucide-react'
 
 const icons = {
   maintenance: Wrench,
   diagnostics: ScanLine,
-  repairs: Cog,
-  customization: Paintbrush,
-  performance: Gauge,
+  wheels: CircleDot,
   motorcycle: Bike,
+  performance: Gauge,
+  tuning: Cpu,
+  exhaust: Wind,
+  brakes: Disc3,
+  customization: Paintbrush,
+  carbon: Layers,
+  wrap: ShieldCheck,
   detailing: Droplets,
-  inspection: ClipboardCheck,
 }
 
 export function ServiceIcon({ name, ...props }: { name: string } & LucideProps) {

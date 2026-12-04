@@ -4,12 +4,13 @@ import { vehicleTitle } from '../lib/format'
 import type { Vehicle } from '../types'
 import { SmartImage } from './SmartImage'
 
-/** Vehicle photo, or a clearly marked placeholder while no verified photo exists. */
+/** One of a vehicle's photos (the cover by default), or a clearly marked placeholder when it has none. */
 // Default sizes match the showroom card grid; the detail page passes its own.
-export function VehicleImage({ vehicle, className = '', eager = false, sizes = '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw' }: { vehicle: Vehicle; className?: string; eager?: boolean; sizes?: string }) {
+export function VehicleImage({ vehicle, index = 0, className = '', eager = false, sizes = '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw' }: { vehicle: Vehicle; index?: number; className?: string; eager?: boolean; sizes?: string }) {
   const title = vehicleTitle(vehicle)
-  if (vehicle.image) {
-    return <SmartImage src={vehicle.image} srcSet={vehicle.imageSrcSet} sizes={sizes} alt={`${title}, representative photo`} {...VEHICLE_PHOTO_SIZE} loading={eager ? 'eager' : 'lazy'} className={`object-cover ${className}`} />
+  const photo = vehicle.photos?.[index]
+  if (photo) {
+    return <SmartImage src={photo.src} srcSet={photo.srcSet} sizes={sizes} alt={`${title}, ${photo.view} (representative photo of the model)`} {...VEHICLE_PHOTO_SIZE} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} className={`object-cover ${className}`} />
   }
   const Icon = vehicle.category === 'motorcycle' ? Bike : Car
   return (

@@ -6,7 +6,7 @@ import { Logo } from './Logo'
 
 // Underline grows from the left on hover and stays for the active page.
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `relative py-2 font-display text-[1.0625rem] font-medium uppercase tracking-[0.06em] transition-colors hover:text-fg after:absolute after:inset-x-0 after:-bottom-px after:h-px after:origin-left after:transition-transform after:duration-500 after:ease-[var(--ease)] hover:after:scale-x-100 ${
+  `relative py-2 font-display text-base xl:text-[1.0625rem] font-medium uppercase tracking-[0.06em] transition-colors hover:text-fg after:absolute after:inset-x-0 after:-bottom-px after:h-px after:origin-left after:transition-transform after:duration-500 after:ease-[var(--ease)] hover:after:scale-x-100 ${
     isActive ? 'text-fg after:bg-accent after:scale-x-100' : 'text-muted after:bg-fg/50 after:scale-x-0'
   }`
 
@@ -53,7 +53,7 @@ export function Navbar() {
       <div className="container-page flex h-16 items-center justify-between md:h-20">
         <Logo />
         <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-8">
+          <ul className="flex items-center gap-5 xl:gap-8">
             {navLinks.map((l) => (
               <li key={l.to}>
                 <NavLink to={l.to} end={l.to === '/'} className={linkClass}>

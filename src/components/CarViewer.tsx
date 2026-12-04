@@ -1,3 +1,4 @@
+import { Maximize, Minimize, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
@@ -5,18 +6,37 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { carModel } from '../config/images'
-import { cameraViews, type Build, type CameraView } from '../lib/configurator'
+import { cameraViews, describeBuild, type Build, type CameraView } from '../lib/configurator'
 
 interface Scene {
-  paint: THREE.MeshPhysicalMaterial
-  rims: THREE.MeshStandardMaterial
-  leather: THREE.MeshStandardMaterial
-  goTo: (v: CameraView) => void
+  apply: (b: Build) => void
+  goTo: (v: CameraView, spin?: boolean) => void
 }
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatus: (s: 'ready' | 'error') => void): Scene & { dispose: () => void } {
+const finishes = { polished: { metalness: 1, roughness: 0.15 }, satin: { metalness: 0.85, roughness: 0.42 }, matte: { metalness: 0.45, roughness: 0.8 } }
+
+/** A small 2x2 twill weave drawn on a canvas, tiled across carbon-fiber parts. */
+function carbonTexture() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 64
+  const g = c.getContext('2d')!
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+    const along = (x + y) % 4 < 2
+    const grad = along ? g.createLinearGradient(x * 8, 0, x * 8 + 8, 0) : g.createLinearGradient(0, y * 8, 0, y * 8 + 8)
+    grad.addColorStop(0, '#0c0d0f'); grad.addColorStop(0.5, '#2c2f34'); grad.addColorStop(1, '#0c0d0f')
+    g.fillStyle = grad
+    g.fillRect(x * 8, y * 8, 8, 8)
+  }
+  const t = new THREE.CanvasTexture(c)
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.repeat.set(10, 10)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
+
+function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatus: (s: 'ready' | 'error') => void, onProgress: (pct: number) => void): Scene & { dispose: () => void } {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
   renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -49,11 +69,14 @@ function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatus: (s: 
   scene.add(floor, ring)
 
   const paint = new THREE.MeshPhysicalMaterial({ color: '#a3121a', metalness: 1, roughness: 0.5, clearcoat: 1, clearcoatRoughness: 0.03 })
-  const rims = new THREE.MeshStandardMaterial({ color: '#c2c5ca', metalness: 1, roughness: 0.35 })
+  const rims = new THREE.MeshStandardMaterial({ color: '#c2c5ca', metalness: 1, roughness: 0.15 })
+  const calipers = new THREE.MeshPhysicalMaterial({ color: '#e2b007', roughness: 0.35, clearcoat: 1 })
   const leather = new THREE.MeshStandardMaterial({ color: '#1b1b1c', roughness: 0.7 })
+  const carbon = new THREE.MeshPhysicalMaterial({ color: '#ffffff', map: carbonTexture(), metalness: 0.3, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.05 })
   // The model's pale cabin plastics and arch liners look out of place, so darken them.
   const cabinTrim = new THREE.MeshStandardMaterial({ color: '#2a2a2d', roughness: 0.6 })
   const glass = new THREE.MeshPhysicalMaterial({ color: '#ffffff', metalness: 0.25, roughness: 0, transmission: 1 })
+  const carbonParts: THREE.Mesh[] = []
 
   const draco = new DRACOLoader().setDecoderPath(carModel.dracoPath)
   const loader = new GLTFLoader().setDRACOLoader(draco)
@@ -61,9 +84,11 @@ function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatus: (s: 
     const car = gltf.scene.children[0]
     car.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return
-      if (o.name === 'body') o.material = paint
       // GLTFLoader de-duplicates repeated names (wheel, wheel_1, ...), hence startsWith.
+      if (o.name === 'body') o.material = paint
       else if (o.name.startsWith('rim_') || o.name.startsWith('wheel')) o.material = rims
+      else if (o.name.startsWith('brake') && o.name !== 'brakes') o.material = calipers
+      else if (o.name.startsWith('carbon')) carbonParts.push(o)
       else if (o.name === 'interior_dark' || o.name === 'interior_light' || o.name === 'carpet') o.material = cabinTrim
       else if (o.name === 'glass') o.material = glass
       else if (o.name === 'leather' || o.name === 'steering_leather') o.material = leather
@@ -78,8 +103,9 @@ function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatus: (s: 
     shadow.renderOrder = 2
     car.add(shadow)
     scene.add(car)
+    if (current) apply(current)
     onStatus('ready')
-  }, undefined, () => onStatus('error'))
+  }, (e) => e.total && onProgress(Math.round((e.loaded / e.total) * 100)), () => onStatus('error'))
 
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = host
@@ -102,10 +128,23 @@ function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatus: (s: 
     renderer.render(scene, camera)
   })
 
+  let current: Build | null = null
+  const blackGloss = new THREE.MeshPhysicalMaterial({ color: '#0b0b0c', roughness: 0.2, clearcoat: 1 })
+  function apply(b: Build) {
+    current = b
+    paint.color.set(b.paint.color)
+    rims.color.set(b.wheels.color)
+    Object.assign(rims, finishes[b.finish.id as keyof typeof finishes])
+    calipers.color.set(b.calipers.color)
+    leather.color.set(b.interior.color)
+    const trim = b.carbon.id === 'carbon' ? carbon : b.carbon.id === 'black' ? blackGloss : paint
+    for (const m of carbonParts) m.material = trim
+  }
+
   return {
-    paint, rims, leather,
-    goTo: (v) => {
-      controls.autoRotate = false
+    apply,
+    goTo: (v, spin = false) => {
+      controls.autoRotate = spin && !reducedMotion()
       const pos = new THREE.Vector3(...cameraViews[v].pos)
       const target = new THREE.Vector3(...cameraViews[v].target)
       if (reducedMotion()) { camera.position.copy(pos); controls.target.copy(target) }
@@ -117,35 +156,34 @@ function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatus: (s: 
       controls.dispose()
       draco.dispose()
       pmrem.dispose()
+      carbon.map?.dispose()
       scene.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose() })
       renderer.dispose()
     },
   }
 }
 
-/** Interactive 3D preview of a build. Drag to orbit, scroll or pinch to zoom. */
-export function CarViewer({ build, view }: { build: Build; view: CameraView }) {
+const toolBtn = 'inline-flex min-h-11 items-center gap-2 border border-line-strong bg-bg/80 px-3 text-xs font-medium text-fg transition-colors hover:border-accent hover:text-accent'
+
+/** Interactive 3D car. Drag or swipe to orbit, scroll or pinch to zoom; reset and full-screen buttons included. */
+export function CarViewer({ build, view, onReset }: { build: Build; view: CameraView; onReset?: () => void }) {
   const host = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const scene = useRef<Scene | null>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error' | 'no-webgl'>(() =>
     document.createElement('canvas').getContext('webgl2') ? 'loading' : 'no-webgl')
+  const [progress, setProgress] = useState(0)
+  const [full, setFull] = useState(false)
 
   const noWebgl = status === 'no-webgl'
   useEffect(() => {
     if (noWebgl) return
-    const s = buildScene(canvas.current!, host.current!, setStatus)
+    const s = buildScene(canvas.current!, host.current!, setStatus, setProgress)
     scene.current = s
     return () => { scene.current = null; s.dispose() }
   }, [noWebgl])
 
-  useEffect(() => {
-    const s = scene.current
-    if (!s) return
-    s.paint.color.set(build.paint.color)
-    s.rims.color.set(build.wheels.color)
-    s.leather.color.set(build.interior.color)
-  }, [build])
+  useEffect(() => { scene.current?.apply(build) }, [build])
 
   const first = useRef(true)
   useEffect(() => {
@@ -153,13 +191,32 @@ export function CarViewer({ build, view }: { build: Build; view: CameraView }) {
     scene.current?.goTo(view)
   }, [view])
 
-  const message = { loading: 'Loading 3D model…', error: 'The 3D model could not be loaded. Please refresh the page.', 'no-webgl': '3D preview needs WebGL, which this browser has turned off.', ready: null }[status]
+  useEffect(() => {
+    const onChange = () => setFull(document.fullscreenElement === host.current)
+    document.addEventListener('fullscreenchange', onChange)
+    return () => document.removeEventListener('fullscreenchange', onChange)
+  }, [])
+  const toggleFull = () => (document.fullscreenElement ? document.exitFullscreen() : host.current?.requestFullscreen())
+  const reset = () => { scene.current?.goTo('front', true); onReset?.() }
+
+  const message = { loading: `Loading 3D model… ${progress}%`, error: 'The 3D model could not be loaded. Please refresh the page.', 'no-webgl': '3D preview needs WebGL, which this browser has turned off.', ready: null }[status]
 
   return (
-    <div ref={host} className="relative size-full">
+    <div ref={host} className="relative size-full bg-bg">
       <canvas ref={canvas} className="block size-full cursor-grab touch-none active:cursor-grabbing" role="img"
-        aria-label={`3D preview: ${carModel.name} in ${build.paint.label} with ${build.wheels.label} wheels and ${build.interior.label} interior`} />
+        aria-label={`3D model of a ${carModel.name}: ${describeBuild(build)}. Drag to rotate, scroll or pinch to zoom.`} />
       {message && <p className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-muted" role="status">{message}</p>}
+      {status === 'ready' && (
+        <div className="absolute right-3 top-3 flex gap-2 md:right-5 md:top-5">
+          <button type="button" onClick={reset} className={toolBtn}><RotateCcw className="size-4" aria-hidden /> Reset view</button>
+          {document.fullscreenEnabled && (
+            <button type="button" onClick={toggleFull} aria-pressed={full} className={toolBtn}>
+              {full ? <Minimize className="size-4" aria-hidden /> : <Maximize className="size-4" aria-hidden />}
+              <span className="max-sm:sr-only">{full ? 'Exit full screen' : 'Full screen'}</span>
+            </button>
+          )}
+        </div>
+      )}
     </div>
   )
 }

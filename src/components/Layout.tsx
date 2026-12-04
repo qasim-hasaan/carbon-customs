@@ -1,6 +1,6 @@
 import { ArrowUp } from 'lucide-react'
 import { Suspense, useEffect, useState } from 'react'
-import { Outlet, useLocation } from 'react-router'
+import { Link, Outlet, useLocation } from 'react-router'
 import { useReveals } from '../hooks/useReveals'
 import { Footer } from './Footer'
 import { Navbar } from './Navbar'
@@ -60,6 +60,10 @@ export function Layout() {
       <a href="#main" className="sr-only z-50 bg-accent px-4 py-2 text-bg focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
       </a>
+      {/* One quiet line so the concept business is never mistaken for a real one. */}
+      <p className="border-b border-line bg-surface px-5 py-2 text-center text-xs text-muted">
+        Concept website: Carbon Customs is a fictional business for demonstration. <Link to="/terms" className="link-line text-fg">About this site</Link>
+      </p>
       <Navbar />
       <main id="main" tabIndex={-1} className="outline-none">
         <Suspense fallback={<RouteLoader />}>

@@ -1,63 +1,68 @@
 import { ArrowRight, Check, Link2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { CarViewer } from '../components/CarViewer'
+import { CarStage } from '../components/CarStage'
 import { Seo } from '../components/Seo'
 import { carModel } from '../config/images'
-import { cameraViews, configGroups, configOptions, describeBuild, groupViews, parseBuild, type CameraView, type ConfigGroup } from '../lib/configurator'
+import { cameraViews, configGroups, configOptions, configSteps, describeBuild, groupTitles, parseBuild, stepViews, type CameraView, type ConfigGroup, type ConfigStep } from '../lib/configurator'
 
-const groupLabels: Record<ConfigGroup, string> = { paint: 'Exterior', wheels: 'Wheels', interior: 'Interior' }
-const groupTitles: Record<ConfigGroup, string> = { paint: 'Exterior colour', wheels: 'Wheel finish', interior: 'Interior leather' }
-type Step = ConfigGroup | 'summary'
+type Step = ConfigStep | 'summary'
 
 export default function Configurator() {
   const [params, setParams] = useSearchParams()
   const build = useMemo(() => parseBuild(params), [params])
   const [view, setView] = useState<CameraView>('front')
-  const [step, setStep] = useState<Step>('paint')
+  const [step, setStep] = useState<Step>('exterior')
   const [copied, setCopied] = useState(false)
-  const steps: Step[] = [...configGroups, 'summary']
+  // The 3D model loads on the first interaction, so the page itself stays light.
+  const [live, setLive] = useState(false)
+  const steps: Step[] = [...configSteps.map((s) => s.id), 'summary']
 
   const goStep = (s: Step) => {
     setStep(s)
-    setView(s === 'summary' ? 'front' : groupViews[s])
+    setView(stepViews[s])
   }
   const choose = (g: ConfigGroup, id: string) => {
     const next = new URLSearchParams(params)
     next.set(g, id)
     setParams(next, { replace: true, preventScrollReset: true })
     setCopied(false)
+    setLive(true)
   }
   const copyLink = async () => {
     await navigator.clipboard.writeText(window.location.href)
     setCopied(true)
   }
   const nextStep = steps[steps.indexOf(step) + 1]
+  const label = (s: Step) => (s === 'summary' ? 'Summary' : configSteps.find((c) => c.id === s)!.label)
+  const groups: readonly ConfigGroup[] = step === 'summary' ? [] : configSteps.find((c) => c.id === step)!.groups
 
   return (
-    <div className="grid lg:h-[calc(100dvh-5rem)] lg:grid-cols-[1fr_26rem]">
-      <Seo title="3D Build Configurator" description="Try exterior colours, wheel finishes and interior leather on a 3D car, then share the build or bring it to the Carbon Customs customization team." />
+    <div className="grid grid-cols-1 lg:h-[calc(100dvh-5rem)] lg:grid-cols-[1fr_26rem]">
+      <Seo title="3D Vehicle Configurator" description="Customize a 3D supercar: paint, carbon-fiber parts, wheel color and finish, brake calipers and interior leather. Rotate, zoom, then share the build with the Carbon Customs studio." image={'/images/configurator-poster.webp'} />
       <section className="relative h-[62svh] border-b border-line lg:h-auto lg:border-b-0 lg:border-r" aria-label="3D preview">
-        <CarViewer build={build} view={view} />
+        <CarStage live={live} onStart={() => setLive(true)} build={build} view={view} onReset={() => setView('front')} />
         <div className="pointer-events-none absolute inset-x-0 top-0 p-5 md:p-8">
           <p className="eyebrow">Build configurator</p>
           <h1 className="mt-3 text-4xl md:text-6xl">{carModel.name}</h1>
-          <p className="mt-2 text-sm text-muted">{describeBuild(build)}</p>
+          <p className="mt-2 max-w-md text-sm text-muted">{describeBuild(build)}</p>
         </div>
-        <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 p-5 md:p-8">
-          <div className="flex flex-wrap border border-line-strong bg-bg/70" role="group" aria-label="Camera view">
-            {(Object.keys(cameraViews) as CameraView[]).map((v) => (
-              <button key={v} type="button" onClick={() => setView(v)} aria-pressed={view === v}
-                className={`min-h-11 px-4 font-display text-sm font-semibold uppercase tracking-wider transition-colors ${view === v ? 'bg-fg text-bg' : 'text-muted hover:text-fg'}`}>
-                {v}
-              </button>
-            ))}
+        {live && (
+          <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 p-5 md:p-8">
+            <div className="flex flex-wrap border border-line-strong bg-bg/70" role="group" aria-label="Camera view">
+              {(Object.keys(cameraViews) as CameraView[]).map((v) => (
+                <button key={v} type="button" onClick={() => setView(v)} aria-pressed={view === v}
+                  className={`min-h-11 px-3 font-display text-sm font-semibold uppercase tracking-wider transition-colors md:px-4 ${view === v ? 'bg-fg text-bg' : 'text-muted hover:text-fg'}`}>
+                  {v}
+                </button>
+              ))}
+            </div>
+            <p className="max-w-xs text-right text-xs text-muted">
+              Drag or swipe to rotate · scroll or pinch to zoom<br />
+              {carModel.credit}. Not affiliated with Ferrari S.p.A.
+            </p>
           </div>
-          <p className="max-w-xs text-right text-xs text-muted">
-            Drag to rotate · scroll to zoom<br />
-            {carModel.credit}. Not affiliated with Ferrari S.p.A.
-          </p>
-        </div>
+        )}
       </section>
 
       <aside className="flex min-h-0 flex-col bg-surface/40">
@@ -65,14 +70,14 @@ export default function Configurator() {
           {steps.map((s, i) => (
             <button key={s} type="button" onClick={() => goStep(s)} aria-current={step === s ? 'step' : undefined}
               className={`min-h-14 border-b-2 px-2 font-display text-sm font-semibold uppercase tracking-wider transition-colors ${step === s ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'}`}>
-              <span className="mr-1 text-accent">{i + 1}</span> {s === 'summary' ? 'Summary' : groupLabels[s]}
+              <span className="mr-1 text-accent">{i + 1}</span> {label(s)}
             </button>
           ))}
         </nav>
 
-        <div className="flex-1 overflow-y-auto p-5 md:p-8">
+        <div className="flex-1 space-y-10 overflow-y-auto p-5 md:p-8">
           {step === 'summary' ? (
-            <>
+            <div>
               <h2 className="text-3xl">Your build</h2>
               <dl className="mt-6 divide-y divide-line border-y border-line">
                 {configGroups.map((g) => (
@@ -80,43 +85,43 @@ export default function Configurator() {
                     <dt className="text-sm text-muted">{groupTitles[g]}</dt>
                     <dd className="flex items-center gap-3 text-sm">
                       {build[g].label}
-                      <span className="size-5 rounded-[2px] border border-line-strong" style={{ background: build[g].color }} aria-hidden />
+                      <Swatch color={build[g].color} paint={build.paint.color} small />
                     </dd>
                   </div>
                 ))}
               </dl>
-              <p className="mt-6 text-sm leading-relaxed text-muted">Send us this build and we will talk you through availability, finishes and pricing. Nothing is ordered online.</p>
-            </>
-          ) : (
-            <fieldset>
+              <p className="mt-6 text-sm leading-relaxed text-muted">Send us this build and the studio will talk you through fitment, finishes and pricing for your own car. Nothing is ordered online.</p>
+            </div>
+          ) : groups.map((g) => (
+            <fieldset key={g}>
               <legend className="w-full">
-                <span className="block font-display text-3xl font-semibold uppercase">{groupTitles[step]}</span>
-                <span className="mt-1 block text-sm text-muted">{build[step].label}</span>
+                <span className="block font-display text-2xl font-semibold uppercase">{groupTitles[g]}</span>
+                <span className="mt-1 block text-sm text-muted">{build[g].label}</span>
               </legend>
-              <div className="mt-6 grid gap-2">
-                {configOptions[step].map((o) => {
-                  const on = build[step].id === o.id
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                {configOptions[g].map((o) => {
+                  const on = build[g].id === o.id
                   return (
-                    <label key={o.id} className={`flex min-h-14 cursor-pointer items-center gap-4 border px-4 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${on ? 'border-accent bg-surface-2' : 'border-line hover:border-line-strong'}`}>
-                      <input type="radio" name={step} value={o.id} checked={on} onChange={() => choose(step, o.id)} className="sr-only" />
-                      <span className="size-8 shrink-0 rounded-[2px] border border-line-strong" style={{ background: o.color }} aria-hidden />
-                      <span className="flex-1 text-sm">{o.label}</span>
-                      {on && <Check className="size-4 text-accent" aria-hidden />}
+                    <label key={o.id} className={`flex min-h-12 cursor-pointer items-center gap-3 border px-3 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${on ? 'border-accent bg-surface-2' : 'border-line hover:border-line-strong'}`}>
+                      <input type="radio" name={g} value={o.id} checked={on} onChange={() => choose(g, o.id)} className="sr-only" />
+                      <Swatch color={o.color} paint={build.paint.color} />
+                      <span className="flex-1 text-sm leading-tight">{o.label}</span>
+                      {on && <Check className="size-4 shrink-0 text-accent" aria-hidden />}
                     </label>
                   )
                 })}
               </div>
             </fieldset>
-          )}
+          ))}
         </div>
 
         <div className="grid gap-3 border-t border-line p-5 md:p-8">
           {nextStep ? (
             <button type="button" onClick={() => goStep(nextStep)} className="btn btn-primary">
-              Next: {nextStep === 'summary' ? 'Summary' : groupLabels[nextStep]} <ArrowRight className="size-4" aria-hidden />
+              Next: {label(nextStep)} <ArrowRight className="size-4" aria-hidden />
             </button>
           ) : (
-            <Link to={`/contact?subject=${encodeURIComponent(`Custom build: ${carModel.name}, ${describeBuild(build)}`)}`} className="btn btn-primary">
+            <Link to={`/contact?${new URLSearchParams({ topic: 'Custom build', subject: `Custom build: ${carModel.name}, ${describeBuild(build)}` })}`} className="btn btn-primary">
               Ask about this build <ArrowRight className="size-4" aria-hidden />
             </Link>
           )}
@@ -127,4 +132,10 @@ export default function Configurator() {
       </aside>
     </div>
   )
+}
+
+/** Color chip for an option; 'body' means the current paint color, and carbon gets a woven pattern. */
+function Swatch({ color, paint, small }: { color: string; paint: string; small?: boolean }) {
+  const background = color === 'body' ? paint : color === '#1d1f22' ? 'repeating-linear-gradient(45deg,#0c0d0f 0 3px,#2c2f34 3px 6px)' : color
+  return <span className={`${small ? 'size-5' : 'size-7'} shrink-0 rounded-[2px] border border-line-strong`} style={{ background }} aria-hidden />
 }

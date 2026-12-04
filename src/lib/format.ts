@@ -21,5 +21,12 @@ export const availabilityLabel = {
   incoming: 'Arriving soon',
 } as const
 
+export const segmentLabel = {
+  sports: 'Sports car',
+  suv: 'SUV',
+  sedan: 'Performance sedan',
+  motorcycle: 'Motorcycle',
+} as const
+
 export const vehicleTitle = (v: { year: number; make: string; model: string; trim?: string }) =>
   `${v.year} ${v.make} ${v.model}${v.trim ? ` ${v.trim}` : ''}`
