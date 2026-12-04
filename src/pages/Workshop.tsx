@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { CtaSection } from '../components/CtaSection'
 import { PageHero } from '../components/PageHero'
+import { Seo } from '../components/Seo'
 import { SectionHeading } from '../components/SectionHeading'
 import { ServiceIcon } from '../components/ServiceIcon'
 import { TeamSection } from '../components/TeamSection'
@@ -35,6 +36,7 @@ export default function Workshop() {
   const services = useAsync(getWorkshopServices, [])
   return (
     <>
+      <Seo title="Workshop" description="Inside the Carbon Customs workshop: service bays, diagnostic stations and a detailing area for cars and motorcycles, next to the showroom floor." image={images.areaService.src} />
       <PageHero eyebrow="Workshop" title="Where every vehicle is prepared, serviced and built." image={images.areaService}>
         <p>Our workshop sits next to the showroom floor. It prepares the vehicles we sell and services, repairs and customizes the ones our customers bring in.</p>
       </PageHero>

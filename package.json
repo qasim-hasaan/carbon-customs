@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && node scripts/sitemap.ts && vite build",
     "lint": "oxlint",
     "typecheck": "tsc -b",
     "preview": "vite preview",

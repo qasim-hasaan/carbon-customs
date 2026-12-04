@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { CtaSection } from '../components/CtaSection'
 import { FacilityTour } from '../components/FacilityTour'
 import { PageHero } from '../components/PageHero'
+import { Seo } from '../components/Seo'
 import { SectionHeading } from '../components/SectionHeading'
 import { TeamSection } from '../components/TeamSection'
 import { images } from '../config/images'
@@ -21,6 +22,7 @@ const values = [
 export default function About() {
   return (
     <>
+      <Seo title="About" description="Carbon Customs combines a vehicle showroom with a working automotive workshop, so the people who sell your vehicle are the people who look after it." image={images.facilityExterior.src} />
       <PageHero eyebrow="About" title="Sales, service and custom work under one roof." image={images.facilityExterior}>
         <p>Carbon Customs combines a vehicle showroom with a working automotive workshop, so the people who sell your vehicle are the same people who look after it.</p>
       </PageHero>

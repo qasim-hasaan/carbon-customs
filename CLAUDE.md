@@ -13,11 +13,14 @@ Frontend for a vehicle showroom + automotive workshop. Stage 1: no backend, DB, 
 - `src/data/`: sample data. UI must not import it directly (except Footer's static service links); go through `src/services/*` (async, DB-ready).
 - `src/lib/`: pure logic (format, vehicleQuery, validation), covered by `tests/logic.test.ts`
 - `src/pages/` one per route, lazy-loaded in `App.tsx` (Home eager); `src/components/` shared UI
+- Every page renders `<Seo title description />` (React 19 hoists it into head); `index.html` `data-default` tags are fallbacks for bots without JS
+- `scripts/sitemap.ts` writes `public/sitemap.xml` + `robots.txt` during `npm run build` from routes and vehicle data (uses `siteUrl` in `site.ts`)
 
 ## Design tokens (src/index.css `@theme`)
 bg #0B0B0C · surface #151517 · surface-2 #1C1C1F · line #2A2B2F · line-strong #3A3B40 · fg #F2F2F0 · muted #A3A4A8 · accent #B08D57 (bronze)
-Fonts: Barlow Condensed (display, uppercase headings), Inter (body). Classes: `.container-page`, `.section`, `.eyebrow`, `.btn .btn-primary|.btn-secondary`, `.field`, `.placeholder-hatch`.
+Fonts: Barlow Condensed (display, uppercase headings), Inter (body), self-hosted in `public/fonts/` (OFL, Latin subset) and preloaded in `index.html`; no Google Fonts requests. Classes: `.container-page`, `.section`, `.eyebrow`, `.btn .btn-primary|.btn-secondary`, `.field`, `.placeholder-hatch`.
 Style: dark, square corners (2px), 1px borders, bronze used sparingly. No heavy gradients, glow, glassmorphism, bright colors or heavy animation. Respect reduced motion.
+Motion (index.css "Motion system"): `data-reveal="up|image|heading"` + `--i` stagger, revealed once by `useReveals` in Layout; `.intro`/`--d` for page-load entrances; `.parallax` is CSS scroll-driven. Put `data-reveal` on wrappers, not on elements with their own Tailwind transitions (unlayered rule overrides them).
 
 ## Content rules
 - Never invent history, years, certifications, awards, stats, testimonials, staff names, addresses or phone numbers. Use `[Placeholder]` values in `site.ts`.

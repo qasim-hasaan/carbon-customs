@@ -2,6 +2,7 @@ import { ArrowRight, Check, Link2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { CarViewer } from '../components/CarViewer'
+import { Seo } from '../components/Seo'
 import { carModel } from '../config/images'
 import { cameraViews, configGroups, configOptions, describeBuild, groupViews, parseBuild, type CameraView, type ConfigGroup } from '../lib/configurator'
 
@@ -35,6 +36,7 @@ export default function Configurator() {
 
   return (
     <div className="grid lg:h-[calc(100dvh-5rem)] lg:grid-cols-[1fr_26rem]">
+      <Seo title="3D Build Configurator" description="Try exterior colours, wheel finishes and interior leather on a 3D car, then share the build or bring it to the Carbon Customs customization team." />
       <section className="relative h-[62svh] border-b border-line lg:h-auto lg:border-b-0 lg:border-r" aria-label="3D preview">
         <CarViewer build={build} view={view} />
         <div className="pointer-events-none absolute inset-x-0 top-0 p-5 md:p-8">

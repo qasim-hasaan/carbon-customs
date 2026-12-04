@@ -2,6 +2,7 @@ import { Search, X } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { useSearchParams } from 'react-router'
 import { PageHero } from '../components/PageHero'
+import { Seo } from '../components/Seo'
 import { LoadError, Loading } from '../components/StatusMessage'
 import { VehicleCard } from '../components/VehicleCard'
 import { images } from '../config/images'
@@ -35,6 +36,7 @@ export default function Showroom() {
 
   return (
     <>
+      <Seo title="Showroom" description="Browse cars and motorcycles at Carbon Customs. Search by make, model or year, filter by type and sort by price, year or mileage." image={images.areaShowroom.src} />
       <PageHero eyebrow="Showroom" title="Cars and motorcycles" image={images.areaShowroom}>
         <p>Browse vehicles on the floor and arriving soon. Every listing is checked in our workshop before sale.</p>
       </PageHero>
@@ -82,6 +84,7 @@ export default function Showroom() {
 
         {loading ? <Loading label="Loading vehicles" /> : error ? <LoadError /> : (
           <>
+            <h2 className="sr-only">Vehicles</h2>
             <div className="flex items-center justify-between py-6 text-sm text-muted">
               <p aria-live="polite">{results.length} {results.length === 1 ? 'vehicle' : 'vehicles'}</p>
               {filtered && (

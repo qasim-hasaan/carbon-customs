@@ -14,6 +14,11 @@ export function Footer() {
         <div className="max-w-xs">
           <Logo />
           <p className="mt-4 text-sm leading-relaxed text-muted">{siteConfig.tagline}</p>
+          {siteConfig.social.length > 0 && (
+            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
+              {siteConfig.social.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer" className="link-line hover:text-fg">{s.label}</a></li>)}
+            </ul>
+          )}
         </div>
         <FooterCol title="Explore">
           {navLinks.map((l) => (
@@ -54,7 +59,7 @@ function FooterCol({ title, children }: { title: string; children: React.ReactNo
   return (
     <div>
       <h2 className="font-display text-base font-semibold tracking-[0.08em] text-fg">{title}</h2>
-      <ul className="mt-4 space-y-2.5 text-sm text-muted">{children}</ul>
+      <ul className="mt-4 space-y-1 text-sm text-muted md:space-y-2.5 [&_a]:inline-block [&_a]:py-1.5 md:[&_a]:py-0">{children}</ul>
     </div>
   )
 }

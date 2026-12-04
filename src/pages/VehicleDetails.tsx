@@ -1,22 +1,28 @@
-import { ArrowLeft, Check } from 'lucide-react'
+import { Check, ChevronRight } from 'lucide-react'
+import type { CSSProperties } from 'react'
 import { Link, useParams } from 'react-router'
 import { AvailabilityBadge } from '../components/AvailabilityBadge'
+import { Seo } from '../components/Seo'
 import { LoadError, Loading } from '../components/StatusMessage'
+import { VehicleCard } from '../components/VehicleCard'
+import { SectionHeading } from '../components/SectionHeading'
 import { VehicleImage } from '../components/VehicleImage'
 import { useAsync } from '../hooks/useAsync'
 import { formatDistance, formatPrice, vehicleTitle } from '../lib/format'
-import { getVehicleById } from '../services/vehicleService'
+import { getVehicleById, getVehicles } from '../services/vehicleService'
 import type { Vehicle } from '../types'
 
 export default function VehicleDetails() {
   const { id = '' } = useParams()
   const { data: v, loading, error } = useAsync(() => getVehicleById(id), [id])
+  const all = useAsync(getVehicles, [])
 
   if (loading) return <Loading label="Loading vehicle" />
   if (error) return <LoadError />
   if (!v) {
     return (
       <section className="container-page section text-center">
+        <Seo title="Vehicle not found" description="This listing may have been removed." noindex />
         <p className="eyebrow">Showroom</p>
         <h1 className="mt-4 text-5xl md:text-6xl">Vehicle not found</h1>
         <p className="mx-auto mt-4 max-w-md text-muted">This listing may have been removed, or the link is incorrect. Browse the current showroom instead.</p>
@@ -26,18 +32,25 @@ export default function VehicleDetails() {
   }
 
   const title = vehicleTitle(v)
-  const subject = `Inquiry: ${title} (${v.id})`
+  const inquire = (topic: string) => `/contact?${new URLSearchParams({ subject: `${topic}: ${title} (${v.id})`, vehicle: v.id })}`
+  // Same category first, then anything else, never the current vehicle.
+  const related = (all.data ?? []).filter((x) => x.id !== v.id).sort((a, b) => Number(b.category === v.category) - Number(a.category === v.category)).slice(0, 3)
 
   return (
     <>
-      <div className="container-page pt-8">
-        <Link to="/showroom" className="inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-fg">
-          <ArrowLeft className="size-4" aria-hidden /> Back to showroom
-        </Link>
-      </div>
+      <Seo title={`${title} (Sample listing)`} description={`${v.year} ${title}: ${v.specs.powerHp} hp, ${formatDistance(v.mileageKm)}, ${v.specs.transmission}. Sample listing at Carbon Customs.`} image={v.image} />
+      <nav aria-label="Breadcrumb" className="container-page pt-8">
+        <ol className="flex flex-wrap items-center gap-1 text-sm text-muted">
+          <li><Link to="/" className="inline-flex min-h-11 items-center hover:text-fg">Home</Link></li>
+          <li aria-hidden><ChevronRight className="size-4" /></li>
+          <li><Link to="/showroom" className="inline-flex min-h-11 items-center hover:text-fg">Showroom</Link></li>
+          <li aria-hidden><ChevronRight className="size-4" /></li>
+          <li aria-current="page" className="text-fg">{title}</li>
+        </ol>
+      </nav>
       <section className="container-page grid items-start gap-10 pb-16 pt-4 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
         <figure>
-          <VehicleImage vehicle={v} eager className="aspect-[16/10] w-full border border-line" />
+          <VehicleImage vehicle={v} eager sizes="(min-width: 1024px) 60vw, 100vw" className="aspect-[16/10] w-full border border-line" />
           {v.imageCredit && (
             <figcaption className="mt-2 text-xs text-muted">
               Representative photo of the model, not the listed vehicle.{' '}
@@ -66,9 +79,14 @@ export default function VehicleDetails() {
               <div key={k} className="bg-bg p-4"><dt className="text-xs text-muted">{k}</dt><dd className="mt-1">{val}</dd></div>
             ))}
           </dl>
-          <Link to={`/contact?${new URLSearchParams({ subject, vehicle: v.id })}`} className="btn btn-primary mt-8 w-full">
-            {v.availability === 'sold' ? 'Ask about similar vehicles' : 'Inquire'}
-          </Link>
+          {v.availability === 'sold' ? (
+            <Link to={inquire('Similar vehicles')} className="btn btn-primary mt-8 w-full">Ask about similar vehicles</Link>
+          ) : (
+            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+              <Link to={inquire('Viewing request')} className="btn btn-primary">Book a viewing</Link>
+              <Link to={inquire('Question')} className="btn btn-secondary">Ask a question</Link>
+            </div>
+          )}
           <p className="mt-6 leading-relaxed text-muted">{v.description}</p>
         </div>
       </section>
@@ -89,6 +107,19 @@ export default function VehicleDetails() {
           </div>
         </div>
       </section>
+      {related.length > 0 && (
+        <section className="section border-t border-line">
+          <div className="container-page">
+            <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+              <SectionHeading eyebrow="Showroom" title="You might also like" />
+              <Link to="/showroom" className="btn btn-secondary self-start md:self-auto">View all vehicles</Link>
+            </div>
+            <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((r, i) => <li key={r.id} data-reveal="up" style={{ '--i': i } as CSSProperties} className="flex [&>*]:flex-1"><VehicleCard vehicle={r} /></li>)}
+            </ul>
+          </div>
+        </section>
+      )}
     </>
   )
 }

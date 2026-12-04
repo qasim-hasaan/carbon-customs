@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { CtaSection } from '../components/CtaSection'
 import { FacilityTour } from '../components/FacilityTour'
+import { Seo } from '../components/Seo'
 import { SectionHeading } from '../components/SectionHeading'
 import { ServiceIcon } from '../components/ServiceIcon'
 import { SmartImage } from '../components/SmartImage'
@@ -30,6 +31,7 @@ export default function Home() {
 
   return (
     <>
+      <Seo description="Carbon Customs sells, services and customizes cars and motorcycles. Browse the showroom, book workshop work or plan a custom build in our 3D configurator." />
       {/* Layers: photo drifts down, text drifts up and fades as you scroll away. */}
       <section className="relative flex min-h-[calc(100svh-4rem)] items-end overflow-hidden md:min-h-[calc(100svh-5rem)]">
         <div className="hero-drift absolute inset-0">
@@ -43,7 +45,7 @@ export default function Home() {
             <SplitText text="Engineered for the road." /> <span className="text-accent"><SplitText text="Built for performance." start={5} /></span>
           </h1>
           <p className="intro mt-6 max-w-xl text-base leading-relaxed text-fg/85 md:text-lg" style={delay(1150)}>
-            Carbon Customs brings vehicle sales, servicing and customization for cars and motorcycles together under one roof.
+            A vehicle showroom and a working automotive workshop in one building. Buy, service and customize cars and motorcycles with one team.
           </p>
           <div className="intro mt-9 flex flex-wrap gap-3" style={delay(1300)}>
             <Link to="/showroom" className="btn btn-primary">Explore Showroom <ArrowRight className="size-4" aria-hidden /></Link>
@@ -85,7 +87,22 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section">
+      {/* Customization gets its own full-bleed band: it is what sets the business apart from a plain dealer. */}
+      <section className="relative overflow-hidden border-t border-line">
+        <img src={images.areaCustomization.src} alt={images.areaCustomization.alt} width={images.areaCustomization.width} height={images.areaCustomization.height} loading="lazy" decoding="async" className="parallax absolute inset-0 size-full object-cover" />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(11_11_12/0.94)_0%,rgb(11_11_12/0.75)_50%,rgb(11_11_12/0.2)_100%)]" aria-hidden />
+        <div className="container-page relative py-24 md:py-36">
+          <SectionHeading eyebrow="Custom builds" title="Built around how you drive.">
+            <p>Wheels, lighting, styling and performance parts, planned with you and fitted in our own workshop. Start by trying finishes in 3D, then bring the idea to us.</p>
+          </SectionHeading>
+          <div className="mt-10 flex flex-wrap gap-3">
+            <Link to="/configurator" className="btn btn-primary">Open the configurator <ArrowRight className="size-4" aria-hidden /></Link>
+            <Link to="/services#customization-and-performance" className="btn btn-secondary">Customization services</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="section border-t border-line">
         <div className="container-page grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
           <div data-reveal="image" className="border border-line">
             <SmartImage src={images.workshopBays.src} alt={images.workshopBays.alt} width={images.workshopBays.width} height={images.workshopBays.height} className="reveal-zoom aspect-[4/3] w-full object-cover" />

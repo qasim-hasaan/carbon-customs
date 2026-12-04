@@ -4,10 +4,14 @@ import { teamMembers } from '../config/site'
 import { SectionHeading } from './SectionHeading'
 
 const roles = [
+  { title: 'Sales and customer relations', text: 'Your first contact in the showroom: vehicle questions, viewings and keeping you informed while work is underway.' },
   { title: 'Service technicians', text: 'Handle scheduled maintenance, inspections and routine repairs, and keep service records accurate.' },
   { title: 'Diagnostic specialists', text: 'Track down warning lights, electrical faults and performance issues before any parts are replaced.' },
   { title: 'Motorcycle technicians', text: 'Focus on sport, touring, adventure and cruiser motorcycles, from chain care to valve checks.' },
   { title: 'Customization team', text: 'Plan and fit styling, lighting, wheel and performance upgrades with attention to finish.' },
+  { title: 'Detailing', text: 'Wash, paint correction, interior cleaning and protective coatings, in a space kept apart from mechanical work.' },
+  { title: 'Parts and warehouse', text: 'Order, store and track the wheels, tyres and parts used in the workshop, organized by aisle on site.' },
+  { title: 'Workshop management', text: 'Schedules the work across the bays and checks each job before the vehicle is handed back.' },
 ]
 
 /** Team photo with a marker per person (hover, tap or tab to see who they are) and the roles they cover. */
@@ -17,7 +21,7 @@ export function TeamSection() {
     <section className="section border-t border-line bg-surface/40">
       <div className="container-page">
         <SectionHeading eyebrow="Our team" title="The people who work on your vehicle">
-          <p>Sales, service and customization are handled by one team. Select a marker on the photo to meet them.</p>
+          <p>Sales, service, customization and parts are handled by one team in one building. Select a marker on the photo to meet them.</p>
         </SectionHeading>
 
         <figure data-reveal="image" className="relative mt-12 overflow-hidden border border-line">

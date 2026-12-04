@@ -5,10 +5,11 @@ import type { Vehicle } from '../types'
 import { SmartImage } from './SmartImage'
 
 /** Vehicle photo, or a clearly marked placeholder while no verified photo exists. */
-export function VehicleImage({ vehicle, className = '', eager = false }: { vehicle: Vehicle; className?: string; eager?: boolean }) {
+// Default sizes match the showroom card grid; the detail page passes its own.
+export function VehicleImage({ vehicle, className = '', eager = false, sizes = '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw' }: { vehicle: Vehicle; className?: string; eager?: boolean; sizes?: string }) {
   const title = vehicleTitle(vehicle)
   if (vehicle.image) {
-    return <SmartImage src={vehicle.image} alt={`${title}, representative photo`} {...VEHICLE_PHOTO_SIZE} loading={eager ? 'eager' : 'lazy'} className={`object-cover ${className}`} />
+    return <SmartImage src={vehicle.image} srcSet={vehicle.imageSrcSet} sizes={sizes} alt={`${title}, representative photo`} {...VEHICLE_PHOTO_SIZE} loading={eager ? 'eager' : 'lazy'} className={`object-cover ${className}`} />
   }
   const Icon = vehicle.category === 'motorcycle' ? Bike : Car
   return (

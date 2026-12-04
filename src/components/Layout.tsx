@@ -16,10 +16,10 @@ function ScrollManager() {
   return null
 }
 
-/** Thin bar at the top while a page's code loads, instead of a blank screen. */
+/** Thin bar at the top while a page's code loads. Full height so the footer stays below the fold (no layout shift). */
 function RouteLoader() {
   return (
-    <div role="status" aria-label="Loading page" className="min-h-[70vh]">
+    <div role="status" aria-label="Loading page" className="min-h-[100svh]">
       <div className="fixed inset-x-0 top-0 z-50 h-0.5 overflow-hidden bg-line">
         <div className="h-full w-1/3 animate-[route-bar_1.1s_var(--ease)_infinite] bg-accent" />
       </div>

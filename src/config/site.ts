@@ -4,6 +4,8 @@
  */
 export const siteConfig = {
   name: 'Carbon Customs',
+  /** Public address used for canonical links, Open Graph and the sitemap. Change when the real domain goes live. */
+  siteUrl: 'https://carbon-customs-iota.vercel.app',
   tagline: 'Showroom, workshop and custom builds for cars and motorcycles.',
   contact: {
     phone: '[Phone Number]',
@@ -16,6 +18,8 @@ export const siteConfig = {
     { days: 'Saturday', time: '[Opening Hours]' },
     { days: 'Sunday', time: '[Opening Hours]' },
   ],
+  /** Social profiles, shown in the footer and on Contact only once added, e.g. { label: 'Instagram', url: 'https://…' }. */
+  social: [] as { label: string; url: string }[],
   /** Map embed URL for the Contact page; null shows a placeholder. */
   mapEmbedUrl: null as string | null,
   locale: 'en-US',

@@ -37,6 +37,7 @@ export interface Vehicle {
   features: string[]
   featured: boolean
   image?: string
+  imageSrcSet?: string
   imageCredit?: PhotoCredit
 }
 
@@ -50,9 +51,12 @@ export interface PhotoCredit {
   sourceUrl: string
 }
 
+export type ServiceCategory = 'service' | 'custom' | 'care'
+
 export interface WorkshopService {
   id: string
   name: string
+  category: ServiceCategory
   /** Key into the UI icon map (components/ServiceIcon). */
   icon: string
   summary: string

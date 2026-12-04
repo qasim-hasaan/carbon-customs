@@ -1,13 +1,15 @@
-import { CircleCheck, Clock, Mail, MapPin, Phone } from 'lucide-react'
+import { CircleCheck, Clock, Mail, MapPin, Phone, Share2 } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { PageHero } from '../components/PageHero'
+import { Seo } from '../components/Seo'
 import { siteConfig } from '../config/site'
 import { validateInquiry, type InquiryErrors } from '../lib/validation'
 import { submitInquiry } from '../services/inquiryService'
 import type { Inquiry } from '../types'
 
 type FieldName = 'name' | 'email' | 'phone' | 'subject' | 'message'
+const topics = ['Vehicle inquiry', 'Book a service', 'Custom build', 'General question']
 const order: FieldName[] = ['name', 'email', 'phone', 'subject', 'message']
 
 export default function Contact() {
@@ -48,6 +50,7 @@ export default function Contact() {
 
   return (
     <>
+      <Seo title="Contact" description="Contact Carbon Customs to ask about a vehicle, book a workshop service or start planning a custom build." />
       <PageHero eyebrow="Contact" title="Get in touch">
         <p>Ask about a vehicle, book a service or start planning a custom build.</p>
       </PageHero>
@@ -69,6 +72,17 @@ export default function Contact() {
               <form noValidate onSubmit={onSubmit}>
                 <h2 className="text-3xl md:text-4xl">Send a message</h2>
                 <p className="mt-2 text-sm text-muted">Fields marked * are required.</p>
+                <fieldset className="mt-8">
+                  <legend className="mb-3 text-sm">What is it about?</legend>
+                  <div className="flex flex-wrap gap-2">
+                    {topics.map((t) => (
+                      <button key={t} type="button" aria-pressed={values.subject === t} onClick={() => set('subject', t)}
+                        className={`min-h-11 border px-4 text-sm transition-colors duration-300 ${values.subject === t ? 'border-accent bg-accent text-bg' : 'border-line-strong text-muted hover:border-fg hover:text-fg'}`}>
+                        {t}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
                 <div className="mt-8 grid gap-6 sm:grid-cols-2">
                   <Field id="name" label="Name *" error={shown('name')}>
                     <input id="contact-name" autoComplete="name" value={values.name} onChange={(e) => set('name', e.target.value)} onBlur={() => blur('name')} {...aria('name', shown('name'))} className="field" />
@@ -109,6 +123,16 @@ export default function Contact() {
                 ))}
               </dl>
             </InfoBlock>
+            {siteConfig.social.length > 0 && (
+              <InfoBlock icon={<Share2 className="size-5" aria-hidden />} title="Follow us">
+                <ul className="flex flex-wrap gap-x-5 gap-y-1">
+                  {siteConfig.social.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer" className="link-line hover:text-fg">{s.label}</a></li>)}
+                </ul>
+              </InfoBlock>
+            )}
+            <p className="border-l-2 border-accent pl-4 text-sm leading-relaxed text-muted">
+              Questions about quotes, inspections or custom builds? See the <Link to="/services#faq" className="link-line text-fg">common questions</Link>.
+            </p>
             {siteConfig.mapEmbedUrl ? (
               <iframe title="Map to Carbon Customs" src={siteConfig.mapEmbedUrl} loading="lazy" className="aspect-[4/3] w-full border border-line" />
             ) : (

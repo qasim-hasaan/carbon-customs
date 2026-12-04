@@ -5,7 +5,7 @@ import type { Vehicle } from '../types'
 // shortcut: reads in-memory sample data; replace bodies with Supabase/API calls, keeping the signatures.
 const withImage = (v: Vehicle): Vehicle => {
   const photo = vehicleImages[v.id]
-  return photo && !v.image ? { ...v, image: photo.src, imageCredit: photo.credit } : v
+  return photo && !v.image ? { ...v, image: photo.src, imageSrcSet: photo.srcSet, imageCredit: photo.credit } : v
 }
 
 export async function getVehicles(): Promise<Vehicle[]> {

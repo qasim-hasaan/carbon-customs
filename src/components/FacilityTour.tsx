@@ -38,7 +38,7 @@ export function FacilityTour() {
               <p className="font-display text-sm text-accent">{String(active + 1).padStart(2, '0')} / {String(areas.length).padStart(2, '0')}</p>
               <h3 className="mt-1 text-3xl md:text-4xl">{area.title}</h3>
               <p className="mt-2 max-w-lg text-sm leading-relaxed text-fg/85">{area.text}</p>
-              <Link to={area.to} className="mt-4 inline-flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-wider text-accent hover:text-accent-hover">
+              <Link to={area.to} className="mt-2 inline-flex min-h-11 items-center gap-2 font-display text-sm font-semibold uppercase tracking-wider text-accent hover:text-accent-hover">
                 {area.cta} <ArrowRight className="size-4" aria-hidden />
               </Link>
               </div>
