@@ -1,0 +1,28 @@
+import type { WorkshopService } from '../types'
+
+export const workshopServices: WorkshopService[] = [
+  { id: 'maintenance', name: 'Vehicle Maintenance', icon: 'maintenance', appliesTo: ['car', 'motorcycle'],
+    summary: 'Scheduled servicing to manufacturer intervals, keeping your vehicle reliable and its service history intact.',
+    includes: ['Oil and filter changes', 'Fluid checks and replacement', 'Brake and tyre inspection', 'Service records updated'] },
+  { id: 'diagnostics', name: 'Engine Diagnostics', icon: 'diagnostics', appliesTo: ['car', 'motorcycle'],
+    summary: 'Computer diagnostics and hands-on testing to find the cause of warning lights, faults and performance loss.',
+    includes: ['Fault code reading and analysis', 'Live data monitoring', 'Electrical system testing', 'Clear repair recommendations'] },
+  { id: 'repairs', name: 'Mechanical Repairs', icon: 'repairs', appliesTo: ['car', 'motorcycle'],
+    summary: 'Repairs from brakes and suspension to drivetrain and engine work, explained and quoted before we start.',
+    includes: ['Brakes and suspension', 'Clutch and transmission', 'Cooling and exhaust systems', 'Engine repairs'] },
+  { id: 'customization', name: 'Vehicle Customization', icon: 'customization', appliesTo: ['car', 'motorcycle'],
+    summary: 'Styling and personalization planned with you, from wheels and lighting to interior and exterior details.',
+    includes: ['Wheel and tyre packages', 'Lighting upgrades', 'Exterior styling', 'Interior trim and details'] },
+  { id: 'performance', name: 'Performance Upgrades', icon: 'performance', appliesTo: ['car', 'motorcycle'],
+    summary: 'Intake, exhaust, suspension and brake upgrades chosen to suit how you actually drive or ride.',
+    includes: ['Intake and exhaust systems', 'Suspension and handling', 'Brake upgrades', 'Engine tuning'] },
+  { id: 'motorcycle', name: 'Motorcycle Servicing', icon: 'motorcycle', appliesTo: ['motorcycle'],
+    summary: 'Dedicated servicing for sport, touring, adventure and cruiser motorcycles.',
+    includes: ['Scheduled servicing', 'Chain, belt and shaft drive care', 'Valve clearance checks', 'Pre-season inspection'] },
+  { id: 'detailing', name: 'Detailing and Cleaning', icon: 'detailing', appliesTo: ['car', 'motorcycle'],
+    summary: 'Careful interior and exterior detailing to restore finish and protect paintwork.',
+    includes: ['Hand wash and decontamination', 'Paint correction', 'Interior deep clean', 'Protective coatings'] },
+  { id: 'inspection', name: 'Vehicle Inspection', icon: 'inspection', appliesTo: ['car', 'motorcycle'],
+    summary: 'Detailed condition checks before you buy or sell, or ahead of a long trip.',
+    includes: ['Pre-purchase inspection', 'Multi-point condition report', 'Road test', 'Photo documentation'] },
+]
