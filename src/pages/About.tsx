@@ -1,4 +1,5 @@
 import { Car, Handshake, Paintbrush, ShieldCheck, Wrench } from 'lucide-react'
+import type { CSSProperties } from 'react'
 import { CtaSection } from '../components/CtaSection'
 import { FacilityTour } from '../components/FacilityTour'
 import { PageHero } from '../components/PageHero'
@@ -28,8 +29,8 @@ export default function About() {
         <div className="container-page">
           <SectionHeading eyebrow="What we do" title="Three parts, one team" />
           <ul className="mt-12 grid gap-px border border-line bg-line md:grid-cols-3">
-            {parts.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="bg-bg p-6 md:p-8">
+            {parts.map(({ icon: Icon, title, text }, i) => (
+              <li key={title} data-reveal="up" style={{ '--i': i } as CSSProperties} className="bg-bg p-6 md:p-8">
                 <Icon className="size-6 text-accent" strokeWidth={1.5} aria-hidden />
                 <h3 className="mt-6 text-2xl">{title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted">{text}</p>
@@ -46,8 +47,8 @@ export default function About() {
             <p className="mt-4">Bringing sales, servicing and customization together means nothing is lost between departments: the workshop knows what the showroom sold, and the showroom knows what the workshop found.</p>
           </SectionHeading>
           <ul className="space-y-8">
-            {values.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex gap-5">
+            {values.map(({ icon: Icon, title, text }, i) => (
+              <li key={title} data-reveal="up" style={{ '--i': i + 1 } as CSSProperties} className="flex gap-5">
                 <Icon className="size-7 shrink-0 text-accent" strokeWidth={1.5} aria-hidden />
                 <div><h3 className="text-2xl">{title}</h3><p className="mt-2 leading-relaxed text-muted">{text}</p></div>
               </li>
@@ -59,7 +60,7 @@ export default function About() {
       <TeamSection />
       <FacilityTour />
 
-      <CtaSection title="Come and see us" text="Visit the showroom, bring your vehicle to the workshop, or start planning a build." />
+      <CtaSection title="Come and see us" text="Visit the showroom, bring your vehicle to the workshop, or start planning a build." image={images.showroomInterior} />
     </>
   )
 }

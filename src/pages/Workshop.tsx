@@ -1,4 +1,5 @@
 import { ArrowRight, Bike, Car, Cpu, PaintBucket, Sofa, Warehouse } from 'lucide-react'
+import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { CtaSection } from '../components/CtaSection'
 import { PageHero } from '../components/PageHero'
@@ -44,8 +45,8 @@ export default function Workshop() {
             <p>A tidy workshop leads to careful work. Each area has a defined purpose, so vehicles move from inspection to finished job without clutter or confusion.</p>
           </SectionHeading>
           <ul className="mt-12 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-            {facilities.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="bg-bg p-6 md:p-8">
+            {facilities.map(({ icon: Icon, title, text }, i) => (
+              <li key={title} data-reveal="up" style={{ '--i': i } as CSSProperties} className="bg-bg p-6 md:p-8">
                 <Icon className="size-6 text-accent" strokeWidth={1.5} aria-hidden />
                 <h3 className="mt-6 text-2xl">{title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted">{text}</p>
@@ -63,7 +64,7 @@ export default function Workshop() {
             <SectionHeading eyebrow="Maintenance and repair" title="Day-to-day workshop activity" />
             <ul className="mt-8 divide-y divide-line border-y border-line">
               {activities.map((a, i) => (
-                <li key={a} className="flex items-baseline gap-5 py-4">
+                <li key={a} data-reveal="up" style={{ '--i': i } as CSSProperties} className="flex items-baseline gap-5 py-4">
                   <span className="font-display text-sm text-accent">{String(i + 1).padStart(2, '0')}</span>
                   <span>{a}</span>
                 </li>
@@ -73,8 +74,8 @@ export default function Workshop() {
           <div>
             <SectionHeading eyebrow="Capabilities" title="Cars and motorcycles, side by side" />
             <ul className="mt-8 space-y-4">
-              {capabilities.map(({ icon: Icon, title, text }) => (
-                <li key={title} className="flex gap-5 border border-line bg-surface p-6">
+              {capabilities.map(({ icon: Icon, title, text }, i) => (
+                <li key={title} data-reveal="up" style={{ '--i': i + 1 } as CSSProperties} className="flex gap-5 border border-line bg-surface p-6">
                   <Icon className="size-7 shrink-0 text-accent" strokeWidth={1.5} aria-hidden />
                   <div><h3 className="text-2xl">{title}</h3><p className="mt-1 text-sm text-muted">{text}</p></div>
                 </li>
@@ -91,12 +92,12 @@ export default function Workshop() {
             <Link to="/services" className="btn btn-secondary self-start md:self-auto">Service details</Link>
           </div>
           <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {services.data?.map((s) => (
-              <li key={s.id}>
+            {services.data?.map((s, i) => (
+              <li key={s.id} data-reveal="up" style={{ '--i': i % 4 } as CSSProperties}>
                 <Link to={`/services#${s.id}`} className="group flex min-h-14 items-center gap-3 border border-line px-4 py-3 transition-colors hover:border-line-strong hover:bg-surface">
                   <ServiceIcon name={s.icon} className="size-5 text-accent" />
                   <span className="flex-1 text-sm">{s.name}</span>
-                  <ArrowRight className="size-4 text-muted transition-transform group-hover:translate-x-0.5" aria-hidden />
+                  <ArrowRight className="size-4 text-muted transition-[translate,color] duration-500 ease-[var(--ease)] group-hover:translate-x-1 group-hover:text-accent" aria-hidden />
                 </Link>
               </li>
             ))}

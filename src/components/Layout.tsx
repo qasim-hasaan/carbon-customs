@@ -1,8 +1,9 @@
-import { Suspense, useEffect } from 'react'
+import { ArrowUp } from 'lucide-react'
+import { Suspense, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
+import { useReveals } from '../hooks/useReveals'
 import { Footer } from './Footer'
 import { Navbar } from './Navbar'
-import { Loading } from './StatusMessage'
 
 /** Scrolls to top on page change (not on query-string changes like showroom filters), or to #hash targets. */
 function ScrollManager() {
@@ -15,7 +16,44 @@ function ScrollManager() {
   return null
 }
 
+/** Thin bar at the top while a page's code loads, instead of a blank screen. */
+function RouteLoader() {
+  return (
+    <div role="status" aria-label="Loading page" className="min-h-[70vh]">
+      <div className="fixed inset-x-0 top-0 z-50 h-0.5 overflow-hidden bg-line">
+        <div className="h-full w-1/3 animate-[route-bar_1.1s_var(--ease)_infinite] bg-accent" />
+      </div>
+    </div>
+  )
+}
+
+/** Appears once the visitor is well down the page. */
+function BackToTop() {
+  const [show, setShow] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setShow(window.scrollY > window.innerHeight * 1.5)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+  return (
+    <button
+      type="button"
+      aria-label="Back to top"
+      inert={!show}
+      onClick={() => window.scrollTo({ top: 0 })}
+      className={`fixed bottom-5 right-5 z-30 grid size-12 place-items-center border border-line-strong bg-bg text-fg transition-[opacity,translate,border-color,color] duration-500 ease-[var(--ease)] hover:border-accent hover:text-accent md:bottom-8 md:right-8 ${
+        show ? 'opacity-100' : 'pointer-events-none translate-y-4 opacity-0'
+      }`}
+    >
+      <ArrowUp className="size-5" strokeWidth={1.5} aria-hidden />
+    </button>
+  )
+}
+
 export function Layout() {
+  const { pathname } = useLocation()
+  useReveals()
   return (
     <>
       <ScrollManager />
@@ -24,11 +62,14 @@ export function Layout() {
       </a>
       <Navbar />
       <main id="main" tabIndex={-1} className="outline-none">
-        <Suspense fallback={<Loading />}>
-          <Outlet />
+        <Suspense fallback={<RouteLoader />}>
+          <div key={pathname} className="page-enter">
+            <Outlet />
+          </div>
         </Suspense>
       </main>
       <Footer />
+      <BackToTop />
     </>
   )
 }

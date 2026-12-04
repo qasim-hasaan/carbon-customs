@@ -24,6 +24,12 @@
 }
 
 @layer base {
+  :root {
+    /* Motion tokens: one easing for everything, three durations. */
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --dur-reveal: 1000ms;
+    --stagger: 80ms;
+  }
   html {
     background: var(--color-bg);
     color: var(--color-fg);
@@ -97,18 +103,32 @@
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    transition: background-color 160ms, border-color 160ms, color 160ms;
+    transition: background-color 200ms, background-size 450ms var(--ease), border-color 200ms, color 300ms, scale 150ms;
   }
+  .btn:active { scale: 0.98; }
+  .btn svg { transition: translate 300ms var(--ease); }
+  .btn:hover svg:last-child { translate: 3px 0; }
   .btn-primary {
     background: var(--color-accent);
     color: var(--color-bg);
   }
   .btn-primary:hover { background: var(--color-accent-hover); }
+  /* Secondary buttons fill from the left on hover. */
   .btn-secondary {
     border-color: var(--color-line-strong);
     color: var(--color-fg);
+    background-image: linear-gradient(var(--color-fg), var(--color-fg));
+    background-repeat: no-repeat;
+    background-position: left;
+    background-size: 0% 100%;
   }
-  .btn-secondary:hover { border-color: var(--color-fg); }
+  .btn-secondary:hover { border-color: var(--color-fg); background-size: 100% 100%; color: var(--color-bg); }
+  /* Text link whose underline draws in on hover. */
+  .link-line {
+    background: linear-gradient(currentColor, currentColor) no-repeat left bottom / 0% 1px;
+    transition: background-size 400ms var(--ease), color 200ms;
+  }
+  .link-line:hover { background-size: 100% 1px; }
   .field {
     width: 100%;
     min-height: 2.875rem;
@@ -128,6 +148,87 @@
     background-image: repeating-linear-gradient(135deg, transparent 0 14px, rgb(255 255 255 / 0.025) 14px 15px);
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Motion system
+   - data-reveal="up" | "image" | "heading": revealed once when scrolled into
+     view (useReveals sets data-in). --i staggers siblings.
+   - .intro / .intro-split / .intro-zoom: page-load entrance, --d is the delay.
+   - .parallax / .hero-drift / .hero-fade: CSS scroll-driven, desktop only.
+   Hidden states only exist under no-preference, so reduced motion shows all.
+--------------------------------------------------------------------------- */
+.split-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.split-word > span { display: inline-block; }
+.intro-veil { opacity: 0; background: var(--color-bg); pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    transition: opacity var(--dur-reveal) var(--ease), transform var(--dur-reveal) var(--ease), clip-path 1200ms var(--ease);
+    transition-delay: calc(var(--i, 0) * var(--stagger));
+  }
+  [data-reveal="up"]:not([data-in]) { opacity: 0; transform: translateY(1.75rem); }
+
+  [data-reveal="image"] { clip-path: inset(0); }
+  [data-reveal="image"]:not([data-in]) { clip-path: inset(100% 0 0 0); }
+  .reveal-zoom { transition: transform 1600ms var(--ease); }
+  [data-reveal]:not([data-in]) .reveal-zoom { transform: scale(1.15); }
+
+  [data-reveal] .split-word > span {
+    transition: transform 1100ms var(--ease);
+    transition-delay: calc(120ms + var(--w, 0) * 55ms);
+  }
+  [data-reveal]:not([data-in]) .split-word > span { transform: translateY(110%); }
+
+  [data-reveal="heading"] .eyebrow { transition: opacity 600ms var(--ease); }
+  [data-reveal="heading"] .eyebrow::before { transition: width 900ms var(--ease); }
+  [data-reveal="heading"]:not([data-in]) .eyebrow { opacity: 0; }
+  [data-reveal="heading"]:not([data-in]) .eyebrow::before { width: 0; }
+  [data-reveal="heading"] .lede {
+    transition: opacity 900ms var(--ease), translate 900ms var(--ease);
+    transition-delay: calc(350ms + var(--l, 0) * 120ms);
+  }
+  [data-reveal="heading"]:not([data-in]) .lede { opacity: 0; translate: 0 1rem; }
+
+  /* Team photo markers pop in after the photo has revealed. */
+  [data-reveal] .marker { transition: scale 600ms var(--ease), opacity 600ms; transition-delay: calc(900ms + var(--i, 0) * 70ms); }
+  [data-reveal]:not([data-in]) .marker { scale: 0; opacity: 0; }
+
+  .intro { animation: fade-up 1000ms var(--ease) var(--d, 0ms) both; }
+  .intro.eyebrow::before { animation: grow-x 900ms var(--ease) var(--d, 0ms) both; }
+  .intro-split .split-word > span { animation: rise 1100ms var(--ease) calc(var(--d, 0ms) + var(--w, 0) * 70ms) both; }
+  .intro-zoom { animation: zoom-in 2200ms var(--ease) both; }
+  /* Image is painted at once (good for LCP); a dark veil lifts off it. */
+  .intro-veil { animation: veil 1600ms var(--ease) both; }
+
+  /* Re-keyed content (facility caption, page change) fades in. */
+  .swap-in { animation: fade-up 700ms var(--ease) both; }
+  .page-enter { animation: page-in 600ms var(--ease) backwards; }
+
+  @media (min-width: 768px) {
+    @supports (animation-timeline: view()) {
+      .parallax { scale: 1.14; animation: parallax linear both; animation-timeline: view(); }
+      .hero-drift { animation: drift linear both; animation-timeline: scroll(root); animation-range: 0px 100vh; }
+      .hero-fade { animation: hero-fade linear both; animation-timeline: scroll(root); animation-range: 0px 80vh; }
+    }
+  }
+}
+
+@keyframes fade-up { from { opacity: 0; translate: 0 1.25rem; } }
+@keyframes rise { from { transform: translateY(110%); } }
+@keyframes grow-x { from { width: 0; } }
+@keyframes zoom-in { from { scale: 1.12; } }
+@keyframes veil { from { opacity: 1; } to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; translate: 0 0.75rem; } }
+@keyframes parallax { from { translate: 0 -6%; } to { translate: 0 6%; } }
+@keyframes drift { to { translate: 0 16%; } }
+@keyframes hero-fade { to { translate: 0 -5rem; opacity: 0.15; } }
+@keyframes route-bar { from { translate: -100% 0; } to { translate: 300% 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

@@ -8,9 +8,9 @@ import { VehicleImage } from './VehicleImage'
 export function VehicleCard({ vehicle: v }: { vehicle: Vehicle }) {
   const sold = v.availability === 'sold'
   return (
-    <article className="group relative flex flex-col border border-line bg-surface transition-colors hover:border-line-strong">
+    <article className="group relative flex flex-col border border-line bg-surface transition-[border-color,translate] duration-500 ease-[var(--ease)] hover:-translate-y-1 hover:border-line-strong">
       <div className="relative aspect-[16/10] overflow-hidden">
-        <VehicleImage vehicle={v} className={`size-full transition-transform duration-500 group-hover:scale-[1.02] ${sold ? 'opacity-60' : ''}`} />
+        <VehicleImage vehicle={v} className={`size-full transition-[scale,filter] duration-700 ease-[var(--ease)] group-hover:scale-[1.04] group-hover:brightness-110 ${sold ? 'opacity-60' : ''}`} />
         <span className="absolute right-3 top-3 border border-line bg-bg/85 px-2 py-1 text-[0.6875rem] font-medium text-fg">
           {v.category === 'car' ? 'Car' : 'Motorcycle'}
         </span>
@@ -36,7 +36,7 @@ export function VehicleCard({ vehicle: v }: { vehicle: Vehicle }) {
             className="inline-flex items-center gap-1.5 font-display text-base font-semibold uppercase tracking-[0.06em] text-accent after:absolute after:inset-0 hover:text-accent-hover"
           >
             View details
-            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+            <ArrowRight className="size-4 transition-transform duration-500 ease-[var(--ease)] group-hover:translate-x-1" aria-hidden />
           </Link>
         </div>
       </div>

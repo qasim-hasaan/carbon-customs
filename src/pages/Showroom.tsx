@@ -1,4 +1,5 @@
 import { Search, X } from 'lucide-react'
+import type { CSSProperties } from 'react'
 import { useSearchParams } from 'react-router'
 import { PageHero } from '../components/PageHero'
 import { LoadError, Loading } from '../components/StatusMessage'
@@ -47,7 +48,7 @@ export default function Showroom() {
                 type="button"
                 aria-pressed={query.category === c.value}
                 onClick={() => update('type', c.value, c.value === 'all')}
-                className={`min-h-11 px-4 font-display text-base font-semibold uppercase tracking-[0.05em] transition-colors sm:px-5 ${
+                className={`min-h-11 px-4 font-display text-base font-semibold uppercase tracking-[0.05em] transition-colors duration-300 sm:px-5 ${
                   query.category === c.value ? 'bg-fg text-bg' : 'text-muted hover:text-fg'
                 }`}
               >
@@ -90,8 +91,11 @@ export default function Showroom() {
               )}
             </div>
             {results.length > 0 ? (
-              <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {results.map((v) => <li key={v.id} className="flex [&>*]:flex-1"><VehicleCard vehicle={v} /></li>)}
+              // Re-keyed on category and sort so the grid re-staggers in; typing a search does not replay it.
+              <ul key={`${query.category}-${query.sort}`} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {results.map((v, i) => (
+                  <li key={v.id} data-reveal="up" style={{ '--i': i % 3 } as CSSProperties} className="flex [&>*]:flex-1"><VehicleCard vehicle={v} /></li>
+                ))}
               </ul>
             ) : (
               <div className="border border-dashed border-line-strong px-6 py-20 text-center">

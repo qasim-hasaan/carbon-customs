@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { images } from '../config/images'
 import { SectionHeading } from './SectionHeading'
@@ -25,7 +25,7 @@ export function FacilityTour() {
         </SectionHeading>
 
         <div className="mt-12 grid gap-6 lg:grid-cols-[1fr_20rem]">
-          <div className="relative overflow-hidden border border-line bg-surface">
+          <div data-reveal="image" className="relative overflow-hidden border border-line bg-surface">
             <div className="relative aspect-[16/9]">
               {areas.map((a, i) => (
                 <img key={a.title} src={a.image.src} alt={i === active ? a.image.alt : ''} aria-hidden={i !== active} width={a.image.width} height={a.image.height}
@@ -34,18 +34,20 @@ export function FacilityTour() {
               ))}
             </div>
             <div className="p-5 md:absolute md:inset-x-0 md:bottom-0 md:bg-[linear-gradient(180deg,transparent,rgb(11_11_12/0.92))] md:p-8 md:pt-24" aria-live="polite">
+              <div key={active} className="swap-in">
               <p className="font-display text-sm text-accent">{String(active + 1).padStart(2, '0')} / {String(areas.length).padStart(2, '0')}</p>
               <h3 className="mt-1 text-3xl md:text-4xl">{area.title}</h3>
               <p className="mt-2 max-w-lg text-sm leading-relaxed text-fg/85">{area.text}</p>
               <Link to={area.to} className="mt-4 inline-flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-wider text-accent hover:text-accent-hover">
                 {area.cta} <ArrowRight className="size-4" aria-hidden />
               </Link>
+              </div>
             </div>
           </div>
 
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-5 lg:grid-cols-1" aria-label="Facility areas">
             {areas.map((a, i) => (
-              <li key={a.title}>
+              <li key={a.title} data-reveal="up" style={{ '--i': i } as CSSProperties}>
                 <button type="button" onClick={() => setActive(i)} aria-pressed={i === active}
                   className={`group flex w-full items-center gap-3 border p-2 text-left transition-colors ${i === active ? 'border-accent bg-surface-2' : 'border-line hover:border-line-strong'}`}>
                   <img src={a.image.src} alt="" width={a.image.width} height={a.image.height} loading="lazy" decoding="async"

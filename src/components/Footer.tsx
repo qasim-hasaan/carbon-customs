@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { workshopServices } from '../data/services'
 import { navLinks, siteConfig } from '../config/site'
 import { Logo } from './Logo'
+import { SplitText } from './SplitText'
 
 const year = new Date().getFullYear()
 
@@ -16,12 +17,12 @@ export function Footer() {
         </div>
         <FooterCol title="Explore">
           {navLinks.map((l) => (
-            <li key={l.to}><Link className="hover:text-fg" to={l.to}>{l.label}</Link></li>
+            <li key={l.to}><Link className="link-line hover:text-fg" to={l.to}>{l.label}</Link></li>
           ))}
         </FooterCol>
         <FooterCol title="Services">
           {workshopServices.slice(0, 6).map((s) => (
-            <li key={s.id}><Link className="hover:text-fg" to={`/services#${s.id}`}>{s.name}</Link></li>
+            <li key={s.id}><Link className="link-line hover:text-fg" to={`/services#${s.id}`}>{s.name}</Link></li>
           ))}
         </FooterCol>
         <FooterCol title="Visit">
@@ -32,6 +33,12 @@ export function Footer() {
             <li key={h.days} className="flex justify-between gap-4"><span>{h.days}</span><span>{h.time}</span></li>
           ))}
         </FooterCol>
+      </div>
+      {/* Oversized wordmark as a quiet sign-off; the Logo above is the accessible name. */}
+      <div className="container-page overflow-hidden" data-reveal="heading" aria-hidden>
+        <p className="whitespace-nowrap font-display text-[13.5vw] font-bold uppercase leading-[0.88] tracking-[0.02em] text-line xl:text-[11.5rem]">
+          <SplitText text="Carbon Customs" />
+        </p>
       </div>
       <div className="border-t border-line">
         <div className="container-page flex flex-col gap-2 py-6 text-xs text-muted sm:flex-row sm:justify-between">

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, type CSSProperties } from 'react'
 import { Link, useLocation } from 'react-router'
 import { CtaSection } from '../components/CtaSection'
 import { PageHero } from '../components/PageHero'
@@ -26,10 +26,11 @@ export default function Services() {
         <div className="container-page">
           {loading ? <Loading label="Loading services" /> : error ? <LoadError /> : (
             <ul className="grid gap-6 md:grid-cols-2">
-              {data!.map((s) => (
-                <li key={s.id} id={s.id} className="flex scroll-mt-28 flex-col border border-line bg-surface p-6 md:p-8">
+              {data!.map((s, i) => (
+                <li key={s.id} id={s.id} data-reveal="up" style={{ '--i': i % 2 } as CSSProperties} className="flex scroll-mt-28">
+                  <div className="group relative flex flex-1 flex-col border border-line bg-surface p-6 transition-colors duration-500 before:absolute before:inset-x-0 before:-top-px before:h-px before:origin-left before:scale-x-0 before:bg-accent before:transition-transform before:duration-700 before:ease-[var(--ease)] hover:border-line-strong hover:before:scale-x-100 md:p-8">
                   <div className="flex items-start justify-between gap-4">
-                    <span className="flex size-12 items-center justify-center border border-line bg-bg">
+                    <span className="flex size-12 items-center justify-center border border-line bg-bg transition-colors duration-500 group-hover:border-accent">
                       <ServiceIcon name={s.icon} className="size-6 text-accent" />
                     </span>
                     <span className="text-xs text-muted">{s.appliesTo.length === 2 ? 'Cars and motorcycles' : 'Motorcycles'}</span>
@@ -44,10 +45,11 @@ export default function Services() {
                   <Link
                     aria-label={`Request this service: ${s.name}`}
                     to={`/contact?${new URLSearchParams({ subject: `Service request: ${s.name}` })}`}
-                    className="mt-8 self-start font-display text-base font-semibold uppercase tracking-[0.06em] text-accent hover:text-accent-hover"
+                    className="link-line mt-8 self-start font-display text-base font-semibold uppercase tracking-[0.06em] text-accent hover:text-accent-hover"
                   >
                     Request this service →
                   </Link>
+                  </div>
                 </li>
               ))}
             </ul>

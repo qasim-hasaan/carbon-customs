@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { images } from '../config/images'
 import { teamMembers } from '../config/site'
 import { SectionHeading } from './SectionHeading'
@@ -19,11 +20,11 @@ export function TeamSection() {
           <p>Sales, service and customization are handled by one team. Select a marker on the photo to meet them.</p>
         </SectionHeading>
 
-        <figure className="relative mt-12 overflow-hidden border border-line">
-          <img src={img.src} srcSet={img.srcSet} sizes="(min-width: 1280px) 1216px, 100vw" alt={img.alt} width={img.width} height={img.height} loading="lazy" decoding="async" className="block h-auto w-full" />
+        <figure data-reveal="image" className="relative mt-12 overflow-hidden border border-line">
+          <img src={img.src} srcSet={img.srcSet} sizes="(min-width: 1280px) 1216px, 100vw" alt={img.alt} width={img.width} height={img.height} loading="lazy" decoding="async" className="reveal-zoom block h-auto w-full" />
           <ul>
-            {teamMembers.map((m) => (
-              <li key={m.name} className="group absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${m.x}%`, top: `${m.y}%` }}>
+            {teamMembers.map((m, i) => (
+              <li key={m.name} className="marker group absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${m.x}%`, top: `${m.y}%`, '--i': i } as CSSProperties}>
                 <button type="button" aria-label={`${m.name}, ${m.role}`}
                   className="grid size-7 place-items-center rounded-full border border-fg/70 bg-bg/60 transition-colors hover:border-accent hover:bg-accent focus-visible:bg-accent md:size-8">
                   <span className="size-2 rounded-full bg-accent group-hover:bg-bg group-focus-within:bg-bg" aria-hidden />
@@ -38,8 +39,8 @@ export function TeamSection() {
         </figure>
 
         <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {roles.map((r) => (
-            <li key={r.title} className="border-t border-accent/60 pt-5">
+          {roles.map((r, i) => (
+            <li key={r.title} data-reveal="up" style={{ '--i': i } as CSSProperties} className="border-t border-accent/60 pt-5">
               <h3 className="text-2xl">{r.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted">{r.text}</p>
             </li>

@@ -1,10 +1,12 @@
 import { ArrowRight, Car, Paintbrush, Wrench } from 'lucide-react'
+import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { CtaSection } from '../components/CtaSection'
 import { FacilityTour } from '../components/FacilityTour'
 import { SectionHeading } from '../components/SectionHeading'
 import { ServiceIcon } from '../components/ServiceIcon'
 import { SmartImage } from '../components/SmartImage'
+import { SplitText } from '../components/SplitText'
 import { LoadError, Loading } from '../components/StatusMessage'
 import { VehicleCard } from '../components/VehicleCard'
 import { images } from '../config/images'
@@ -18,6 +20,9 @@ const pillars = [
   { icon: Paintbrush, title: 'Customization', text: 'Styling, performance and personal details, planned with you and fitted in-house.' },
 ]
 
+const delay = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
+const stagger = (i: number) => ({ '--i': i }) as CSSProperties
+
 export default function Home() {
   const featured = useAsync(getFeaturedVehicles, [])
   const services = useAsync(getWorkshopServices, [])
@@ -25,18 +30,22 @@ export default function Home() {
 
   return (
     <>
+      {/* Layers: photo drifts down, text drifts up and fades as you scroll away. */}
       <section className="relative flex min-h-[calc(100svh-4rem)] items-end overflow-hidden md:min-h-[calc(100svh-5rem)]">
-        <img src={hero.src} srcSet={hero.srcSet} sizes="100vw" alt={hero.alt} width={hero.width} height={hero.height} fetchPriority="high" className="absolute inset-0 size-full object-cover" />
+        <div className="hero-drift absolute inset-0">
+          <img src={hero.src} srcSet={hero.srcSet} sizes="100vw" alt={hero.alt} width={hero.width} height={hero.height} fetchPriority="high" className="intro-zoom size-full object-cover" />
+        </div>
+        <div className="intro-veil absolute inset-0" aria-hidden />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(11_11_12/0.35)_0%,rgb(11_11_12/0.55)_45%,rgb(11_11_12/0.95)_100%)]" aria-hidden />
-        <div className="container-page relative pb-16 pt-32 md:pb-24">
-          <p className="eyebrow">Showroom · Workshop · Custom builds</p>
-          <h1 className="mt-5 max-w-4xl text-[3.25rem] leading-[0.95] sm:text-7xl lg:text-[6.5rem]">
-            Engineered for the road. <span className="text-accent">Built for performance.</span>
+        <div className="hero-fade container-page relative pb-16 pt-32 md:pb-24">
+          <p className="eyebrow intro" style={delay(300)}>Showroom · Workshop · Custom builds</p>
+          <h1 className="intro-split mt-5 max-w-4xl text-[3.25rem] leading-[0.95] sm:text-7xl lg:text-[6.5rem]" style={delay(450)}>
+            <SplitText text="Engineered for the road." /> <span className="text-accent"><SplitText text="Built for performance." start={5} /></span>
           </h1>
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-fg/85 md:text-lg">
+          <p className="intro mt-6 max-w-xl text-base leading-relaxed text-fg/85 md:text-lg" style={delay(1150)}>
             Carbon Customs brings vehicle sales, servicing and customization for cars and motorcycles together under one roof.
           </p>
-          <div className="mt-9 flex flex-wrap gap-3">
+          <div className="intro mt-9 flex flex-wrap gap-3" style={delay(1300)}>
             <Link to="/showroom" className="btn btn-primary">Explore Showroom <ArrowRight className="size-4" aria-hidden /></Link>
             <Link to="/configurator" className="btn btn-secondary bg-bg/40">Build Yours in 3D</Link>
           </div>
@@ -49,9 +58,9 @@ export default function Home() {
             <p>The same team that prepares every vehicle in the showroom services and customizes cars and motorcycles for our customers. You deal with the people who know the vehicle.</p>
           </SectionHeading>
           <ul className="grid gap-px border border-line bg-line sm:grid-cols-3">
-            {pillars.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="bg-bg p-6 md:p-8">
-                <Icon className="size-6 text-accent" strokeWidth={1.5} aria-hidden />
+            {pillars.map(({ icon: Icon, title, text }, i) => (
+              <li key={title} data-reveal="up" style={stagger(i)} className="group bg-bg p-6 md:p-8">
+                <Icon className="size-6 text-accent transition-transform duration-500 ease-[var(--ease)] group-hover:-translate-y-1" strokeWidth={1.5} aria-hidden />
                 <h3 className="mt-6 text-2xl">{title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted">{text}</p>
               </li>
@@ -70,7 +79,7 @@ export default function Home() {
           </div>
           {featured.loading ? <Loading label="Loading vehicles" /> : featured.error ? <LoadError /> : (
             <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {featured.data!.slice(0, 3).map((v) => <li key={v.id} className="flex [&>*]:flex-1"><VehicleCard vehicle={v} /></li>)}
+              {featured.data!.slice(0, 3).map((v, i) => <li key={v.id} data-reveal="up" style={stagger(i)} className="flex [&>*]:flex-1"><VehicleCard vehicle={v} /></li>)}
             </ul>
           )}
         </div>
@@ -78,14 +87,16 @@ export default function Home() {
 
       <section className="section">
         <div className="container-page grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-          <SmartImage src={images.workshopBays.src} alt={images.workshopBays.alt} width={images.workshopBays.width} height={images.workshopBays.height} className="aspect-[4/3] w-full border border-line object-cover" />
+          <div data-reveal="image" className="border border-line">
+            <SmartImage src={images.workshopBays.src} alt={images.workshopBays.alt} width={images.workshopBays.width} height={images.workshopBays.height} className="reveal-zoom aspect-[4/3] w-full object-cover" />
+          </div>
           <div>
             <SectionHeading eyebrow="The workshop" title="Open bays, proper tools, careful work.">
               <p>Our workshop sits alongside the showroom. Lifts, diagnostic equipment and dedicated work areas let our technicians handle routine servicing through to full custom builds.</p>
             </SectionHeading>
             <ul className="mt-8 space-y-3 text-sm">
-              {['Servicing and repairs for cars and motorcycles', 'Computer diagnostics and inspections', 'Performance and styling upgrades fitted in-house'].map((t) => (
-                <li key={t} className="flex gap-3"><span className="mt-2 h-px w-4 shrink-0 bg-accent" aria-hidden />{t}</li>
+              {['Servicing and repairs for cars and motorcycles', 'Computer diagnostics and inspections', 'Performance and styling upgrades fitted in-house'].map((t, i) => (
+                <li key={t} data-reveal="up" style={stagger(i + 2)} className="flex gap-3"><span className="mt-2 h-px w-4 shrink-0 bg-accent" aria-hidden />{t}</li>
               ))}
             </ul>
             <Link to="/workshop" className="btn btn-secondary mt-10">Inside the workshop</Link>
@@ -101,10 +112,10 @@ export default function Home() {
           </div>
           {services.data && (
             <ul className="mt-12 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-              {services.data.map((s) => (
-                <li key={s.id} className="bg-bg">
-                  <Link to={`/services#${s.id}`} className="group flex h-full flex-col p-6 transition-colors hover:bg-surface">
-                    <ServiceIcon name={s.icon} className="size-6 text-accent" />
+              {services.data.map((s, i) => (
+                <li key={s.id} data-reveal="up" style={stagger(i % 4)} className="bg-bg">
+                  <Link to={`/services#${s.id}`} className="group flex h-full flex-col p-6 transition-colors duration-300 hover:bg-surface">
+                    <ServiceIcon name={s.icon} className="size-6 text-accent transition-transform duration-500 ease-[var(--ease)] group-hover:translate-x-1" />
                     <h3 className="mt-5 text-xl">{s.name}</h3>
                     <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">{s.summary}</p>
                   </Link>
