@@ -1,0 +1,5 @@
+# Originals stay local; the site uses the resized copies in public/images.
+*.png
+node_modules
+dist
+tests
