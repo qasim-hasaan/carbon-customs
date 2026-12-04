@@ -19,14 +19,14 @@ export default function Showroom() {
   const { data, loading, error } = useAsync(getVehicles, [])
   const results = data ? applyVehicleQuery(data, query) : []
 
-  // Default values are removed from the URL to keep links clean.
-  const update = (key: 'type' | 'q' | 'sort', value: string, isDefault: boolean) =>
-    setParams((p) => {
-      const next = new URLSearchParams(p)
-      if (isDefault) next.delete(key)
-      else next.set(key, value)
-      return next
-    }, { replace: true })
+  // Default values are removed from the URL to keep links clean. Reads the live URL, not the
+  // render-time params, so quick successive changes (clear search, then sort) don't undo each other.
+  const update = (key: 'type' | 'q' | 'sort', value: string, isDefault: boolean) => {
+    const next = new URLSearchParams(window.location.search)
+    if (isDefault) next.delete(key)
+    else next.set(key, value)
+    setParams(next, { replace: true })
+  }
 
   const reset = () => setParams({}, { replace: true })
   const filtered = params.size > 0

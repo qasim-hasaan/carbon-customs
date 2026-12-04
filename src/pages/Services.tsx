@@ -41,10 +41,11 @@ export default function Services() {
                     ))}
                   </ul>
                   <Link
+                    aria-label={`Request this service: ${s.name}`}
                     to={`/contact?${new URLSearchParams({ subject: `Service request: ${s.name}` })}`}
                     className="mt-8 self-start font-display text-base font-semibold uppercase tracking-[0.06em] text-accent hover:text-accent-hover"
                   >
-                    Request this service<span className="sr-only"> ({s.name})</span> →
+                    Request this service →
                   </Link>
                 </li>
               ))}

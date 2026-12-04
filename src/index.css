@@ -29,6 +29,7 @@
     color: var(--color-fg);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    color-scheme: dark;
     scroll-behavior: smooth;
   }
   body {

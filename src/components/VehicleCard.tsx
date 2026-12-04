@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
-import { formatDistance, formatPrice } from '../lib/format'
+import { formatDistance, formatPrice, vehicleTitle } from '../lib/format'
 import type { Vehicle } from '../types'
 import { AvailabilityBadge } from './AvailabilityBadge'
 import { VehicleImage } from './VehicleImage'
@@ -32,9 +32,10 @@ export function VehicleCard({ vehicle: v }: { vehicle: Vehicle }) {
           <p className="font-display text-[1.75rem] font-semibold leading-none">{formatPrice(v.pricing.price)}</p>
           <Link
             to={`/showroom/${v.id}`}
+            aria-label={`View details: ${vehicleTitle(v)}`}
             className="inline-flex items-center gap-1.5 font-display text-base font-semibold uppercase tracking-[0.06em] text-accent after:absolute after:inset-0 hover:text-accent-hover"
           >
-            View details<span className="sr-only">: {v.year} {v.make} {v.model}</span>
+            View details
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
           </Link>
         </div>

@@ -35,14 +35,14 @@ export default function VehicleDetails() {
           <ArrowLeft className="size-4" aria-hidden /> Back to showroom
         </Link>
       </div>
-      <section className="container-page grid gap-10 pb-16 pt-4 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
+      <section className="container-page grid items-start gap-10 pb-16 pt-4 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
         <VehicleImage vehicle={v} eager className="aspect-[16/10] w-full border border-line" />
         <div>
           <div className="flex items-center justify-between gap-4">
             <p className="text-sm text-muted">{v.category === 'car' ? 'Car' : 'Motorcycle'} · {v.year}</p>
             <AvailabilityBadge status={v.availability} />
           </div>
-          <h1 className="mt-3 text-5xl md:text-6xl">{v.make} {v.model}{v.trim && <span className="block text-muted">{v.trim}</span>}</h1>
+          <h1 className="mt-3 text-5xl md:text-6xl">{v.make} {v.model}{v.trim && <span className="text-muted"> {v.trim}</span>}</h1>
           <p className="mt-6 font-display text-4xl font-semibold">{formatPrice(v.pricing.price)}</p>
           {v.pricing.negotiable && <p className="mt-1 text-sm text-muted">Open to offers</p>}
           <dl className="mt-8 grid grid-cols-2 gap-px border border-line bg-line text-sm">

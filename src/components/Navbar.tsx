@@ -24,7 +24,7 @@ export function Navbar() {
   }, [open])
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-bg/95">
+    <header className="sticky top-0 z-40 border-b border-line bg-bg">
       <div className="container-page flex h-16 items-center justify-between md:h-20">
         <Logo />
         <nav aria-label="Main" className="hidden lg:block">
