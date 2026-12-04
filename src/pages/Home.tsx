@@ -1,0 +1,118 @@
+import { ArrowRight, Car, Paintbrush, Wrench } from 'lucide-react'
+import { Link } from 'react-router'
+import { CtaSection } from '../components/CtaSection'
+import { SectionHeading } from '../components/SectionHeading'
+import { ServiceIcon } from '../components/ServiceIcon'
+import { SmartImage } from '../components/SmartImage'
+import { LoadError, Loading } from '../components/StatusMessage'
+import { VehicleCard } from '../components/VehicleCard'
+import { images } from '../config/images'
+import { useAsync } from '../hooks/useAsync'
+import { getFeaturedVehicles } from '../services/vehicleService'
+import { getWorkshopServices } from '../services/workshopService'
+
+const pillars = [
+  { icon: Car, title: 'Showroom', text: 'Selected cars and motorcycles, inspected in our own workshop before they are listed.' },
+  { icon: Wrench, title: 'Workshop', text: 'Maintenance, diagnostics and repairs for the vehicles we sell and the ones you already own.' },
+  { icon: Paintbrush, title: 'Customization', text: 'Styling, performance and personal details, planned with you and fitted in-house.' },
+]
+
+export default function Home() {
+  const featured = useAsync(getFeaturedVehicles, [])
+  const services = useAsync(getWorkshopServices, [])
+  const hero = images.showroomInterior
+
+  return (
+    <>
+      <section className="relative flex min-h-[calc(100svh-4rem)] items-end overflow-hidden md:min-h-[calc(100svh-5rem)]">
+        <img src={hero.src} srcSet={hero.srcSet} sizes="100vw" alt={hero.alt} width={hero.width} height={hero.height} fetchPriority="high" className="absolute inset-0 size-full object-cover" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(11_11_12/0.35)_0%,rgb(11_11_12/0.55)_45%,rgb(11_11_12/0.95)_100%)]" aria-hidden />
+        <div className="container-page relative pb-16 pt-32 md:pb-24">
+          <p className="eyebrow">Showroom · Workshop · Custom builds</p>
+          <h1 className="mt-5 max-w-4xl text-[3.25rem] leading-[0.95] sm:text-7xl lg:text-[6.5rem]">
+            Engineered for the road. <span className="text-accent">Built for performance.</span>
+          </h1>
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-fg/85 md:text-lg">
+            Carbon Customs brings vehicle sales, servicing and customization for cars and motorcycles together under one roof.
+          </p>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Link to="/showroom" className="btn btn-primary">Explore Showroom <ArrowRight className="size-4" aria-hidden /></Link>
+            <Link to="/workshop" className="btn btn-secondary bg-bg/40">Our Workshop</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container-page grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+          <SectionHeading eyebrow="Carbon Customs" title="One place to buy, maintain and build.">
+            <p>The same team that prepares every vehicle in the showroom services and customizes cars and motorcycles for our customers. You deal with the people who know the vehicle.</p>
+          </SectionHeading>
+          <ul className="grid gap-px border border-line bg-line sm:grid-cols-3">
+            {pillars.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="bg-bg p-6 md:p-8">
+                <Icon className="size-6 text-accent" strokeWidth={1.5} aria-hidden />
+                <h3 className="mt-6 text-2xl">{title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="section border-t border-line bg-surface/40">
+        <div className="container-page">
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <SectionHeading eyebrow="Featured" title="From the showroom floor" />
+            <Link to="/showroom" className="btn btn-secondary self-start md:self-auto">View all vehicles</Link>
+          </div>
+          {featured.loading ? <Loading label="Loading vehicles" /> : featured.error ? <LoadError /> : (
+            <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {featured.data!.slice(0, 3).map((v) => <li key={v.id} className="flex [&>*]:flex-1"><VehicleCard vehicle={v} /></li>)}
+            </ul>
+          )}
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container-page grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+          <SmartImage src={images.workshopBays.src} alt={images.workshopBays.alt} width={images.workshopBays.width} height={images.workshopBays.height} className="aspect-[4/3] w-full border border-line object-cover" />
+          <div>
+            <SectionHeading eyebrow="The workshop" title="Open bays, proper tools, careful work.">
+              <p>Our workshop sits alongside the showroom. Lifts, diagnostic equipment and dedicated work areas let our technicians handle routine servicing through to full custom builds.</p>
+            </SectionHeading>
+            <ul className="mt-8 space-y-3 text-sm">
+              {['Servicing and repairs for cars and motorcycles', 'Computer diagnostics and inspections', 'Performance and styling upgrades fitted in-house'].map((t) => (
+                <li key={t} className="flex gap-3"><span className="mt-2 h-px w-4 shrink-0 bg-accent" aria-hidden />{t}</li>
+              ))}
+            </ul>
+            <Link to="/workshop" className="btn btn-secondary mt-10">Inside the workshop</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="section border-t border-line">
+        <div className="container-page">
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <SectionHeading eyebrow="Services" title="What we do in the workshop" />
+            <Link to="/services" className="btn btn-secondary self-start md:self-auto">All services</Link>
+          </div>
+          {services.data && (
+            <ul className="mt-12 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+              {services.data.map((s) => (
+                <li key={s.id} className="bg-bg">
+                  <Link to={`/services#${s.id}`} className="group flex h-full flex-col p-6 transition-colors hover:bg-surface">
+                    <ServiceIcon name={s.icon} className="size-6 text-accent" />
+                    <h3 className="mt-5 text-xl">{s.name}</h3>
+                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">{s.summary}</p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+
+      <CtaSection />
+    </>
+  )
+}

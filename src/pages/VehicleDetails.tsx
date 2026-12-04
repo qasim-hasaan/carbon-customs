@@ -1,0 +1,111 @@
+import { ArrowLeft, Check } from 'lucide-react'
+import { Link, useParams } from 'react-router'
+import { AvailabilityBadge } from '../components/AvailabilityBadge'
+import { LoadError, Loading } from '../components/StatusMessage'
+import { VehicleImage } from '../components/VehicleImage'
+import { useAsync } from '../hooks/useAsync'
+import { formatDistance, formatPrice, vehicleTitle } from '../lib/format'
+import { getVehicleById } from '../services/vehicleService'
+import type { Vehicle } from '../types'
+
+export default function VehicleDetails() {
+  const { id = '' } = useParams()
+  const { data: v, loading, error } = useAsync(() => getVehicleById(id), [id])
+
+  if (loading) return <Loading label="Loading vehicle" />
+  if (error) return <LoadError />
+  if (!v) {
+    return (
+      <section className="container-page section text-center">
+        <p className="eyebrow">Showroom</p>
+        <h1 className="mt-4 text-5xl md:text-6xl">Vehicle not found</h1>
+        <p className="mx-auto mt-4 max-w-md text-muted">This listing may have been removed, or the link is incorrect. Browse the current showroom instead.</p>
+        <Link to="/showroom" className="btn btn-primary mt-8">Back to showroom</Link>
+      </section>
+    )
+  }
+
+  const title = vehicleTitle(v)
+  const subject = `Inquiry: ${title} (${v.id})`
+
+  return (
+    <>
+      <div className="container-page pt-8">
+        <Link to="/showroom" className="inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-fg">
+          <ArrowLeft className="size-4" aria-hidden /> Back to showroom
+        </Link>
+      </div>
+      <section className="container-page grid gap-10 pb-16 pt-4 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
+        <VehicleImage vehicle={v} eager className="aspect-[16/10] w-full border border-line" />
+        <div>
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-sm text-muted">{v.category === 'car' ? 'Car' : 'Motorcycle'} · {v.year}</p>
+            <AvailabilityBadge status={v.availability} />
+          </div>
+          <h1 className="mt-3 text-5xl md:text-6xl">{v.make} {v.model}{v.trim && <span className="block text-muted">{v.trim}</span>}</h1>
+          <p className="mt-6 font-display text-4xl font-semibold">{formatPrice(v.pricing.price)}</p>
+          {v.pricing.negotiable && <p className="mt-1 text-sm text-muted">Open to offers</p>}
+          <dl className="mt-8 grid grid-cols-2 gap-px border border-line bg-line text-sm">
+            {[
+              ['Year', v.year],
+              ['Mileage', formatDistance(v.mileageKm)],
+              ['Power', `${v.specs.powerHp} hp`],
+              ['Transmission', v.specs.transmission],
+            ].map(([k, val]) => (
+              <div key={k} className="bg-bg p-4"><dt className="text-xs text-muted">{k}</dt><dd className="mt-1">{val}</dd></div>
+            ))}
+          </dl>
+          <Link to={`/contact?${new URLSearchParams({ subject, vehicle: v.id })}`} className="btn btn-primary mt-8 w-full">
+            {v.availability === 'sold' ? 'Ask about similar vehicles' : 'Inquire'}
+          </Link>
+          <p className="mt-6 leading-relaxed text-muted">{v.description}</p>
+        </div>
+      </section>
+      <section className="border-t border-line bg-surface/40">
+        <div className="container-page section grid gap-12 lg:grid-cols-2 lg:gap-20">
+          <div>
+            <h2 className="text-3xl md:text-4xl">Specifications</h2>
+            <SpecList v={v} />
+          </div>
+          <div>
+            <h2 className="text-3xl md:text-4xl">Highlights</h2>
+            <ul className="mt-6 space-y-3">
+              {v.features.map((f) => (
+                <li key={f} className="flex gap-3 border-b border-line pb-3 text-sm"><Check className="size-4 shrink-0 translate-y-0.5 text-accent" aria-hidden />{f}</li>
+              ))}
+            </ul>
+            <p className="mt-8 text-xs text-muted">Sample listing for demonstration. Details are illustrative.</p>
+          </div>
+        </div>
+      </section>
+    </>
+  )
+}
+
+function SpecList({ v }: { v: Vehicle }) {
+  const s = v.specs
+  const rows: [string, string | undefined][] = [
+    ['Make', v.make],
+    ['Model', [v.model, v.trim].filter(Boolean).join(' ')],
+    ['Body style', s.bodyStyle],
+    ['Engine', s.engine],
+    ['Power', `${s.powerHp} hp`],
+    ['Torque', `${s.torqueNm} Nm`],
+    ['Transmission', s.transmission],
+    [v.category === 'car' ? 'Drivetrain' : 'Final drive', s.drivetrain],
+    ['Fuel', s.fuel],
+    ['0–100 km/h', s.acceleration ? `${s.acceleration} s` : undefined],
+    ['Exterior colour', s.exteriorColor],
+    ['Interior', s.interiorColor],
+    ['Mileage', formatDistance(v.mileageKm)],
+  ]
+  return (
+    <dl className="mt-6 text-sm">
+      {rows.filter(([, val]) => val).map(([k, val]) => (
+        <div key={k} className="grid grid-cols-[10rem_1fr] gap-4 border-b border-line py-3">
+          <dt className="text-muted">{k}</dt><dd>{val}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
