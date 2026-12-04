@@ -1,6 +1,7 @@
 import { ArrowRight, Car, Paintbrush, Wrench } from 'lucide-react'
 import { Link } from 'react-router'
 import { CtaSection } from '../components/CtaSection'
+import { FacilityTour } from '../components/FacilityTour'
 import { SectionHeading } from '../components/SectionHeading'
 import { ServiceIcon } from '../components/ServiceIcon'
 import { SmartImage } from '../components/SmartImage'
@@ -37,7 +38,7 @@ export default function Home() {
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Link to="/showroom" className="btn btn-primary">Explore Showroom <ArrowRight className="size-4" aria-hidden /></Link>
-            <Link to="/workshop" className="btn btn-secondary bg-bg/40">Our Workshop</Link>
+            <Link to="/configurator" className="btn btn-secondary bg-bg/40">Build Yours in 3D</Link>
           </div>
         </div>
       </section>
@@ -58,6 +59,8 @@ export default function Home() {
           </ul>
         </div>
       </section>
+
+      <FacilityTour />
 
       <section className="section border-t border-line bg-surface/40">
         <div className="container-page">

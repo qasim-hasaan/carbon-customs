@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router'
 import { PageHero } from '../components/PageHero'
 import { LoadError, Loading } from '../components/StatusMessage'
 import { VehicleCard } from '../components/VehicleCard'
+import { images } from '../config/images'
 import { useAsync } from '../hooks/useAsync'
 import { applyVehicleQuery, parseVehicleQuery, sortOptions, type CategoryFilter } from '../lib/vehicleQuery'
 import { getVehicles } from '../services/vehicleService'
@@ -33,7 +34,7 @@ export default function Showroom() {
 
   return (
     <>
-      <PageHero eyebrow="Showroom" title="Cars and motorcycles">
+      <PageHero eyebrow="Showroom" title="Cars and motorcycles" image={images.areaShowroom}>
         <p>Browse vehicles on the floor and arriving soon. Every listing is checked in our workshop before sale.</p>
       </PageHero>
 

@@ -4,6 +4,7 @@ import { CtaSection } from '../components/CtaSection'
 import { PageHero } from '../components/PageHero'
 import { SectionHeading } from '../components/SectionHeading'
 import { ServiceIcon } from '../components/ServiceIcon'
+import { TeamSection } from '../components/TeamSection'
 import { images } from '../config/images'
 import { useAsync } from '../hooks/useAsync'
 import { getWorkshopServices } from '../services/workshopService'
@@ -13,13 +14,6 @@ const facilities = [
   { icon: Cpu, title: 'Diagnostic stations', text: 'Computer diagnostic equipment for reading fault codes, monitoring live data and testing electrical systems.' },
   { icon: PaintBucket, title: 'Detailing area', text: 'A separate space for washing, paint correction and protective coatings, away from mechanical work.' },
   { icon: Sofa, title: 'Customer lounge', text: 'A comfortable space beside the showroom floor where you can wait or talk through your build.' },
-]
-
-const team = [
-  { title: 'Service technicians', text: 'Handle scheduled maintenance, inspections and routine repairs, and keep service records accurate.' },
-  { title: 'Diagnostic specialists', text: 'Track down warning lights, electrical faults and performance issues before any parts are replaced.' },
-  { title: 'Motorcycle technicians', text: 'Focus on sport, touring, adventure and cruiser motorcycles, from chain care to valve checks.' },
-  { title: 'Customization team', text: 'Plan and fit styling, lighting, wheel and performance upgrades with attention to finish.' },
 ]
 
 const activities = [
@@ -40,7 +34,7 @@ export default function Workshop() {
   const services = useAsync(getWorkshopServices, [])
   return (
     <>
-      <PageHero eyebrow="Workshop" title="Where every vehicle is prepared, serviced and built." image={images.workshopBays}>
+      <PageHero eyebrow="Workshop" title="Where every vehicle is prepared, serviced and built." image={images.areaService}>
         <p>Our workshop sits next to the showroom floor. It prepares the vehicles we sell and services, repairs and customizes the ones our customers bring in.</p>
       </PageHero>
 
@@ -61,21 +55,7 @@ export default function Workshop() {
         </div>
       </section>
 
-      <section className="section border-t border-line bg-surface/40">
-        <div className="container-page grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
-          <SectionHeading eyebrow="Technicians and mechanics" title="Specialists for each kind of job">
-            <p>Work is matched to the people best suited to it, and every job is checked before the vehicle is returned.</p>
-          </SectionHeading>
-          <ul className="grid gap-6 sm:grid-cols-2">
-            {team.map((t) => (
-              <li key={t.title} className="border-t border-accent/60 pt-5">
-                <h3 className="text-2xl">{t.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{t.text}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <TeamSection />
 
       <section className="section">
         <div className="container-page grid gap-12 lg:grid-cols-2 lg:gap-20">

@@ -4,6 +4,7 @@ import { CtaSection } from '../components/CtaSection'
 import { PageHero } from '../components/PageHero'
 import { ServiceIcon } from '../components/ServiceIcon'
 import { LoadError, Loading } from '../components/StatusMessage'
+import { images } from '../config/images'
 import { useAsync } from '../hooks/useAsync'
 import { getWorkshopServices } from '../services/workshopService'
 
@@ -18,7 +19,7 @@ export default function Services() {
 
   return (
     <>
-      <PageHero eyebrow="Services" title="Workshop services">
+      <PageHero eyebrow="Services" title="Workshop services" image={images.areaCustomization}>
         <p>Maintenance, repairs, upgrades and care for cars and motorcycles. Every job starts with a conversation and a clear quote.</p>
       </PageHero>
       <section className="section">

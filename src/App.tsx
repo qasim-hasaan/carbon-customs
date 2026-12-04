@@ -9,6 +9,7 @@ const Workshop = lazy(() => import('./pages/Workshop'))
 const Services = lazy(() => import('./pages/Services'))
 const About = lazy(() => import('./pages/About'))
 const Contact = lazy(() => import('./pages/Contact'))
+const Configurator = lazy(() => import('./pages/Configurator'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 export default function App() {
@@ -19,6 +20,7 @@ export default function App() {
             <Route index element={<Home />} />
             <Route path="showroom" element={<Showroom />} />
             <Route path="showroom/:id" element={<VehicleDetails />} />
+            <Route path="configurator" element={<Configurator />} />
             <Route path="workshop" element={<Workshop />} />
             <Route path="services" element={<Services />} />
             <Route path="about" element={<About />} />

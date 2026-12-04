@@ -25,9 +25,25 @@ export const siteConfig = {
   distanceUnit: 'km' as 'km' | 'mi',
 } as const
 
+/**
+ * People in the team photo, left to right. x and y are the % position of each
+ * person's marker on the photo. Replace the placeholders with real names and roles.
+ */
+export const teamMembers = [
+  { name: '[Team Member 1]', role: '[Role]', x: 21.5, y: 44 },
+  { name: '[Team Member 2]', role: '[Role]', x: 30.2, y: 44 },
+  { name: '[Team Member 3]', role: '[Role]', x: 38.4, y: 44 },
+  { name: '[Team Member 4]', role: '[Role]', x: 47.8, y: 44 },
+  { name: '[Team Member 5]', role: '[Role]', x: 57.6, y: 44 },
+  { name: '[Team Member 6]', role: '[Role]', x: 66.2, y: 44 },
+  { name: '[Team Member 7]', role: '[Role]', x: 75.6, y: 44 },
+  { name: '[Team Member 8]', role: '[Role]', x: 84, y: 44 },
+]
+
 export const navLinks = [
   { to: '/', label: 'Home' },
   { to: '/showroom', label: 'Showroom' },
+  { to: '/configurator', label: 'Configurator' },
   { to: '/workshop', label: 'Workshop' },
   { to: '/services', label: 'Services' },
   { to: '/about', label: 'About' },

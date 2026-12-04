@@ -36,7 +36,18 @@ export default function VehicleDetails() {
         </Link>
       </div>
       <section className="container-page grid items-start gap-10 pb-16 pt-4 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
-        <VehicleImage vehicle={v} eager className="aspect-[16/10] w-full border border-line" />
+        <figure>
+          <VehicleImage vehicle={v} eager className="aspect-[16/10] w-full border border-line" />
+          {v.imageCredit && (
+            <figcaption className="mt-2 text-xs text-muted">
+              Representative photo of the model, not the listed vehicle.{' '}
+              <a href={v.imageCredit.sourceUrl} target="_blank" rel="noreferrer" className="underline hover:text-fg">{v.imageCredit.title}</a>
+              {' '}by {v.imageCredit.author},{' '}
+              <a href={v.imageCredit.licenseUrl} target="_blank" rel="noreferrer" className="underline hover:text-fg">{v.imageCredit.license}</a>
+              , via Wikimedia Commons. Cropped and colour-graded.
+            </figcaption>
+          )}
+        </figure>
         <div>
           <div className="flex items-center justify-between gap-4">
             <p className="text-sm text-muted">{v.category === 'car' ? 'Car' : 'Motorcycle'} · {v.year}</p>

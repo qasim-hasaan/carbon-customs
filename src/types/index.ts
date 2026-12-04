@@ -37,6 +37,17 @@ export interface Vehicle {
   features: string[]
   featured: boolean
   image?: string
+  imageCredit?: PhotoCredit
+}
+
+/** Attribution for a licensed photo (Creative Commons requires author, license and source). */
+export interface PhotoCredit {
+  /** Title of the original file, e.g. the Wikimedia Commons file name. */
+  title: string
+  author: string
+  license: string
+  licenseUrl: string
+  sourceUrl: string
 }
 
 export interface WorkshopService {

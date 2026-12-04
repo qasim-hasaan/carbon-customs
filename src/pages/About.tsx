@@ -1,7 +1,9 @@
 import { Car, Handshake, Paintbrush, ShieldCheck, Wrench } from 'lucide-react'
 import { CtaSection } from '../components/CtaSection'
+import { FacilityTour } from '../components/FacilityTour'
 import { PageHero } from '../components/PageHero'
 import { SectionHeading } from '../components/SectionHeading'
+import { TeamSection } from '../components/TeamSection'
 import { images } from '../config/images'
 
 const parts = [
@@ -53,6 +55,9 @@ export default function About() {
           </ul>
         </div>
       </section>
+
+      <TeamSection />
+      <FacilityTour />
 
       <CtaSection title="Come and see us" text="Visit the showroom, bring your vehicle to the workshop, or start planning a build." />
     </>
