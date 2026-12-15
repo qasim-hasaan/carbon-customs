@@ -22,8 +22,8 @@ export const siteConfig = {
     addressLine2: 'Tempe, AZ 85281',
   },
   hours: [
-    { days: 'Monday – Friday', time: '8:00 – 18:00' },
-    { days: 'Saturday', time: '9:00 – 16:00' },
+    { days: 'Monday – Friday', time: '8 AM – 6 PM' },
+    { days: 'Saturday', time: '9 AM – 4 PM' },
     { days: 'Sunday', time: 'Closed' },
   ],
   support: 'Workshop customers get a named service advisor and progress updates by text or email. Roadside questions outside opening hours go to the service inbox and are answered the next working day.',

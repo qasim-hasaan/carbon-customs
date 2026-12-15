@@ -1,26 +1,19 @@
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import type { SiteImage } from '../config/images'
-import { SplitText } from './SplitText'
 
-const delay = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
-
-/** Inner-page header: optional photo band with title. Photo settles in, then the text arrives line by line. */
-export function PageHero({ eyebrow, title, children, image }: { eyebrow: string; title: string; children?: ReactNode; image?: SiteImage }) {
+/** Inner-page header. The photo, when there is one, sits beside the title at full brightness; text never runs over it. */
+export function PageHero({ title, children, image, ruled = true }: { title: string; children?: ReactNode; image?: SiteImage; /** Hairline under the header; off when the next block belongs to it. */ ruled?: boolean }) {
   return (
-    <section className="relative overflow-hidden border-b border-line">
-      {image && (
-        <>
-          <div className="hero-drift absolute inset-0">
-            <img src={image.src} srcSet={image.srcSet} sizes="100vw" alt="" width={image.width} height={image.height} fetchPriority="high" className="intro-zoom size-full object-cover" />
-          </div>
-          <div className="intro-veil absolute inset-0" aria-hidden />
-          <div className="absolute inset-0 bg-bg/70 md:bg-transparent md:bg-[linear-gradient(90deg,rgb(11_11_12/0.94)_0%,rgb(11_11_12/0.8)_45%,rgb(11_11_12/0.45)_100%)]" aria-hidden />
-        </>
-      )}
-      <div className={`container-page relative ${image ? 'py-24 md:py-36' : 'pb-12 pt-16 md:pb-16 md:pt-24'}`}>
-        <p className="eyebrow intro" style={delay(150)}>{eyebrow}</p>
-        <h1 className="intro-split mt-4 max-w-3xl text-5xl md:text-7xl" style={delay(250)}><SplitText text={title} /></h1>
-        {children && <div className="intro mt-6 max-w-xl text-base leading-relaxed text-muted md:text-lg" style={delay(650)}>{children}</div>}
+    <section className={ruled ? 'border-b border-line' : ''}>
+      <div className={`container-page ${image ? 'grid gap-10 py-10 md:py-14 lg:grid-cols-2 lg:items-end lg:gap-16' : 'py-12 md:py-16'}`}>
+        <div>
+          <h1 className="max-w-3xl text-5xl md:text-7xl">{title}</h1>
+          {children && <div className="mt-6 max-w-xl text-base leading-relaxed text-muted md:text-lg">{children}</div>}
+        </div>
+        {image && (
+          <img src={image.src} srcSet={image.srcSet} sizes="(min-width: 1280px) 576px, (min-width: 1024px) 45vw, 100vw" alt={image.alt} width={image.width} height={image.height}
+            fetchPriority="high" className="aspect-[16/10] w-full border border-line object-cover" />
+        )}
       </div>
     </section>
   )

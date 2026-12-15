@@ -2,9 +2,9 @@ import type { Inquiry } from '../types'
 
 export type InquiryErrors = Partial<Record<keyof Inquiry, string>>
 
-export const inquiryTopics = ['Vehicle inquiry', 'Book a viewing', 'Book a service', 'Custom build', 'Finance or part-exchange', 'General question'] as const
+export const inquiryTopics = ['Vehicle inquiry', 'Book a viewing', 'Book a service', 'Custom build', 'Finance or trade-in', 'General question'] as const
 /** Topics that are about a specific vehicle in stock, and topics that need an appointment date. */
-export const vehicleTopics: readonly string[] = ['Vehicle inquiry', 'Book a viewing', 'Finance or part-exchange']
+export const vehicleTopics: readonly string[] = ['Vehicle inquiry', 'Book a viewing', 'Finance or trade-in']
 export const appointmentTopics: readonly string[] = ['Book a viewing', 'Book a service', 'Custom build']
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/

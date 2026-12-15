@@ -1,7 +1,8 @@
 import { Box } from 'lucide-react'
 import { lazy, Suspense } from 'react'
-import { carModel, images } from '../config/images'
+import { images } from '../config/images'
 import type { Build, CameraView } from '../lib/configurator'
+import { ErrorBoundary } from './ErrorBoundary'
 
 // three.js (about 700 KB) is only downloaded once the visitor asks for the 3D view.
 const CarViewer = lazy(() => import('./CarViewer').then((m) => ({ default: m.CarViewer })))
@@ -11,20 +12,22 @@ export function CarStage({ live, onStart, build, view, onReset }: { live: boolea
   const poster = images.configuratorPoster
   if (live) {
     return (
-      <Suspense fallback={<p role="status" className="grid size-full place-items-center text-sm text-muted">Loading 3D viewer…</p>}>
-        <CarViewer build={build} view={view} onReset={onReset} />
-      </Suspense>
+      <ErrorBoundary className="flex size-full flex-col items-center justify-center gap-5 p-6 text-center">
+        <Suspense fallback={<p role="status" className="grid size-full place-items-center text-sm text-muted">Loading 3D viewer…</p>}>
+          <CarViewer build={build} view={view} onReset={onReset} />
+        </Suspense>
+      </ErrorBoundary>
     )
   }
   return (
     <div className="relative size-full">
       <img src={poster.src} srcSet={poster.srcSet} sizes="(min-width: 1024px) 70vw, 100vw" alt={poster.alt} width={poster.width} height={poster.height} fetchPriority="high" className="size-full object-cover" />
-      <div className="absolute inset-0 grid place-items-center bg-bg/20">
-        <button type="button" onClick={onStart} className="btn btn-primary shadow-[0_0_0_8px_rgb(11_11_12/0.5)]">
-          <Box className="size-4" aria-hidden /> Explore in 3D
+      {/* Below the car on the empty floor, so the button never covers what it opens. */}
+      <div className="absolute inset-x-4 bottom-4 flex justify-center md:bottom-8">
+        <button type="button" onClick={onStart} className="btn btn-primary">
+          <Box className="size-4" aria-hidden /> Explore in 3D <span className="font-sans text-xs font-medium normal-case tracking-normal">· 1.7 MB</span>
         </button>
       </div>
-      <p className="absolute inset-x-3 bottom-3 text-center text-[0.6875rem] text-muted">Still render · {carModel.name} · 3D model loads on demand (1.7 MB)</p>
     </div>
   )
 }

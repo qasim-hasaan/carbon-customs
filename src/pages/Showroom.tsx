@@ -35,24 +35,24 @@ export default function Showroom() {
   return (
     <>
       <Seo title="Vehicle Inventory" description="Browse premium sports cars, performance SUVs, sedans and superbikes at Carbon Customs: Porsche, Ferrari, Lamborghini, McLaren, Mercedes-AMG, BMW M, Audi RS and Ducati." image={images.areaShowroom.src} />
-      <PageHero eyebrow="Showroom" title="Vehicle inventory" image={images.areaShowroom}>
+      <PageHero title="Vehicle inventory">
         <p>Sports cars, performance SUVs, sedans and superbikes. Every vehicle passes our 120-point inspection before it is listed.</p>
       </PageHero>
 
-      <section className="container-page py-10 md:py-14">
+      <section className="container-page py-8 md:py-10">
         <div className="grid gap-4 border-b border-line pb-8">
           <div role="group" aria-label="Vehicle category" className="-mx-5 flex overflow-x-auto px-5 sm:mx-0 sm:px-0">
             <div className="inline-flex border border-line">
               {segmentOptions.map((c) => (
                 <button key={c.value} type="button" aria-pressed={query.segment === c.value} onClick={() => update('type', c.value, c.value === 'all')}
-                  className={`min-h-11 whitespace-nowrap px-4 font-display text-base font-semibold uppercase tracking-[0.05em] transition-colors duration-300 sm:px-5 ${query.segment === c.value ? 'bg-fg text-bg' : 'text-muted hover:text-fg'}`}>
+                  className={`min-h-11 whitespace-nowrap px-2.5 font-display text-sm font-semibold sm:text-base uppercase tracking-[0.05em] transition-colors duration-300 sm:px-5 ${query.segment === c.value ? 'bg-fg text-bg' : 'text-muted hover:text-fg'}`}>
                   {c.label}
                 </button>
               ))}
             </div>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_auto] lg:items-end">
-            <div>
+          <div className="grid grid-cols-2 items-end gap-4 lg:grid-cols-[1.4fr_1fr_1fr_auto]">
+            <div className="max-lg:col-span-2">
               <label htmlFor="vehicle-search" className="mb-1.5 block text-xs text-muted">Search</label>
               <div className="relative">
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
@@ -72,8 +72,8 @@ export default function Showroom() {
                 {sortOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
             </div>
-            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-muted hover:text-fg">
-              <input type="checkbox" checked={query.availableOnly} onChange={(e) => update('available', '1', !e.target.checked)} className="size-4 accent-[var(--color-accent)]" />
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-muted hover:text-fg max-lg:col-span-2">
+              <input type="checkbox" checked={query.availableOnly} onChange={(e) => update('available', '1', !e.target.checked)} className="size-5 accent-[var(--color-accent)]" />
               Hide sold
             </label>
           </div>

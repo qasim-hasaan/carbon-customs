@@ -1,14 +1,14 @@
 import { ArrowRight } from 'lucide-react'
-import { useState, type CSSProperties } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { images } from '../config/images'
 import { SectionHeading } from './SectionHeading'
 
 const areas = [
   { title: 'Showroom', image: images.areaShowroom, text: 'Cars on display under one roof, with a reception desk and seating to talk through a purchase.', to: '/showroom', cta: 'Browse the showroom' },
-  { title: 'Service & repair bay', image: images.areaService, text: 'Lifts, tool stations and marked bays for servicing, diagnostics and repairs.', to: '/workshop', cta: 'Inside the workshop' },
-  { title: 'Auto customization', image: images.areaCustomization, text: 'A dedicated space for wraps, styling and performance work, with finishes on hand to compare.', to: '/configurator', cta: 'Try the 3D configurator' },
-  { title: 'Parts warehouse', image: images.areaParts, text: 'Wheels, tires and parts stored on site and organized by aisle.', to: '/services', cta: 'See our services' },
+  { title: 'Service bays', image: images.areaService, text: 'Lifts, tool stations and marked bays for servicing, diagnostics and repairs.', to: '/services#service-and-repair', cta: 'See service and repair' },
+  { title: 'Studio', image: images.areaCustomization, text: 'A dedicated space for wraps, styling and protection, with finishes on hand to compare.', to: '/configurator', cta: 'Try the 3D configurator' },
+  { title: 'Parts warehouse', image: images.areaParts, text: 'Wheels, tires and parts stored on site and organized by aisle.', to: '/services#wheels-tires', cta: 'See wheel and tire services' },
   { title: 'Customer lounge', image: images.areaLounge, text: 'A comfortable place to wait while your vehicle is in the workshop.', to: '/contact', cta: 'Plan a visit' },
 ]
 
@@ -20,43 +20,38 @@ export function FacilityTour() {
   return (
     <section className="section border-t border-line">
       <div className="container-page">
-        <SectionHeading eyebrow="Inside Carbon Customs" title="Explore the facility">
-          <p>One building for buying, servicing and building your vehicle. Choose an area to look around.</p>
-        </SectionHeading>
+        <SectionHeading title="Look around the building" />
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-[1fr_20rem]">
-          <div data-reveal="image" className="relative overflow-hidden border border-line bg-surface">
-            <div className="relative aspect-[16/9]">
+        <div className="mt-12 grid gap-6 lg:grid-cols-[1fr_17rem]">
+          <div data-reveal="image">
+            <div className="relative aspect-[16/9] overflow-hidden border border-line bg-surface">
               {areas.map((a, i) => (
                 <img key={a.title} src={a.image.src} alt={i === active ? a.image.alt : ''} aria-hidden={i !== active} width={a.image.width} height={a.image.height}
                   loading="lazy" decoding="async"
-                  className={`absolute inset-0 size-full object-cover transition-[opacity,transform] duration-700 motion-reduce:transition-none ${i === active ? 'scale-100 opacity-100' : 'scale-105 opacity-0'}`} />
+                  className={`absolute inset-0 size-full object-cover transition-[opacity,scale] duration-700 ease-[var(--ease)] motion-reduce:transition-none ${i === active ? 'scale-100 opacity-100' : 'scale-[1.04] opacity-0'}`} />
               ))}
-            </div>
-            <div className="p-5 md:absolute md:inset-x-0 md:bottom-0 md:bg-[linear-gradient(180deg,transparent,rgb(11_11_12/0.92))] md:p-8 md:pt-24" aria-live="polite">
-              <div key={active} className="swap-in">
-              <p className="font-display text-sm text-accent">{String(active + 1).padStart(2, '0')} / {String(areas.length).padStart(2, '0')}</p>
-              <h3 className="mt-1 text-3xl md:text-4xl">{area.title}</h3>
-              <p className="mt-2 max-w-lg text-sm leading-relaxed text-fg/85">{area.text}</p>
-              <Link to={area.to} className="mt-2 inline-flex min-h-11 items-center gap-2 font-display text-sm font-semibold uppercase tracking-wider text-accent hover:text-accent-hover">
-                {area.cta} <ArrowRight className="size-4" aria-hidden />
-              </Link>
-              </div>
             </div>
           </div>
 
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-5 lg:grid-cols-1" aria-label="Facility areas">
+          <ul className="grid grid-cols-2 content-start gap-x-6 border-t border-line max-lg:order-last lg:grid-cols-1" aria-label="Facility areas">
             {areas.map((a, i) => (
-              <li key={a.title} data-reveal="up" style={{ '--i': i } as CSSProperties}>
+              <li key={a.title} className="border-b border-line">
                 <button type="button" onClick={() => setActive(i)} aria-pressed={i === active}
-                  className={`group flex w-full items-center gap-3 border p-2 text-left transition-colors ${i === active ? 'border-accent bg-surface-2' : 'border-line hover:border-line-strong'}`}>
-                  <img src={a.image.src} alt="" width={a.image.width} height={a.image.height} loading="lazy" decoding="async"
-                    className={`aspect-[4/3] w-16 shrink-0 object-cover transition-opacity sm:hidden lg:block ${i === active ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`} />
-                  <span className="font-display text-base font-semibold uppercase leading-tight">{a.title}</span>
+                  className={`flex min-h-14 w-full items-center text-left font-display text-lg lg:text-xl font-semibold uppercase transition-colors duration-200 before:h-px before:bg-accent before:transition-[width,margin] before:duration-300 lg:min-h-16 ${i === active ? 'text-fg before:mr-3 before:w-5' : 'text-muted before:w-0 hover:text-fg'}`}>
+                  {a.title}
                 </button>
               </li>
             ))}
           </ul>
+
+          <div aria-live="polite">
+            <div key={active} className="swap-in flex flex-col gap-x-10 gap-y-2 md:flex-row md:items-center md:justify-between">
+              <p className="max-w-lg leading-relaxed text-muted">{area.text}</p>
+              <Link to={area.to} className="inline-flex min-h-11 shrink-0 items-center gap-2 font-display text-base font-semibold uppercase tracking-[0.06em] text-accent hover:text-accent-hover">
+                {area.cta} <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </section>

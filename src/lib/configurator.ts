@@ -86,7 +86,7 @@ export const cameraViews = {
   rear: { pos: [-4.6, 1.8, 5.9], target: [0, 0.5, 0] },
   wheel: { pos: [2.6, 0.7, -2.6], target: [0.8, 0.35, -1.25] },
   top: { pos: [0.01, 7.5, 0.01], target: [0, 0, 0] },
-  interior: { pos: [1.9, 3.4, 3.2], target: [0, 0.5, -0.5] },
+  interior: { pos: [1.15, 2.05, 1.05], target: [-0.05, 0.55, -0.45] },
 } satisfies Record<string, { pos: Vec3; target: Vec3 }>
 export type CameraView = keyof typeof cameraViews
 

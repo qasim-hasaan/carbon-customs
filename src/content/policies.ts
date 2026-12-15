@@ -32,11 +32,11 @@ export const policies: Policy[] = [
       'Applying for a quote uses a soft credit check that does not affect your credit score.',
       'Carbon Customs introduces lenders and is not itself a lender.',
     ] },
-  { id: 'part-exchange', title: 'Part-exchange', summary: 'We accept cars and motorcycles in part-exchange against any vehicle we sell.',
+  { id: 'trade-in', title: 'Trade-ins', summary: 'We accept cars and motorcycles as trade-ins against any vehicle we sell.',
     points: [
       'Valuations are based on an inspection and road test, and are valid for 7 days or 250 miles.',
       'Outstanding finance can be settled as part of the deal.',
-      'We may decline a part-exchange we cannot resell responsibly, and will tell you why.',
+      'We may decline a trade-in we cannot resell responsibly, and will tell you why.',
     ] },
   { id: 'payment', title: 'Accepted payment methods', summary: 'Pay the way that suits you, with a few limits for security.',
     points: [
@@ -47,7 +47,7 @@ export const policies: Policy[] = [
     ] },
   { id: 'turnaround', title: 'Typical service turnaround', summary: 'Most work is completed in the times below; we confirm a date with your quote.',
     points: [
-      'Annual service or oil service: same day when booked before 10:00.',
+      'Annual service or oil service: same day when booked before 10 AM.',
       'Diagnostics: same day for an initial report, with repairs quoted separately.',
       'Exhaust, suspension or brake upgrades: 1 to 3 working days.',
       'ECU calibration with dyno validation: 1 to 2 working days.',

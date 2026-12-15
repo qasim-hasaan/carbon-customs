@@ -1,11 +1,15 @@
 import { ArrowUp } from 'lucide-react'
-import { Suspense, useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import { useReveals } from '../hooks/useReveals'
+import { ErrorBoundary } from './ErrorBoundary'
 import { Footer } from './Footer'
 import { Navbar } from './Navbar'
 
-/** Scrolls to top on page change (not on query-string changes like showroom filters), or to #hash targets. */
+/**
+ * Scrolls to top on page change (not on query-string changes like showroom filters), or to #hash
+ * targets. Rendered after the page, so it runs once a lazy page has loaded.
+ */
 function ScrollManager() {
   const { pathname, hash } = useLocation()
   useEffect(() => {
@@ -14,17 +18,6 @@ function ScrollManager() {
     else window.scrollTo({ top: 0, behavior: 'instant' })
   }, [pathname, hash])
   return null
-}
-
-/** Thin bar at the top while a page's code loads. Full height so the footer stays below the fold (no layout shift). */
-function RouteLoader() {
-  return (
-    <div role="status" aria-label="Loading page" className="min-h-[100svh]">
-      <div className="fixed inset-x-0 top-0 z-50 h-0.5 overflow-hidden bg-line">
-        <div className="h-full w-1/3 animate-[route-bar_1.1s_var(--ease)_infinite] bg-accent" />
-      </div>
-    </div>
-  )
 }
 
 /** Appears once the visitor is well down the page. */
@@ -53,24 +46,35 @@ function BackToTop() {
 
 export function Layout() {
   const { pathname } = useLocation()
+  const main = useRef<HTMLElement>(null)
+  // The first page skips the fade so its content paints at once.
+  const [landing] = useState(pathname)
+  const lastPath = useRef(pathname)
+  useEffect(() => {
+    if (lastPath.current === pathname) return
+    lastPath.current = pathname
+    // Keyboard and screen-reader users continue from the new page, not from a link that is gone.
+    main.current?.focus({ preventScroll: true })
+  }, [pathname])
   useReveals()
   return (
     <>
-      <ScrollManager />
       <a href="#main" className="sr-only z-50 bg-accent px-4 py-2 text-bg focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
       </a>
       {/* One quiet line so the concept business is never mistaken for a real one. */}
-      <p className="border-b border-line bg-surface px-5 py-2 text-center text-xs text-muted">
-        Concept website: Carbon Customs is a fictional business for demonstration. <Link to="/terms" className="link-line text-fg">About this site</Link>
-      </p>
+      <aside aria-label="Site notice" className="border-b border-line bg-surface px-5 py-2 text-center text-xs text-muted">
+        Concept website: Carbon Customs is a fictional business for demonstration. <Link to="/terms" className="text-link">About this site</Link>
+      </aside>
       <Navbar />
-      <main id="main" tabIndex={-1} className="outline-none">
-        <Suspense fallback={<RouteLoader />}>
-          <div key={pathname} className="page-enter">
+      <main id="main" ref={main} tabIndex={-1} className="outline-none">
+        <ErrorBoundary resetKey={pathname}>
+          {/* No Suspense fallback: the boot screen covers the first load (see main.tsx), and the router keeps the old page up while the next one loads. */}
+          <div key={pathname} className={pathname === landing ? undefined : 'page-enter'}>
             <Outlet />
           </div>
-        </Suspense>
+          <ScrollManager />
+        </ErrorBoundary>
       </main>
       <Footer />
       <BackToTop />

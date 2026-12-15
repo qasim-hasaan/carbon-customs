@@ -19,8 +19,8 @@ function Credit({ label, c }: { label: string; c: PhotoCredit }) {
     <li className="border-t border-line py-4 text-sm">
       <p className="text-fg">{label}</p>
       <p className="mt-1 text-muted">
-        <a href={c.sourceUrl} target="_blank" rel="noopener noreferrer" className="link-line text-fg/85">{c.title}</a> by {c.author},{' '}
-        {c.licenseUrl ? <a href={c.licenseUrl} target="_blank" rel="noopener noreferrer license" className="link-line">{c.license}</a> : c.license}. Cropped and color-graded.
+        <a href={c.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-link">{c.title}</a> by {c.author},{' '}
+        {c.licenseUrl ? <a href={c.licenseUrl} target="_blank" rel="noopener noreferrer license" className="text-link">{c.license}</a> : c.license}. Cropped and color-graded.
       </p>
     </li>
   )
@@ -30,7 +30,7 @@ export default function Credits() {
   const vehicles = useAsync(getVehicles, [])
   const services = useAsync(getWorkshopServices, [])
   return (
-    <DocPage eyebrow="Help" title="Image and asset credits" description="Sources and licenses for the photos, 3D model, fonts and icons used on the Carbon Customs concept website."
+    <DocPage title="Image and asset credits" description="Sources and licenses for the photos, 3D model, fonts and icons used on the Carbon Customs concept website."
       intro="Every photo, model, font and icon on this site that we did not make ourselves, with its source and license." sections={sections}>
       <section id="vehicles" className="mb-16 scroll-mt-24">
         <h2 className="text-3xl md:text-4xl">Vehicle photos</h2>
@@ -54,9 +54,10 @@ export default function Credits() {
         <ul className="mt-6 space-y-3 text-sm leading-relaxed text-muted">
           <li><span className="text-fg">Facility, team and area photos:</span> generated images supplied by the site owner for this concept. The people shown are not real staff.</li>
           <li><span className="text-fg">3D model:</span> {carModel.name}, {carModel.credit}. Its license could not be confirmed; replace it before any commercial use. Not affiliated with Ferrari S.p.A.</li>
+          <li><span className="text-fg">3D textures:</span> leather grain from <a href="https://polyhaven.com/a/leather_white" target="_blank" rel="noopener noreferrer" className="text-link">Leather White</a> by Rob Tuytel, Poly Haven, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer license" className="text-link">CC0</a>. Carbon-fiber weave, paint flakes, studio lighting and brake calipers are generated in code.</li>
           <li><span className="text-fg">Fonts:</span> Barlow Condensed and Inter, SIL Open Font License, self-hosted.</li>
           <li><span className="text-fg">Icons:</span> Lucide (ISC license); social network logos from Simple Icons (CC0). Trademarks belong to their owners.</li>
-          <li><span className="text-fg">Map:</span> Google Maps embed, shown on the <Link to="/contact" className="link-line text-fg">contact page</Link>.</li>
+          <li><span className="text-fg">Map:</span> Google Maps embed, shown on the <Link to="/contact" className="text-link">contact page</Link>.</li>
         </ul>
       </section>
     </DocPage>

@@ -34,13 +34,13 @@ export function VehicleGallery({ vehicle }: { vehicle: Vehicle }) {
         {count > 1 && (
           <div className="absolute inset-x-3 bottom-3 flex items-center justify-between">
             <button type="button" onClick={() => go(-1)} aria-label="Previous photo" className={btn}><ChevronLeft className="size-5" aria-hidden /></button>
-            <p className="border border-line bg-bg/80 px-2.5 py-1 text-xs tabular-nums" aria-live="polite">{i + 1} / {count}</p>
             <button type="button" onClick={() => go(1)} aria-label="Next photo" className={btn}><ChevronRight className="size-5" aria-hidden /></button>
           </div>
         )}
       </div>
       {count > 1 && (
-        <ul className="mt-3 grid grid-cols-4 gap-3 sm:grid-cols-5">
+        <div className="mt-3 flex items-start gap-3">
+        <ul className="grid flex-1 grid-cols-4 gap-3 sm:grid-cols-5">
           {photos.map((p, n) => (
             <li key={p.src}>
               <button type="button" onClick={() => setI(n)} aria-label={`Show photo ${n + 1}: ${p.view}`} aria-current={n === i ? 'true' : undefined}
@@ -50,6 +50,9 @@ export function VehicleGallery({ vehicle }: { vehicle: Vehicle }) {
             </li>
           ))}
         </ul>
+        {/* The counter sits beside the thumbnails, not on the photo. */}
+        <p className="min-w-10 pt-1 text-right text-xs text-muted tabular-nums" aria-live="polite">{i + 1} / {count}</p>
+        </div>
       )}
       <figcaption className="mt-3 text-xs leading-relaxed text-muted">
         Representative photo of the model, not the listed vehicle.{' '}

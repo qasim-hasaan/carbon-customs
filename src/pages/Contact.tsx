@@ -1,10 +1,8 @@
-import { Clock, Headset, Info, Mail, MapPin, Phone, X } from 'lucide-react'
+import { Info, X } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { PageHero } from '../components/PageHero'
 import { Seo } from '../components/Seo'
-import { SocialIcon } from '../components/SocialIcon'
-import { images } from '../config/images'
 import { siteConfig } from '../config/site'
 import { useAsync } from '../hooks/useAsync'
 import { formatPrice, vehicleTitle } from '../lib/format'
@@ -24,6 +22,13 @@ export default function Contact() {
     return { name: '', email: '', phone: '', topic: inquiryTopics.includes(topic as never) ? topic : '', subject: params.get('subject') ?? '', message: '', vehicleId: params.get('vehicle') ?? '', preferredDate: '' }
   }
   const [values, setValues] = useState<Inquiry>(empty)
+  // A new link to this page (such as "Book a visit" in the header) updates the prefilled fields and keeps what was typed.
+  const [seenParams, setSeenParams] = useState(params)
+  if (params !== seenParams) {
+    setSeenParams(params)
+    const { topic, subject, vehicleId } = empty()
+    setValues({ ...values, topic, subject, vehicleId })
+  }
   const [errors, setErrors] = useState<InquiryErrors>({})
   const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({})
   const [status, setStatus] = useState<'idle' | 'submitting' | 'done'>('idle')
@@ -66,12 +71,12 @@ export default function Contact() {
   return (
     <>
       <Seo title="Contact" description="Contact Carbon Customs to ask about a vehicle, book a viewing or a workshop service, or plan a custom build. Phone, email, opening hours and location." />
-      <PageHero eyebrow="Contact" title="Get in touch" image={images.areaLounge}>
+      <PageHero title="Get in touch">
         <p>Ask about a vehicle, book a viewing or a service, or start planning a custom build. We reply within one working day.</p>
       </PageHero>
-      <section className="section">
-        <div className="container-page grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
-          <div className="border border-line bg-surface p-6 md:p-10">
+      <section className="py-10 md:py-16">
+        <div className="container-page grid grid-cols-1 items-start gap-12 lg:grid-cols-[1.5fr_1fr] lg:gap-20">
+          <div className="border border-line bg-surface p-5 md:p-10">
             {status === 'done' ? (
               <div role="status" className="swap-in py-4">
                 <Info className="size-10 text-accent" strokeWidth={1.5} aria-hidden />
@@ -104,7 +109,7 @@ export default function Contact() {
                 {values.subject && (
                   <p className="mt-6 flex items-center justify-between gap-4 border border-line-strong bg-bg px-4 py-2 text-sm">
                     <span><span className="text-muted">Regarding: </span>{values.subject}</span>
-                    <button type="button" onClick={() => set('subject', '')} aria-label="Remove this subject" className="grid size-9 shrink-0 place-items-center text-muted hover:text-fg"><X className="size-4" aria-hidden /></button>
+                    <button type="button" onClick={() => set('subject', '')} aria-label="Remove this subject" className="-mr-2 grid size-11 shrink-0 place-items-center text-muted hover:text-fg"><X className="size-4" aria-hidden /></button>
                   </p>
                 )}
                 <div className="mt-8 grid gap-6 sm:grid-cols-2">
@@ -141,7 +146,7 @@ export default function Contact() {
                   </Field>
                 </div>
                 <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="max-w-xs text-xs leading-relaxed text-muted">Demo mode: nothing is sent or stored. See the <Link to="/privacy" className="link-line text-fg">privacy policy</Link>.</p>
+                  <p className="max-w-xs text-xs leading-relaxed text-muted">Demo mode: nothing is sent or stored. See the <Link to="/privacy" className="text-link">privacy policy</Link>.</p>
                   <button type="submit" disabled={status === 'submitting'} className="btn btn-primary disabled:opacity-60">
                     {status === 'submitting' ? 'Checking…' : 'Send message'}
                   </button>
@@ -150,32 +155,17 @@ export default function Contact() {
             )}
           </div>
 
-          <aside className="space-y-10">
-            <InfoBlock icon={<Phone className="size-5" aria-hidden />} title="Phone">{contact.phone}</InfoBlock>
-            <InfoBlock icon={<Mail className="size-5" aria-hidden />} title="Email">
-              Sales: {contact.email}<br />Service: {contact.supportEmail}
-            </InfoBlock>
-            <InfoBlock icon={<MapPin className="size-5" aria-hidden />} title="Location">
-              <address className="not-italic">{contact.addressLine1}<br />{contact.addressLine2}</address>
-            </InfoBlock>
-            <InfoBlock icon={<Clock className="size-5" aria-hidden />} title="Operating hours">
-              <dl className="space-y-1.5">
-                {hours.map((h) => (
-                  <div key={h.days} className="flex justify-between gap-6"><dt>{h.days}</dt><dd>{h.time}</dd></div>
-                ))}
-              </dl>
-            </InfoBlock>
-            <InfoBlock icon={<Headset className="size-5" aria-hidden />} title="Customer support">{siteConfig.support}</InfoBlock>
-            <InfoBlock icon={<SocialIcon network="instagram" className="size-4" />} title="Social media">
-              <ul className="space-y-2">
-                {siteConfig.social.map((s) => (
-                  <li key={s.network} className="flex items-center gap-3"><SocialIcon network={s.network} /><span className="text-fg">{s.label}</span> {s.handle}</li>
-                ))}
-              </ul>
-              <p className="mt-2 text-xs">Concept profiles for this demonstration, not live accounts.</p>
-            </InfoBlock>
-            <p className="border-l-2 border-accent pl-4 text-sm leading-relaxed text-muted">
-              Questions about warranties, finance or turnaround times? See the <Link to="/faq" className="link-line inline-flex min-h-11 items-center text-fg">FAQ</Link>.
+          <aside aria-label="Contact details">
+            <dl className="divide-y divide-line border-y border-line text-sm leading-relaxed">
+              <Detail label="Phone">{contact.phone}</Detail>
+              <Detail label="Sales"><Email address={contact.email} /></Detail>
+              <Detail label="Service"><Email address={contact.supportEmail} /></Detail>
+              <Detail label="Address">{contact.addressLine1}<br />{contact.addressLine2}</Detail>
+              {hours.map((h) => <Detail key={h.days} label={h.days}>{h.time}</Detail>)}
+            </dl>
+            <p className="mt-8 text-sm leading-relaxed text-muted">{siteConfig.support}</p>
+            <p className="mt-4 text-sm leading-relaxed text-muted">
+              Questions about warranties, financing or turnaround times? See the <Link to="/faq" className="text-link">FAQ</Link>.
             </p>
           </aside>
         </div>
@@ -209,14 +199,17 @@ function Field({ id, label, error, hint, wide, children }: { id: FieldName; labe
   )
 }
 
-function InfoBlock({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
+/** Wraps at the @ instead of mid-word when the column is narrow. */
+function Email({ address }: { address: string }) {
+  const [user, domain] = address.split('@')
+  return <>{user}<wbr />@{domain}</>
+}
+
+function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex gap-4">
-      <span className="flex size-10 shrink-0 items-center justify-center border border-line text-accent">{icon}</span>
-      <div className="text-sm leading-relaxed text-muted">
-        <h2 className="mb-1.5 font-display text-lg font-semibold tracking-[0.04em] text-fg">{title}</h2>
-        {children}
-      </div>
+    <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 py-3.5">
+      <dt className="text-muted">{label}</dt>
+      <dd className="wrap-anywhere">{children}</dd>
     </div>
   )
 }

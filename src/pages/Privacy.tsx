@@ -15,7 +15,7 @@ const sections = [
 export default function Privacy() {
   const { contact } = siteConfig
   return (
-    <DocPage eyebrow="Legal" title="Privacy policy" description="How Carbon Customs would handle customer information in a real deployment, and what this demonstration site does and does not collect."
+    <DocPage title="Privacy policy" description="How Carbon Customs would handle customer information in a real deployment, and what this demonstration site does and does not collect."
       intro="How customer information would be handled, and what this demonstration site actually does."
       notice={<><strong className="text-fg">Demonstration site.</strong> {siteConfig.conceptNotice} The contact form does not send or store anything.</>}
       sections={sections}>
@@ -39,7 +39,7 @@ export default function Privacy() {
           <ul>
             <li>To reply to your inquiry and arrange viewings, test drives and appointments.</li>
             <li>To carry out and document work on your vehicle, and to honor warranties.</li>
-            <li>To arrange finance or part-exchange when you ask us to.</li>
+            <li>To arrange finance or a trade-in when you ask us to.</li>
             <li>To send service reminders, only if you opt in. You can opt out at any time.</li>
           </ul>
           <p className="mt-4">We would never sell your information or use it for unrelated marketing.</p>

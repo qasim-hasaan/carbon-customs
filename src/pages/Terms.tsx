@@ -13,7 +13,7 @@ const sections = [
 
 export default function Terms() {
   return (
-    <DocPage eyebrow="Legal" title="Terms & conditions" description="Terms for using the Carbon Customs concept website, including vehicle listings, the 3D configurator, bookings and photo credits."
+    <DocPage title="Terms & conditions" description="Terms for using the Carbon Customs concept website, including vehicle listings, the 3D configurator, bookings and photo credits."
       intro="The terms that apply when you use this website."
       notice={<><strong className="text-fg">Demonstration site.</strong> {siteConfig.conceptNotice}</>}
       sections={sections}>
@@ -32,7 +32,7 @@ export default function Terms() {
         </section>
         <section id="bookings">
           <h2>Bookings and quotes</h2>
-          <p>In a real deployment, appointments and quotes would be confirmed in writing, and the <Link to="/policies" className="link-line text-fg">policies</Link> on warranties, cancellations and refunds would apply. On this demonstration site the contact form sends nothing.</p>
+          <p>In a real deployment, appointments and quotes would be confirmed in writing, and the <Link to="/policies" className="text-link">policies</Link> on warranties, cancellations and refunds would apply. On this demonstration site the contact form sends nothing.</p>
         </section>
         <section id="content">
           <h2>Photos and trademarks</h2>

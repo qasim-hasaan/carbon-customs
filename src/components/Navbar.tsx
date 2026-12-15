@@ -1,12 +1,14 @@
 import { Menu, X } from 'lucide-react'
 import { useEffect, useState, type CSSProperties } from 'react'
-import { NavLink, useLocation } from 'react-router'
+import { Link, NavLink, useLocation } from 'react-router'
 import { navLinks } from '../config/site'
 import { Logo } from './Logo'
 
+const bookVisit = `/contact?${new URLSearchParams({ topic: 'Book a viewing' })}`
+
 // Underline grows from the left on hover and stays for the active page.
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `relative py-2 font-display text-base xl:text-[1.0625rem] font-medium uppercase tracking-[0.06em] transition-colors hover:text-fg after:absolute after:inset-x-0 after:-bottom-px after:h-px after:origin-left after:transition-transform after:duration-500 after:ease-[var(--ease)] hover:after:scale-x-100 ${
+  `relative py-2 font-display text-base xl:text-[1.0625rem] font-medium uppercase tracking-[0.06em] transition-colors hover:text-fg after:absolute after:inset-x-0 after:-bottom-px after:h-px after:origin-left after:transition-transform after:duration-300 after:ease-[var(--ease)] hover:after:scale-x-100 ${
     isActive ? 'text-fg after:bg-accent after:scale-x-100' : 'text-muted after:bg-fg/50 after:scale-x-0'
   }`
 
@@ -46,7 +48,7 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b bg-bg transition-[translate,border-color] duration-500 ease-[var(--ease)] focus-within:translate-y-0 ${
+      className={`sticky top-0 z-40 border-b bg-bg transition-[translate,border-color] duration-300 ease-[var(--ease)] focus-within:translate-y-0 ${
         hidden && !open ? '-translate-y-full' : ''
       } ${scrolled ? 'border-line' : 'border-transparent'}`}
     >
@@ -54,18 +56,17 @@ export function Navbar() {
         <Logo />
         <nav aria-label="Main" className="hidden lg:block">
           <ul className="flex items-center gap-5 xl:gap-8">
-            {navLinks.map((l) => (
+            {/* The logo is the home link on wide screens. */}
+            {navLinks.filter((l) => l.to !== '/').map((l) => (
               <li key={l.to}>
-                <NavLink to={l.to} end={l.to === '/'} className={linkClass}>
+                <NavLink to={l.to} className={linkClass}>
                   {l.label}
                 </NavLink>
               </li>
             ))}
           </ul>
         </nav>
-        <NavLink to="/contact" className="btn btn-primary hidden lg:inline-flex">
-          Book a visit
-        </NavLink>
+        <Link to={bookVisit} className="btn btn-primary hidden lg:inline-flex">Book a visit</Link>
         <button
           type="button"
           className="-mr-2 inline-flex size-11 items-center justify-center text-fg lg:hidden"
@@ -84,15 +85,15 @@ export function Navbar() {
       <div
         id="mobile-menu"
         inert={!open}
-        className={`grid transition-[grid-template-rows] duration-500 ease-[var(--ease)] lg:hidden ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+        className={`grid transition-[grid-template-rows] duration-300 ease-[var(--ease)] lg:hidden ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
       >
-        <nav aria-label="Mobile" className="overflow-hidden">
+        <nav aria-label="Mobile" className="max-h-[calc(100dvh-4rem)] overflow-y-auto">
           <ul className="container-page flex flex-col border-t border-line py-4">
             {navLinks.map((l, i) => (
               <li
                 key={l.to}
-                style={{ transitionDelay: open ? `${100 + i * 50}ms` : '0ms' } as CSSProperties}
-                className={`transition-[opacity,translate] duration-500 ease-[var(--ease)] ${open ? 'opacity-100' : '-translate-y-2 opacity-0'}`}
+                style={{ transitionDelay: open ? `${i * 25}ms` : '0ms' } as CSSProperties}
+                className={`transition-[opacity,translate] duration-300 ease-[var(--ease)] ${open ? 'opacity-100' : '-translate-y-2 opacity-0'}`}
               >
                 <NavLink
                   to={l.to}
@@ -108,7 +109,7 @@ export function Navbar() {
               </li>
             ))}
             <li>
-              <NavLink to="/contact" className="btn btn-primary mt-4 w-full">Book a visit</NavLink>
+              <Link to={bookVisit} className="btn btn-primary mt-4 w-full">Book a visit</Link>
             </li>
           </ul>
         </nav>

@@ -5,7 +5,7 @@ import { policies } from '../content/policies'
 
 export default function Policies() {
   return (
-    <DocPage eyebrow="Policies" title="Business policies" description="Carbon Customs demonstration policies: vehicle and service warranties, financing, part-exchange, payments, turnaround, courtesy cars, inspections, cancellations and refunds."
+    <DocPage title="Business policies" description="Carbon Customs demonstration policies: vehicle and service warranties, financing, trade-ins, payments, turnaround, courtesy cars, inspections, cancellations and refunds."
       intro="Warranties, payments, appointments and returns, in plain language."
       notice={<><strong className="text-fg">Demonstration policies.</strong> {siteConfig.conceptNotice} These policies are illustrative and are not an offer or a commercial commitment.</>}
       sections={policies.map((p) => ({ id: p.id, title: p.title }))}>
@@ -18,7 +18,7 @@ export default function Policies() {
           </ul>
         </section>
       ))}
-      <p className="text-muted">Questions about a policy? See the <Link to="/faq" className="link-line text-fg">FAQ</Link> or <Link to="/contact" className="link-line text-fg">contact us</Link>.</p>
+      <p className="text-muted">Questions about a policy? See the <Link to="/faq" className="text-link">FAQ</Link> or <Link to="/contact" className="text-link">contact us</Link>.</p>
     </DocPage>
   )
 }

@@ -5,7 +5,7 @@ import { faqGroups } from '../content/faq'
 
 export default function Faq() {
   return (
-    <DocPage eyebrow="Help" title="Frequently asked questions" description="Answers about buying a vehicle, workshop servicing, customization, warranties, financing and courtesy cars at Carbon Customs."
+    <DocPage title="Frequently asked questions" description="Answers about buying a vehicle, workshop servicing, customization, warranties, financing and courtesy cars at Carbon Customs."
       intro="Buying, servicing and building with Carbon Customs, answered."
       sections={faqGroups.map((g) => ({ id: g.id, title: g.title }))}>
       {faqGroups.map((g) => (
@@ -15,7 +15,7 @@ export default function Faq() {
         </section>
       ))}
       <p className="mt-12 text-muted">
-        Looking for warranty, payment or cancellation details? Read the <Link to="/policies" className="link-line text-fg">policies</Link>, or <Link to="/contact" className="link-line text-fg">send us a message</Link>.
+        Looking for warranty, payment or cancellation details? Read the <Link to="/policies" className="text-link">policies</Link>, or <Link to="/contact" className="text-link">send us a message</Link>.
       </p>
     </DocPage>
   )

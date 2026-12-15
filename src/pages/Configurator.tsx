@@ -13,7 +13,7 @@ export default function Configurator() {
   const build = useMemo(() => parseBuild(params), [params])
   const [view, setView] = useState<CameraView>('front')
   const [step, setStep] = useState<Step>('exterior')
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState<'done' | 'failed'>()
   // The 3D model loads on the first interaction, so the page itself stays light.
   const [live, setLive] = useState(false)
   const steps: Step[] = [...configSteps.map((s) => s.id), 'summary']
@@ -26,50 +26,49 @@ export default function Configurator() {
     const next = new URLSearchParams(params)
     next.set(g, id)
     setParams(next, { replace: true, preventScrollReset: true })
-    setCopied(false)
+    setCopied(undefined)
     setLive(true)
   }
-  const copyLink = async () => {
-    await navigator.clipboard.writeText(window.location.href)
-    setCopied(true)
-  }
+  // The clipboard is missing on plain http and can be refused by the browser.
+  const copyLink = () => navigator.clipboard?.writeText(window.location.href).then(() => setCopied('done'), () => setCopied('failed')) ?? setCopied('failed')
   const nextStep = steps[steps.indexOf(step) + 1]
   const label = (s: Step) => (s === 'summary' ? 'Summary' : configSteps.find((c) => c.id === s)!.label)
   const groups: readonly ConfigGroup[] = step === 'summary' ? [] : configSteps.find((c) => c.id === step)!.groups
 
   return (
-    <div className="grid grid-cols-1 lg:h-[calc(100dvh-5rem)] lg:grid-cols-[1fr_26rem]">
+    <div className="lg:grid lg:h-[calc(100dvh-5rem)] lg:grid-cols-[1fr_26rem]">
       <Seo title="3D Vehicle Configurator" description="Customize a 3D supercar: paint, carbon-fiber parts, wheel color and finish, brake calipers and interior leather. Rotate, zoom, then share the build with the Carbon Customs studio." image={'/images/configurator-poster.webp'} />
-      <section className="relative h-[62svh] border-b border-line lg:h-auto lg:border-b-0 lg:border-r" aria-label="3D preview">
-        <CarStage live={live} onStart={() => setLive(true)} build={build} view={view} onReset={() => setView('front')} />
-        <div className="pointer-events-none absolute inset-x-0 top-0 p-5 md:p-8">
-          <p className="eyebrow">Build configurator</p>
-          <h1 className="mt-3 text-4xl md:text-6xl">{carModel.name}</h1>
-          <p className="mt-2 max-w-md text-sm text-muted">{describeBuild(build)}</p>
+      {/* Sticky on phones and tablets, so the car stays in view while its options are changed.
+          Text and controls sit in their own strip below the model, never on top of it. */}
+      <section className="sticky top-0 z-20 flex h-[46svh] flex-col border-b border-line bg-bg lg:relative lg:h-auto lg:border-b-0 lg:border-r" aria-label="3D preview">
+        <div className="relative min-h-0 flex-1">
+          <CarStage live={live} onStart={() => setLive(true)} build={build} view={view} onReset={() => setView('front')} />
         </div>
         {live && (
-          <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 p-5 md:p-8">
-            <div className="flex flex-wrap border border-line-strong bg-bg/70" role="group" aria-label="Camera view">
+          <div className="swap-in flex shrink-0 items-center justify-between gap-4 border-t border-line">
+            <div className="flex overflow-x-auto" role="group" aria-label="Camera view">
               {(Object.keys(cameraViews) as CameraView[]).map((v) => (
                 <button key={v} type="button" onClick={() => setView(v)} aria-pressed={view === v}
-                  className={`min-h-11 px-3 font-display text-sm font-semibold uppercase tracking-wider transition-colors md:px-4 ${view === v ? 'bg-fg text-bg' : 'text-muted hover:text-fg'}`}>
+                  className={`min-h-11 shrink-0 border-r border-line px-3 font-display text-sm font-semibold uppercase tracking-wider transition-colors md:min-h-13 md:px-5 ${view === v ? 'bg-fg text-bg' : 'text-muted hover:text-fg'}`}>
                   {v}
                 </button>
               ))}
             </div>
-            <p className="max-w-xs text-right text-xs text-muted">
-              Drag or swipe to rotate · scroll or pinch to zoom<br />
-              {carModel.credit}. Not affiliated with Ferrari S.p.A.
-            </p>
+            <p className="pr-5 text-xs text-muted max-md:hidden">Drag to rotate · scroll to zoom</p>
           </div>
         )}
       </section>
 
-      <aside className="flex min-h-0 flex-col bg-surface/40">
+      <aside className="flex min-h-0 flex-col bg-surface/40" aria-label="Build options">
+        <header className="border-b border-line p-5 md:px-8 md:py-7">
+          <h1 className="text-3xl md:text-4xl">Build a {carModel.name}</h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted">{describeBuild(build)}</p>
+          <p className="mt-3 text-xs text-muted">{carModel.credit}. Not affiliated with Ferrari S.p.A.</p>
+        </header>
         <nav className="grid grid-cols-4 border-b border-line" aria-label="Configurator steps">
           {steps.map((s, i) => (
             <button key={s} type="button" onClick={() => goStep(s)} aria-current={step === s ? 'step' : undefined}
-              className={`min-h-14 border-b-2 px-2 font-display text-sm font-semibold uppercase tracking-wider transition-colors ${step === s ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'}`}>
+              className={`min-h-14 border-b-2 px-1 font-display text-sm font-semibold uppercase tracking-wide transition-colors ${step === s ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'}`}>
               <span className="mr-1 text-accent">{i + 1}</span> {label(s)}
             </button>
           ))}
@@ -102,7 +101,7 @@ export default function Configurator() {
                 {configOptions[g].map((o) => {
                   const on = build[g].id === o.id
                   return (
-                    <label key={o.id} className={`flex min-h-12 cursor-pointer items-center gap-3 border px-3 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${on ? 'border-accent bg-surface-2' : 'border-line hover:border-line-strong'}`}>
+                    <label key={o.id} className={`flex min-h-12 cursor-pointer items-center gap-3 border px-3 py-2 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${on ? 'border-accent bg-surface-2' : 'border-line hover:border-line-strong'}`}>
                       <input type="radio" name={g} value={o.id} checked={on} onChange={() => choose(g, o.id)} className="sr-only" />
                       <Swatch color={o.color} paint={build.paint.color} />
                       <span className="flex-1 text-sm leading-tight">{o.label}</span>
@@ -126,7 +125,7 @@ export default function Configurator() {
             </Link>
           )}
           <button type="button" onClick={copyLink} className="btn btn-secondary">
-            <Link2 className="size-4" aria-hidden /> {copied ? 'Link copied' : 'Copy build link'}
+            <Link2 className="size-4" aria-hidden /> <span aria-live="polite">{copied === 'done' ? 'Link copied' : copied === 'failed' ? 'Copy it from the address bar' : 'Copy build link'}</span>
           </button>
         </div>
       </aside>

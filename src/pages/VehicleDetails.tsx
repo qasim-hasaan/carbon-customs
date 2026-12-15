@@ -7,6 +7,7 @@ import { SectionHeading } from '../components/SectionHeading'
 import { LoadError, Loading } from '../components/StatusMessage'
 import { VehicleCard } from '../components/VehicleCard'
 import { VehicleGallery } from '../components/VehicleGallery'
+import { siteConfig } from '../config/site'
 import { useAsync } from '../hooks/useAsync'
 import { formatDistance, formatPrice, segmentLabel, vehicleTitle } from '../lib/format'
 import { similarVehicles } from '../lib/vehicleQuery'
@@ -30,8 +31,7 @@ export default function VehicleDetails() {
     return (
       <section className="container-page section text-center">
         <Seo title="Vehicle not found" description="This listing may have been removed." noindex />
-        <p className="eyebrow">Showroom</p>
-        <h1 className="mt-4 text-5xl md:text-6xl">Vehicle not found</h1>
+        <h1 className="text-5xl md:text-6xl">Vehicle not found</h1>
         <p className="mx-auto mt-4 max-w-md text-muted">This listing may have been removed, or the link is incorrect. Browse the current showroom instead.</p>
         <Link to="/showroom" className="btn btn-primary mt-8">Back to showroom</Link>
       </section>
@@ -42,11 +42,15 @@ export default function VehicleDetails() {
   const inquire = (topic: string) => `/contact?${new URLSearchParams({ topic, subject: `${topic}: ${title}`, vehicle: v.id })}`
   const others = all.data ?? []
   const similar = similarVehicles(others, v)
-  const sameMake = others.filter((x) => x.make === v.make && x.id !== v.id && !similar.includes(x)).slice(0, 3)
+  const moreOfMake = others.some((x) => x.make === v.make && x.id !== v.id)
+  // Breadcrumb only: Product or Offer data would present a fictional listing to search engines as real stock.
+  const crumbs = [['Home', '/'], ['Showroom', '/showroom'], [title, `/showroom/${v.id}`]]
+  const breadcrumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: siteConfig.siteUrl + path })) }
 
   return (
     <>
       <Seo title={title} description={`${title}: ${v.specs.engine}, ${v.specs.powerHp} hp, ${formatDistance(v.mileageKm)}, ${v.specs.exteriorColor}. ${formatPrice(v.pricing.price)} at Carbon Customs.`} image={v.photos?.[0]?.src} />
+      <script type="application/ld+json">{JSON.stringify(breadcrumbs)}</script>
       <nav aria-label="Breadcrumb" className="container-page pt-8">
         <ol className="flex flex-wrap items-center gap-1 text-sm text-muted">
           <li><Link to="/" className="inline-flex min-h-11 items-center hover:text-fg">Home</Link></li>
@@ -54,8 +58,8 @@ export default function VehicleDetails() {
           <li><Link to="/showroom" className="inline-flex min-h-11 items-center hover:text-fg">Showroom</Link></li>
           <li aria-hidden><ChevronRight className="size-4" /></li>
           <li><Link to={`/showroom?type=${v.segment}`} className="inline-flex min-h-11 items-center hover:text-fg">{segmentLabel[v.segment]}s</Link></li>
-          <li aria-hidden><ChevronRight className="size-4" /></li>
-          <li aria-current="page" className="text-fg">{title}</li>
+          <li aria-hidden className="max-sm:hidden"><ChevronRight className="size-4" /></li>
+          <li aria-current="page" className="text-fg max-sm:hidden">{title}</li>
         </ol>
       </nav>
       <section className="container-page grid items-start gap-10 pb-16 pt-4 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
@@ -67,7 +71,7 @@ export default function VehicleDetails() {
           </div>
           <h1 className="mt-3 text-5xl md:text-6xl">{v.make} {v.model}{v.trim && <span className="text-muted"> {v.trim}</span>}</h1>
           <p className="mt-6 font-display text-4xl font-semibold">{formatPrice(v.pricing.price)}</p>
-          <p className="mt-1 text-sm text-muted">{v.pricing.negotiable ? 'Open to offers · ' : ''}Finance and part-exchange available</p>
+          <p className="mt-1 text-sm text-muted">{v.pricing.negotiable ? 'Open to offers · ' : ''}Financing and trade-ins available</p>
           <dl className="mt-8 grid grid-cols-2 gap-px border border-line bg-line text-sm">
             {[
               ['Mileage', formatDistance(v.mileageKm)],
@@ -89,7 +93,7 @@ export default function VehicleDetails() {
           <ul className="mt-8 space-y-3 border-t border-line pt-6 text-sm text-muted">
             {assurances.map(({ icon: Icon, text }) => <li key={text} className="flex items-center gap-3"><Icon className="size-4 shrink-0 text-accent" aria-hidden />{text}</li>)}
           </ul>
-          <p className="mt-4 text-xs text-muted">See the <Link to="/policies#vehicle-warranty" className="link-line text-fg">warranty and return policies</Link>.</p>
+          <p className="mt-4 text-xs text-muted">See the <Link to="/policies#vehicle-warranty" className="text-link">warranty and return policies</Link>.</p>
         </div>
       </section>
       <section className="border-t border-line bg-surface/40">
@@ -110,26 +114,22 @@ export default function VehicleDetails() {
           </div>
         </div>
       </section>
-      <RelatedRow eyebrow="Similar inventory" title="You might also like" vehicles={similar} />
-      <RelatedRow eyebrow={`More from ${v.make}`} title={`Other ${v.make} vehicles`} vehicles={sameMake} />
+      {similar.length > 0 && (
+        <section className="section border-t border-line">
+          <div className="container-page">
+            <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+              <SectionHeading title="You might also like" />
+              {moreOfMake
+                ? <Link to={`/showroom?${new URLSearchParams({ make: v.make })}`} className="btn btn-secondary self-start md:self-auto">All {v.make} vehicles</Link>
+                : <Link to="/showroom" className="btn btn-secondary self-start md:self-auto">View all vehicles</Link>}
+            </div>
+            <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {similar.map((r, i) => <li key={r.id} data-reveal="up" style={{ '--i': i } as CSSProperties} className={`flex [&>*]:flex-1 ${i === 2 ? 'sm:max-lg:hidden' : ''}`}><VehicleCard vehicle={r} /></li>)}
+            </ul>
+          </div>
+        </section>
+      )}
     </>
-  )
-}
-
-function RelatedRow({ eyebrow, title, vehicles }: { eyebrow: string; title: string; vehicles: Vehicle[] }) {
-  if (vehicles.length === 0) return null
-  return (
-    <section className="section border-t border-line">
-      <div className="container-page">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <SectionHeading eyebrow={eyebrow} title={title} />
-          <Link to="/showroom" className="btn btn-secondary self-start md:self-auto">View all vehicles</Link>
-        </div>
-        <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {vehicles.map((r, i) => <li key={r.id} data-reveal="up" style={{ '--i': i } as CSSProperties} className="flex [&>*]:flex-1"><VehicleCard vehicle={r} /></li>)}
-        </ul>
-      </div>
-    </section>
   )
 }
 
@@ -143,7 +143,7 @@ function SpecList({ v }: { v: Vehicle }) {
     ['Body style', s.bodyStyle],
     ['Engine', s.engine],
     ['Power', `${s.powerHp} hp`],
-    ['Torque', `${s.torqueNm} Nm (${Math.round(s.torqueNm * 0.7376)} lb-ft)`],
+    ['Torque', `${Math.round(s.torqueNm * 0.7376)} lb-ft (${s.torqueNm} Nm)`],
     ['Transmission', s.transmission],
     [v.category === 'car' ? 'Drivetrain' : 'Final drive', s.drivetrain],
     ['Fuel', s.fuel],
@@ -155,7 +155,7 @@ function SpecList({ v }: { v: Vehicle }) {
   return (
     <dl className="mt-6 text-sm">
       {rows.filter(([, val]) => val).map(([k, val]) => (
-        <div key={k} className="grid grid-cols-[11rem_1fr] gap-4 border-b border-line py-3">
+        <div key={k} className="grid grid-cols-[9rem_1fr] sm:grid-cols-[11rem_1fr] gap-4 border-b border-line py-3">
           <dt className="text-muted">{k}</dt><dd>{val}</dd>
         </div>
       ))}

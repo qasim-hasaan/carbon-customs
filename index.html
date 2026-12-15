@@ -17,7 +17,10 @@
     <title data-default>Carbon Customs | Showroom, Workshop and Custom Builds</title>
     <link rel="preload" as="font" type="font/woff2" href="/fonts/BarlowCondensed-600.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/Inter-var.woff2" crossorigin />
-    <link rel="preload" as="image" href="/images/showroom-1672.webp" imagesrcset="/images/showroom-960.webp 960w, /images/showroom-1672.webp 1672w" imagesizes="100vw" />
+    <!-- This file serves every route, so the homepage hero is preloaded only on the homepage. -->
+    <script>
+      if (location.pathname === '/') document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', fetchPriority: 'high', href: '/images/showroom-1672.webp', imageSrcset: '/images/showroom-960.webp 960w, /images/showroom-1672.webp 1672w', imageSizes: '100vw' }))
+    </script>
     <style>
       .boot{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;background:#0b0b0c;color:#f2f2f0;font:700 30px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.08em;text-transform:uppercase;animation:boot-in .5s .15s both}
       .boot b{margin-left:.3em;font-weight:500;color:#b08d57}

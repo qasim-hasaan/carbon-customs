@@ -66,8 +66,6 @@ export interface WorkshopService {
   id: string
   name: string
   category: ServiceCategory
-  /** Key into the UI icon map (components/ServiceIcon). */
-  icon: string
   summary: string
   benefits: string[]
   includes: string[]

@@ -1,5 +1,8 @@
 # Originals stay local; the site uses the resized copies in public/images.
-*.png
+# Anchored: an unanchored *.png would also drop public/models/ferrari_ao.png (the 3D car's shadow).
+/*.png
+/*.jpg
 node_modules
 dist
 tests
+e2e

@@ -2,11 +2,12 @@ import { Maximize, Minimize, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { Reflector } from 'three/addons/objects/Reflector.js'
 import { carModel } from '../config/images'
 import { cameraViews, describeBuild, type Build, type CameraView } from '../lib/configurator'
+import { carbonWeave, floorFade, makeCalipers, studioEnvironment, triplanar } from './carMaterials'
 
 interface Scene {
   apply: (b: Build) => void
@@ -15,43 +16,23 @@ interface Scene {
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-const finishes = { polished: { metalness: 1, roughness: 0.15 }, satin: { metalness: 0.85, roughness: 0.42 }, matte: { metalness: 0.45, roughness: 0.8 } }
-
-/** A small 2x2 twill weave drawn on a canvas, tiled across carbon-fiber parts. */
-function carbonTexture() {
-  const c = document.createElement('canvas')
-  c.width = c.height = 64
-  const g = c.getContext('2d')!
-  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
-    const along = (x + y) % 4 < 2
-    const grad = along ? g.createLinearGradient(x * 8, 0, x * 8 + 8, 0) : g.createLinearGradient(0, y * 8, 0, y * 8 + 8)
-    grad.addColorStop(0, '#0c0d0f'); grad.addColorStop(0.5, '#2c2f34'); grad.addColorStop(1, '#0c0d0f')
-    g.fillStyle = grad
-    g.fillRect(x * 8, y * 8, 8, 8)
-  }
-  const t = new THREE.CanvasTexture(c)
-  t.wrapS = t.wrapT = THREE.RepeatWrapping
-  t.repeat.set(10, 10)
-  t.colorSpace = THREE.SRGBColorSpace
-  return t
-}
+const BG = '#0b0b0c'
+const finishes = { polished: { metalness: 1, roughness: 0.12 }, satin: { metalness: 0.9, roughness: 0.38 }, matte: { metalness: 0.6, roughness: 0.75 } }
 
 function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatus: (s: 'ready' | 'error') => void, onProgress: (pct: number) => void): Scene & { dispose: () => void } {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
-  renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 0.9
+  const dpr = Math.min(window.devicePixelRatio, 2)
+  renderer.setPixelRatio(dpr)
+  // Khronos PBR Neutral keeps paint colors true to the swatches (ACES shifts reds and yellows).
+  renderer.toneMapping = THREE.NeutralToneMapping
+  renderer.toneMappingExposure = 1.1
 
   const scene = new THREE.Scene()
-  scene.background = new THREE.Color('#0b0b0c')
-  scene.fog = new THREE.Fog('#0b0b0c', 10, 22)
-  const pmrem = new THREE.PMREMGenerator(renderer)
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
+  scene.background = new THREE.Color(BG)
+  scene.environment = studioEnvironment(renderer)
 
   const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 100)
-  camera.position.set(...cameraViews.front.pos)
   const controls = new OrbitControls(camera, canvas)
-  controls.target.set(...cameraViews.front.target)
   controls.enableDamping = true
   controls.enablePan = false
   controls.minDistance = 0.5
@@ -60,22 +41,35 @@ function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatus: (s: 
   controls.autoRotate = !reducedMotion()
   controls.autoRotateSpeed = 0.5
   controls.addEventListener('start', () => { controls.autoRotate = false; flight = null })
+  // Opening shot: the camera glides in from a wide, high angle once the model is ready.
+  const front = cameraViews.front
+  camera.position.set(...front.pos).multiplyScalar(reducedMotion() ? 1 : 1.7).setY(reducedMotion() ? front.pos[1] : 4.2)
+  controls.target.set(...front.target)
 
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(14, 64), new THREE.MeshStandardMaterial({ color: '#0f0f11', roughness: 0.8, envMapIntensity: 0.3 }))
+  // Polished showroom floor: a mirror under a dark, partly transparent layer that fades into the page.
+  const mirror = new Reflector(new THREE.CircleGeometry(14, 64), { color: 0x8a8a8a, clipBias: 0.003 })
+  mirror.rotation.x = -Math.PI / 2
+  const fade = floorFade(BG)
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(14, 64), new THREE.MeshBasicMaterial({ map: fade, transparent: true, depthWrite: false, toneMapped: false }))
   floor.rotation.x = -Math.PI / 2
-  const ring = new THREE.Mesh(new THREE.RingGeometry(3.4, 3.42, 128), new THREE.MeshBasicMaterial({ color: '#b08d57' }))
-  ring.rotation.x = -Math.PI / 2
-  ring.position.y = 0.002
-  scene.add(floor, ring)
+  floor.position.y = 0.001
+  scene.add(mirror, floor)
 
-  const paint = new THREE.MeshPhysicalMaterial({ color: '#a3121a', metalness: 1, roughness: 0.5, clearcoat: 1, clearcoatRoughness: 0.03 })
-  const rims = new THREE.MeshStandardMaterial({ color: '#c2c5ca', metalness: 1, roughness: 0.15 })
-  const calipers = new THREE.MeshPhysicalMaterial({ color: '#e2b007', roughness: 0.35, clearcoat: 1 })
-  const leather = new THREE.MeshStandardMaterial({ color: '#1b1b1c', roughness: 0.7 })
-  const carbon = new THREE.MeshPhysicalMaterial({ color: '#ffffff', map: carbonTexture(), metalness: 0.3, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.05 })
+  const weave = carbonWeave()
+  const leatherGrain = new THREE.TextureLoader().load(carModel.leatherGrain, (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true })
+  // Clearcoated metallic paint with flakes under the lacquer.
+  const paint = triplanar(new THREE.MeshPhysicalMaterial({ color: '#a3121a', metalness: 0.45, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.02 }), { scale: 1, flakes: 0.0015 })
+  const rims = new THREE.MeshStandardMaterial({ color: '#c2c5ca', ...finishes.polished })
+  const calipers = new THREE.MeshPhysicalMaterial({ color: '#e2b007', roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.1 })
+  const discs = new THREE.MeshStandardMaterial({ color: '#6b6e73', metalness: 1, roughness: 0.42 })
+  const rubber = new THREE.MeshStandardMaterial({ color: '#141416', roughness: 0.88 })
+  const leather = triplanar(new THREE.MeshStandardMaterial({ color: '#1b1b1c', roughness: 0.55 }), { height: leatherGrain, scale: 5, depth: 0.0003 })
+  const carbon = triplanar(new THREE.MeshPhysicalMaterial({ color: '#ffffff', metalness: 0.25, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.03 }), { map: weave.map, height: weave.height, scale: 1 / 0.072, depth: 0.0004 })
+  const blackGloss = new THREE.MeshPhysicalMaterial({ color: BG, roughness: 0.2, clearcoat: 1 })
   // The model's pale cabin plastics and arch liners look out of place, so darken them.
   const cabinTrim = new THREE.MeshStandardMaterial({ color: '#2a2a2d', roughness: 0.6 })
-  const glass = new THREE.MeshPhysicalMaterial({ color: '#ffffff', metalness: 0.25, roughness: 0, transmission: 1 })
+  // Tinted glass: full-strength reflections, darker view through.
+  const glass = new THREE.MeshPhysicalMaterial({ color: '#8e979f', metalness: 0, roughness: 0.02, transmission: 1, ior: 1.5 })
   const carbonParts: THREE.Mesh[] = []
 
   const draco = new DRACOLoader().setDecoderPath(carModel.dracoPath)
@@ -84,14 +78,16 @@ function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatus: (s: 
     const car = gltf.scene.children[0]
     car.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return
-      // GLTFLoader de-duplicates repeated names (wheel, wheel_1, ...), hence startsWith.
-      if (o.name === 'body') o.material = paint
-      else if (o.name.startsWith('rim_') || o.name.startsWith('wheel')) o.material = rims
-      else if (o.name.startsWith('brake') && o.name !== 'brakes') o.material = calipers
-      else if (o.name.startsWith('carbon')) carbonParts.push(o)
-      else if (o.name === 'interior_dark' || o.name === 'interior_light' || o.name === 'carpet') o.material = cabinTrim
-      else if (o.name === 'glass') o.material = glass
-      else if (o.name === 'leather' || o.name === 'steering_leather') o.material = leather
+      // GLTFLoader de-duplicates repeated names (tire, tire_1, ...), hence startsWith.
+      const n = o.name
+      if (n === 'body') o.material = paint
+      else if (n.startsWith('rim_') || n.startsWith('wheel')) o.material = rims
+      else if (n.startsWith('brake')) o.material = discs
+      else if (n.startsWith('tire')) o.material = rubber
+      else if (n.startsWith('carbon') || n === 'steering_carbon') carbonParts.push(o)
+      else if (n === 'interior_dark' || n === 'interior_light' || n === 'carpet') o.material = cabinTrim
+      else if (n === 'glass') o.material = glass
+      else if (n === 'leather' || n === 'steering_leather') o.material = leather
     })
     // Baked contact shadow shipped with the model, sized as in the three.js example.
     const shadow = new THREE.Mesh(
@@ -102,14 +98,17 @@ function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatus: (s: 
     shadow.position.y = 0.003
     shadow.renderOrder = 2
     car.add(shadow)
-    scene.add(car)
-    if (current) apply(current)
+    scene.add(car, ...makeCalipers(car, calipers))
+    if (current) apply(current, true)
+    if (!reducedMotion()) flight = { pos: new THREE.Vector3(...front.pos), target: new THREE.Vector3(...front.target), speed: 1.6 }
     onStatus('ready')
   }, (e) => e.total && onProgress(Math.round((e.loaded / e.total) * 100)), () => onStatus('error'))
 
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = host
     renderer.setSize(w, h, false)
+    // The floor reflection is faint, so a lower resolution (with MSAA) is enough.
+    mirror.getRenderTarget().setSize(Math.round(w * dpr * 0.75), Math.round(h * dpr * 0.75))
     camera.aspect = w / h
     camera.updateProjectionMatrix()
   }
@@ -117,46 +116,68 @@ function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatus: (s: 
   ro.observe(host)
   resize()
 
-  let flight: { pos: THREE.Vector3; target: THREE.Vector3 } | null = null
-  renderer.setAnimationLoop(() => {
+  // No rendering while the viewer is scrolled out of view.
+  let onScreen = true
+  const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting })
+  io.observe(host)
+
+  let flight: { pos: THREE.Vector3; target: THREE.Vector3; speed: number } | null = null
+  // Colors ease to their new value, so each change is visible as it happens.
+  const fades: [THREE.Color, THREE.Color][] = []
+  let last = 0
+  renderer.setAnimationLoop((t) => {
+    const dt = Math.min((t - last) / 1000, 0.1)
+    last = t
+    if (!onScreen) return
+    const k = 1 - Math.exp(-dt * 6)
+    for (const [c, target] of fades) c.lerp(target, k)
     if (flight) {
-      camera.position.lerp(flight.pos, 0.07)
-      controls.target.lerp(flight.target, 0.07)
+      const f = 1 - Math.exp(-dt * 4 * flight.speed)
+      camera.position.lerp(flight.pos, f)
+      controls.target.lerp(flight.target, f)
       if (camera.position.distanceTo(flight.pos) < 0.01) flight = null
     }
-    controls.update()
+    controls.update(dt)
     renderer.render(scene, camera)
   })
 
   let current: Build | null = null
-  const blackGloss = new THREE.MeshPhysicalMaterial({ color: '#0b0b0c', roughness: 0.2, clearcoat: 1 })
-  function apply(b: Build) {
+  const fadeTo = (c: THREE.Color, value: string, now: boolean) => {
+    const target = new THREE.Color(value)
+    const i = fades.findIndex(([x]) => x === c)
+    if (i >= 0) fades.splice(i, 1)
+    if (now || reducedMotion()) c.copy(target)
+    else fades.push([c, target])
+  }
+  function apply(b: Build, now = false) {
     current = b
-    paint.color.set(b.paint.color)
-    rims.color.set(b.wheels.color)
+    fadeTo(paint.color, b.paint.color, now)
+    fadeTo(rims.color, b.wheels.color, now)
     Object.assign(rims, finishes[b.finish.id as keyof typeof finishes])
-    calipers.color.set(b.calipers.color)
-    leather.color.set(b.interior.color)
+    fadeTo(calipers.color, b.calipers.color, now)
+    fadeTo(leather.color, b.interior.color, now)
     const trim = b.carbon.id === 'carbon' ? carbon : b.carbon.id === 'black' ? blackGloss : paint
     for (const m of carbonParts) m.material = trim
   }
 
   return {
-    apply,
+    apply: (b) => apply(b),
     goTo: (v, spin = false) => {
       controls.autoRotate = spin && !reducedMotion()
       const pos = new THREE.Vector3(...cameraViews[v].pos)
       const target = new THREE.Vector3(...cameraViews[v].target)
       if (reducedMotion()) { camera.position.copy(pos); controls.target.copy(target) }
-      else flight = { pos, target }
+      else flight = { pos, target, speed: 1 }
     },
     dispose: () => {
       renderer.setAnimationLoop(null)
       ro.disconnect()
+      io.disconnect()
       controls.dispose()
       draco.dispose()
-      pmrem.dispose()
-      carbon.map?.dispose()
+      scene.environment?.dispose()
+      for (const t of [weave.map, weave.height, leatherGrain, fade]) t.dispose()
+      mirror.dispose()
       scene.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose() })
       renderer.dispose()
     },
@@ -187,7 +208,8 @@ export function CarViewer({ build, view, onReset }: { build: Build; view: Camera
 
   const first = useRef(true)
   useEffect(() => {
-    if (first.current) { first.current = false; return }
+    // The scene opens on the front view, so the first run only moves the camera if a step asked for another one.
+    if (first.current) { first.current = false; if (view === 'front') return }
     scene.current?.goTo(view)
   }, [view])
 
@@ -203,12 +225,19 @@ export function CarViewer({ build, view, onReset }: { build: Build; view: Camera
 
   return (
     <div ref={host} className="relative size-full bg-bg">
-      <canvas ref={canvas} className="block size-full cursor-grab touch-none active:cursor-grabbing" role="img"
+      <canvas ref={canvas} className={`block size-full cursor-grab touch-none transition-opacity duration-700 active:cursor-grabbing ${status === 'ready' ? 'opacity-100' : 'opacity-0'}`} role="img"
         aria-label={`3D model of a ${carModel.name}: ${describeBuild(build)}. Drag to rotate, scroll or pinch to zoom.`} />
-      {message && <p className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-muted" role="status">{message}</p>}
+      {message && (
+        <div className="absolute inset-0 grid place-items-center p-6" role="status">
+          <div className="w-48 text-center text-sm text-muted">
+            {message}
+            {status === 'loading' && <div className="mt-3 h-px bg-line" aria-hidden><div className="h-px bg-accent transition-[width] duration-300" style={{ width: `${progress}%` }} /></div>}
+          </div>
+        </div>
+      )}
       {status === 'ready' && (
         <div className="absolute right-3 top-3 flex gap-2 md:right-5 md:top-5">
-          <button type="button" onClick={reset} className={toolBtn}><RotateCcw className="size-4" aria-hidden /> Reset view</button>
+          <button type="button" onClick={reset} className={toolBtn}><RotateCcw className="size-4" aria-hidden /> <span className="max-sm:sr-only">Reset view</span></button>
           {document.fullscreenEnabled && (
             <button type="button" onClick={toggleFull} aria-pressed={full} className={toolBtn}>
               {full ? <Minimize className="size-4" aria-hidden /> : <Maximize className="size-4" aria-hidden />}
