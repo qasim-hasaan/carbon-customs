@@ -1,12 +1,12 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { formatDistance, formatPrice } from '../lib/format'
-import type { Vehicle } from '../types'
+import type { VehicleListItem } from '../types'
 import { AvailabilityBadge } from './AvailabilityBadge'
 import { VehicleImage } from './VehicleImage'
 
 /** The heading is the link and covers the whole card, so there is one target with a meaningful name. */
-export function VehicleCard({ vehicle: v }: { vehicle: Vehicle }) {
+export function VehicleCard({ vehicle: v }: { vehicle: VehicleListItem }) {
   return (
     <article className="group relative flex flex-col border border-line bg-surface transition-colors duration-300 hover:border-line-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-3 has-[a:focus-visible]:outline-accent">
       <div className="aspect-[16/10] overflow-hidden">

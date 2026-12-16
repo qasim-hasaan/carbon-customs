@@ -37,7 +37,7 @@ export default function Credits() {
         <p className="mt-3 text-muted">Representative photos of each model from Wikimedia Commons. They are not photos of the listed vehicles.</p>
         {vehicles.loading ? <Loading label="Loading credits" /> : vehicles.error ? <LoadError /> : (
           <ul className="mt-6 border-b border-line">
-            {vehicles.data!.flatMap((v) => (v.photos ?? []).map((p, i) => <Credit key={p.src} label={`${vehicleTitle(v)}, photo ${i + 1} (${p.view})`} c={p.credit} />))}
+            {vehicles.data!.flatMap((v) => (v.photos ?? []).flatMap((p, i) => (p.credit ? [<Credit key={p.src} label={`${vehicleTitle(v)}, photo ${i + 1} (${p.view})`} c={p.credit} />] : [])))}
           </ul>
         )}
       </section>

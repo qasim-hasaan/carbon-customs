@@ -2,18 +2,22 @@
 // Uses an installed browser: Edge by default, or set E2E_CHANNEL=chrome.
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
+import { crc32, deflateSync } from 'node:zlib'
 import { AxeBuilder } from '@axe-core/playwright'
-import { chromium, type Browser, type Page } from 'playwright-core'
+import { chromium, type Browser, type Locator, type Page } from 'playwright-core'
 import { preview, type PreviewServer } from 'vite'
 import { sampleVehicles } from '../src/data/vehicles.ts'
 
-const routes = ['/', '/showroom', `/showroom/${sampleVehicles[0].id}`, '/configurator', '/services', '/workshop', '/about', '/team', '/contact', '/faq', '/policies', '/privacy', '/terms', '/credits', '/no-such-page']
+const routes = ['/', '/showroom', `/showroom/${sampleVehicles[0].id}`, '/configurator', '/services', '/workshop', '/about', '/team', '/contact', '/book', '/custom-build', '/faq', '/policies', '/privacy', '/terms', '/credits', '/no-such-page']
 
 let server: PreviewServer
 let browser: Browser
 let base: string
 
 before(async () => {
+  // A fresh in-memory database for every run (see localApi in vite.config.ts).
+  process.env.LOCAL_DB_DIR = 'memory://'
+  process.env.QUIET_LOGS = '1'
   server = await preview({ preview: { port: 4390 }, logLevel: 'error' })
   base = server.resolvedUrls!.local[0].replace(/\/$/, '')
   browser = await chromium.launch({ channel: process.env.E2E_CHANNEL ?? 'msedge' })
@@ -22,6 +26,12 @@ after(async () => {
   await browser?.close()
   await server?.close()
 })
+
+/** Waits for a locator to match exactly n elements (results arrive from the API). */
+async function waitForCount(locator: Locator, n: number) {
+  for (let i = 0; i < 50 && (await locator.count()) !== n; i++) await new Promise((r) => setTimeout(r, 100))
+  assert.equal(await locator.count(), n)
+}
 
 /** Opens a page with reduced motion (so nothing is mid-animation) and fails the test on page errors or broken requests. */
 async function open(path: string, width = 1440, prepare?: (p: Page) => Promise<unknown>) {
@@ -118,15 +128,15 @@ test('mobile menu opens, closes with Escape and stays reachable on short screens
 test('showroom filters, empty state and reset', async () => {
   const { page } = await open('/showroom')
   const cards = page.locator('main article')
-  assert.equal(await cards.count(), sampleVehicles.length)
+  await waitForCount(cards, sampleVehicles.length)
   await page.getByRole('button', { name: 'SUVs' }).click()
   await page.getByLabel('Make').selectOption('Porsche')
-  assert.equal(await cards.count(), 1)
+  await waitForCount(cards, 1)
   assert.match(page.url(), /type=suv&make=Porsche/)
   await page.getByLabel('Search').fill('tractor')
   await page.getByRole('heading', { name: 'No vehicles match' }).waitFor()
   await page.getByRole('button', { name: 'Reset filters' }).click()
-  assert.equal(await cards.count(), sampleVehicles.length)
+  await waitForCount(cards, sampleVehicles.length)
   await cards.first().click()
   await page.getByRole('link', { name: 'Book a viewing' }).waitFor()
   await page.context().close()
@@ -145,7 +155,7 @@ test('gallery: next, keyboard and full screen', async () => {
   await page.context().close()
 })
 
-test('contact form: validation, prefill and demo result', async () => {
+test('contact form: validation, prefill and a stored inquiry', async () => {
   const { page } = await open('/contact')
   await page.getByRole('button', { name: 'Send message' }).click()
   await page.getByText('Please enter your full name.').waitFor()
@@ -158,11 +168,12 @@ test('contact form: validation, prefill and demo result', async () => {
   await page.waitForFunction(() => (document.getElementById('contact-topic') as HTMLSelectElement).value === 'Book a viewing')
   assert.equal(await page.getByLabel('Full name').inputValue(), 'Sam Example')
   await page.getByRole('button', { name: 'Send message' }).click()
-  await page.getByRole('heading', { name: 'Demo mode: message not sent' }).waitFor()
+  await page.getByRole('heading', { name: 'Message received' }).waitFor()
+  await page.getByText(/INQ-[A-Z0-9]{8}/).waitFor()
   await page.context().close()
 })
 
-test('configurator: options update the URL, the 3D model loads and the build reaches the contact form', async () => {
+test('configurator: options update the URL, the 3D model loads and the build reaches the request form', async () => {
   const { page, problems } = await open('/configurator', 390)
   await page.getByText('Deep Blue').click()
   await page.waitForFunction(() => location.search.includes('paint=blue'))
@@ -176,3 +187,66 @@ test('configurator: options update the URL, the 3D model loads and the build rea
   assert.deepEqual(problems, [])
   await page.context().close()
 })
+
+test('booking: choose services and a free time; the result says it is not confirmed yet', async () => {
+  const { page, problems } = await open('/book?service=maintenance', 390)
+  assert.ok(await page.getByLabel(/General Maintenance/).isChecked(), 'service from the link is preselected')
+  await page.getByRole('button', { name: 'Request booking' }).click()
+  await page.getByText('Enter the make.').waitFor()
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'book-make')
+  await page.getByLabel('Make').fill('Porsche')
+  await page.getByLabel('Model').fill('911 Carrera')
+  // The next weekday inside the booking window.
+  const date = await page.getByLabel('Drop-off date').getAttribute('min')
+  let d = new Date(`${date}T12:00:00Z`)
+  while ([0, 6].includes(d.getUTCDay())) d = new Date(d.getTime() + 86400000)
+  await page.getByLabel('Drop-off date').fill(d.toISOString().slice(0, 10))
+  await page.getByText('9 AM', { exact: true }).click()
+  assert.ok(await page.getByRole('radio', { name: '9 AM, 3 bays free' }).isChecked())
+  await page.getByLabel('Full name').fill('Sam Example')
+  await page.getByLabel('Email').fill('sam@example.com')
+  await page.getByRole('button', { name: 'Request booking' }).click()
+  await page.getByRole('heading', { name: 'Booking request received' }).waitFor()
+  await page.getByText('not confirmed yet').waitFor()
+  assert.deepEqual(problems, [])
+  await page.context().close()
+})
+
+test('custom build: categories, a reference photo and a stored request', async () => {
+  const { page, problems } = await open('/custom-build')
+  await page.getByLabel('Exhaust systems').check()
+  await page.getByLabel('Make').fill('BMW')
+  await page.getByLabel('Model').fill('M3')
+  await page.getByLabel('Budget').selectOption('15k_30k')
+  await page.getByLabel('Describe the build').fill('Valved exhaust and a stage 1 tune for road use.')
+  // A real PNG: the browser re-encodes it, the server checks its bytes.
+  await page.locator('#cb-photos').setInputFiles({ name: 'ref.png', mimeType: 'image/png', buffer: grayPng(8, 8) })
+  await page.getByRole('img', { name: 'Reference photo 1' }).waitFor()
+  await page.getByLabel('Full name').fill('Rae Builder')
+  await page.getByLabel('Email').fill('rae@example.com')
+  await page.getByRole('button', { name: 'Send request' }).click()
+  await page.getByRole('heading', { name: 'Build request received' }).waitFor()
+  await page.getByText(/CB-[A-Z0-9]{8}/).waitFor()
+  assert.deepEqual(problems, [])
+  await page.context().close()
+})
+
+/** A valid gray RGB PNG, built here so the test needs no fixture file. */
+function grayPng(w: number, h: number) {
+  const chunk = (type: string, data: Buffer) => {
+    const body = Buffer.concat([Buffer.from(type), data])
+    const out = Buffer.alloc(8 + data.length + 4)
+    out.writeUInt32BE(data.length, 0)
+    body.copy(out, 4)
+    out.writeUInt32BE(crc32(body), 8 + data.length)
+    return out
+  }
+  const header = Buffer.alloc(13)
+  header.writeUInt32BE(w, 0)
+  header.writeUInt32BE(h, 4)
+  header[8] = 8 // bit depth
+  header[9] = 2 // RGB
+  const rows = Buffer.alloc((w * 3 + 1) * h, 0x80)
+  for (let y = 0; y < h; y++) rows[y * (w * 3 + 1)] = 0 // filter: none
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', header), chunk('IDAT', deflateSync(rows)), chunk('IEND', Buffer.alloc(0))])
+}

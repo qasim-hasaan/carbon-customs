@@ -1,13 +1,17 @@
-import { Info, X } from 'lucide-react'
+import { CircleCheck, X } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { Honeypot } from '../components/Honeypot'
 import { PageHero } from '../components/PageHero'
 import { Seo } from '../components/Seo'
 import { siteConfig } from '../config/site'
 import { useAsync } from '../hooks/useAsync'
 import { formatPrice, vehicleTitle } from '../lib/format'
+import { honeypotValue } from '../lib/forms'
 import { appointmentTopics, inquiryTopics, localDate, validateInquiry, vehicleTopics, type InquiryErrors } from '../lib/validation'
-import { submitInquiry } from '../services/inquiryService'
+import { ApiError, newIdempotencyKey } from '../services/api'
+import { getSiteContent } from '../services/contentService'
+import { submitInquiry, type Receipt } from '../services/inquiryService'
 import { getVehicles } from '../services/vehicleService'
 import type { Inquiry } from '../types'
 
@@ -32,6 +36,11 @@ export default function Contact() {
   const [errors, setErrors] = useState<InquiryErrors>({})
   const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({})
   const [status, setStatus] = useState<'idle' | 'submitting' | 'done'>('idle')
+  const [receipt, setReceipt] = useState<Receipt>()
+  const [failure, setFailure] = useState('')
+  // Kept across retries of the same message, so a resend after a timeout is not stored twice.
+  const [key, setKey] = useState(newIdempotencyKey)
+  const content = useAsync(getSiteContent, [])
 
   const set = (name: FieldName | 'subject', value: string) => {
     const next = { ...values, [name]: value }
@@ -48,6 +57,7 @@ export default function Contact() {
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    const website = honeypotValue(e.currentTarget)
     // Fields hidden by the chosen category are not sent or validated.
     const payload = { ...values, vehicleId: showVehicle ? values.vehicleId : '', preferredDate: showDate ? values.preferredDate : '' }
     const found = validateInquiry(payload)
@@ -59,12 +69,24 @@ export default function Contact() {
       return
     }
     setStatus('submitting')
-    await submitInquiry(payload)
-    setStatus('done')
+    setFailure('')
+    try {
+      setReceipt(await submitInquiry({ ...payload, website }, key))
+      setStatus('done')
+    } catch (err) {
+      setStatus('idle')
+      const fields = err instanceof ApiError ? (err.fields as InquiryErrors | undefined) : undefined
+      if (fields && Object.keys(fields).length) {
+        setErrors(fields)
+        document.getElementById(`contact-${order.find((f) => fields[f]) ?? 'name'}`)?.focus()
+      }
+      setFailure(err instanceof Error ? err.message : 'Your message could not be sent. Please try again.')
+    }
   }
 
   const shown = (f: FieldName) => (touched[f] ? errors[f] : undefined)
-  const { contact, hours } = siteConfig
+  const { contact } = siteConfig
+  const hours = content.data?.hours ?? siteConfig.hours
   const forSale = (vehicles.data ?? []).filter((v) => v.availability !== 'sold')
   const chosen = vehicles.data?.find((v) => v.id === values.vehicleId)
 
@@ -79,10 +101,10 @@ export default function Contact() {
           <div className="border border-line bg-surface p-5 md:p-10">
             {status === 'done' ? (
               <div role="status" className="swap-in py-4">
-                <Info className="size-10 text-accent" strokeWidth={1.5} aria-hidden />
-                <h2 className="mt-6 text-4xl">Demo mode: message not sent</h2>
+                <CircleCheck className="size-10 text-accent" strokeWidth={1.5} aria-hidden />
+                <h2 className="mt-6 text-4xl">Message received</h2>
                 <p className="mt-4 max-w-lg leading-relaxed text-muted">
-                  Your details passed every check, but this is a demonstration site with no backend. Nothing was sent or stored. In a live deployment, this is what our team would receive:
+                  Thank you. Your reference is <strong className="font-semibold text-fg">{receipt?.reference}</strong>. Our team replies within one working day, by email or phone. This is what you sent:
                 </p>
                 <dl className="mt-6 divide-y divide-line border-y border-line text-sm">
                   {([
@@ -98,12 +120,13 @@ export default function Contact() {
                     <div key={k} className="grid grid-cols-[8rem_1fr] gap-4 py-3"><dt className="text-muted">{k}</dt><dd className="whitespace-pre-line break-words">{val}</dd></div>
                   ))}
                 </dl>
-                <button type="button" className="btn btn-secondary mt-8" onClick={() => { setValues(empty()); setErrors({}); setTouched({}); setStatus('idle') }}>
+                <button type="button" className="btn btn-secondary mt-8" onClick={() => { setValues(empty()); setErrors({}); setTouched({}); setStatus('idle'); setKey(newIdempotencyKey()) }}>
                   Write another message
                 </button>
               </div>
             ) : (
-              <form noValidate onSubmit={onSubmit}>
+              <form noValidate onSubmit={onSubmit} className="relative">
+                <Honeypot />
                 <h2 className="text-3xl md:text-4xl">Send a message</h2>
                 <p className="mt-2 text-sm text-muted">Fields marked * are required.</p>
                 {values.subject && (
@@ -146,11 +169,12 @@ export default function Contact() {
                   </Field>
                 </div>
                 <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="max-w-xs text-xs leading-relaxed text-muted">Demo mode: nothing is sent or stored. See the <Link to="/privacy" className="text-link">privacy policy</Link>.</p>
+                  <p className="max-w-xs text-xs leading-relaxed text-muted">We use your details only to answer this message. See the <Link to="/privacy" className="text-link">privacy policy</Link>.</p>
                   <button type="submit" disabled={status === 'submitting'} className="btn btn-primary disabled:opacity-60">
-                    {status === 'submitting' ? 'Checking…' : 'Send message'}
+                    {status === 'submitting' ? 'Sending…' : 'Send message'}
                   </button>
                 </div>
+                {failure && <p role="alert" className="mt-6 border border-danger/50 px-4 py-3 text-sm text-danger">{failure}</p>}
               </form>
             )}
           </div>

@@ -1,24 +1,37 @@
 import { vehiclePhotos } from '../config/images'
-import { sampleVehicles } from '../data/vehicles'
-import type { Vehicle } from '../types'
+import type { Vehicle, VehicleListItem } from '../types'
+import { api, toPage, type Page } from './api'
 
-// shortcut: reads in-memory data; replace bodies with database/API calls, keeping the signatures.
-const withPhotos = (v: Vehicle): Vehicle => (v.photos ? v : { ...v, photos: vehiclePhotos[v.id] })
+// Listings without uploaded photos use the representative photos in config/images.ts.
+const withPhotos = <T extends VehicleListItem>(v: T): T => (v.photos?.length ? v : { ...v, photos: vehiclePhotos[v.id] })
 
-export async function getVehicles(): Promise<Vehicle[]> {
-  return sampleVehicles.map(withPhotos)
+/** Server-side filter, sort and paging; takes the showroom's URL params (type, make, q, sort, available, page). */
+export async function searchVehicles(params: URLSearchParams, pageSize = 24): Promise<Page<VehicleListItem>> {
+  const q = new URLSearchParams(params)
+  q.set('pageSize', String(pageSize))
+  const page = toPage(await api<VehicleListItem[]>(`/vehicles?${q}`))
+  return { ...page, items: page.items.map(withPhotos) }
+}
+
+// shortcut: one page of 100 covers the inventory; page through searchVehicles past that.
+export async function getVehicles(): Promise<VehicleListItem[]> {
+  return (await searchVehicles(new URLSearchParams(), 100)).items
 }
 
 export async function getVehicleById(id: string): Promise<Vehicle | null> {
-  const v = sampleVehicles.find((x) => x.id === id)
-  return v ? withPhotos(v) : null
+  try {
+    return withPhotos((await api<Vehicle>(`/vehicles/${encodeURIComponent(id)}`)).data)
+  } catch (e) {
+    if ((e as { status?: number }).status === 404) return null
+    throw e
+  }
 }
 
-export async function getFeaturedVehicles(): Promise<Vehicle[]> {
-  return sampleVehicles.filter((v) => v.featured).map(withPhotos)
+export async function getFeaturedVehicles(): Promise<VehicleListItem[]> {
+  return (await searchVehicles(new URLSearchParams({ featured: '1' }), 12)).items
 }
 
 /** Makes in stock, for the showroom filter. */
 export async function getMakes(): Promise<string[]> {
-  return [...new Set(sampleVehicles.map((v) => v.make))].sort()
+  return (await api<string[]>('/vehicles/makes')).data
 }

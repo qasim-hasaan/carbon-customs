@@ -1,4 +1,4 @@
-import { Search, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { useSearchParams } from 'react-router'
 import { PageHero } from '../components/PageHero'
@@ -6,18 +6,23 @@ import { Seo } from '../components/Seo'
 import { LoadError, Loading } from '../components/StatusMessage'
 import { VehicleCard } from '../components/VehicleCard'
 import { images } from '../config/images'
-import { useAsync } from '../hooks/useAsync'
-import { applyVehicleQuery, parseVehicleQuery, segmentOptions, sortOptions } from '../lib/vehicleQuery'
-import { getMakes, getVehicles } from '../services/vehicleService'
+import { useAsync, useDebounced } from '../hooks/useAsync'
+import { parseVehicleQuery, segmentOptions, sortOptions } from '../lib/vehicleQuery'
+import { getMakes, searchVehicles } from '../services/vehicleService'
 
-type Param = 'type' | 'make' | 'q' | 'sort' | 'available'
+type Param = 'type' | 'make' | 'q' | 'sort' | 'available' | 'page'
 
 export default function Showroom() {
   const [params, setParams] = useSearchParams()
   const query = parseVehicleQuery(params)
-  const { data, loading, error } = useAsync(getVehicles, [])
+  // Filtering, sorting and paging run on the server; typing a search waits for a pause before asking.
+  const settled = useDebounced(params.toString(), 250)
+  const { data, loading, error } = useAsync(() => searchVehicles(new URLSearchParams(settled)), [settled], { keepPrevious: true })
   const makes = useAsync(getMakes, [])
-  const results = data ? applyVehicleQuery(data, query) : []
+  const results = data?.items ?? []
+  const total = data?.total ?? 0
+  const pages = data ? Math.ceil(data.total / data.pageSize) : 1
+  const page = data?.page ?? 1
 
   // Default values are removed from the URL to keep links clean. Reads the live URL, not the
   // render-time params, so quick successive changes (clear search, then sort) don't undo each other.
@@ -25,6 +30,8 @@ export default function Showroom() {
     const next = new URLSearchParams(window.location.search)
     if (isDefault) next.delete(key)
     else next.set(key, value)
+    // A new filter starts again from the first page.
+    if (key !== 'page') next.delete('page')
     setParams(next, { replace: true })
   }
 
@@ -79,11 +86,11 @@ export default function Showroom() {
           </div>
         </div>
 
-        {loading ? <Loading label="Loading vehicles" /> : error ? <LoadError /> : (
+        {error ? <LoadError /> : !data ? <Loading label="Loading vehicles" /> : (
           <>
             <h2 className="sr-only">Vehicles</h2>
             <div className="flex items-center justify-between py-6 text-sm text-muted">
-              <p aria-live="polite">{results.length} {results.length === 1 ? 'vehicle' : 'vehicles'}</p>
+              <p aria-live="polite">{total} {total === 1 ? 'vehicle' : 'vehicles'}{pages > 1 && ` · page ${page} of ${pages}`}</p>
               {filtered && (
                 <button type="button" onClick={reset} className="inline-flex min-h-11 items-center gap-1.5 hover:text-fg">
                   <X className="size-4" aria-hidden /> Clear filters
@@ -92,12 +99,12 @@ export default function Showroom() {
             </div>
             {results.length > 0 ? (
               // Re-keyed on filters and sort so the grid re-staggers in; typing a search does not replay it.
-              <ul key={`${query.segment}-${query.make}-${query.sort}`} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <ul key={`${query.segment}-${query.make}-${query.sort}-${page}`} aria-busy={loading} className={`grid gap-6 transition-opacity duration-300 sm:grid-cols-2 lg:grid-cols-3 ${loading ? 'opacity-60' : ''}`}>
                 {results.map((v, i) => (
                   <li key={v.id} data-reveal="up" style={{ '--i': i % 3 } as CSSProperties} className="flex [&>*]:flex-1"><VehicleCard vehicle={v} /></li>
                 ))}
               </ul>
-            ) : (
+            ) : loading ? <Loading label="Loading vehicles" /> : (
               <div className="border border-dashed border-line-strong px-6 py-20 text-center">
                 <h2 className="text-3xl">No vehicles match</h2>
                 <p className="mx-auto mt-3 max-w-md text-muted">
@@ -106,6 +113,13 @@ export default function Showroom() {
                 </p>
                 <button type="button" onClick={reset} className="btn btn-primary mt-8">Reset filters</button>
               </div>
+            )}
+            {pages > 1 && (
+              <nav aria-label="Pages" className="mt-10 flex items-center justify-between border-t border-line pt-6 text-sm">
+                <button type="button" disabled={page <= 1} onClick={() => { update('page', String(page - 1), page - 1 === 1); scrollTo({ top: 0 }) }} className="btn btn-secondary disabled:opacity-40"><ChevronLeft className="size-4" aria-hidden /> Previous</button>
+                <span className="text-muted">Page {page} of {pages}</span>
+                <button type="button" disabled={page >= pages} onClick={() => { update('page', String(page + 1), false); scrollTo({ top: 0 }) }} className="btn btn-secondary disabled:opacity-40">Next <ChevronRight className="size-4" aria-hidden /></button>
+              </nav>
             )}
           </>
         )}

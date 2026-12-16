@@ -45,7 +45,7 @@ export function VehicleGallery({ vehicle }: { vehicle: Vehicle }) {
             <li key={p.src}>
               <button type="button" onClick={() => setI(n)} aria-label={`Show photo ${n + 1}: ${p.view}`} aria-current={n === i ? 'true' : undefined}
                 className={`block w-full overflow-hidden border transition-[border-color,opacity] ${n === i ? 'border-accent' : 'border-line opacity-60 hover:opacity-100'}`}>
-                <img src={p.srcSet.split(' ')[0]} alt="" width={640} height={400} loading="lazy" decoding="async" className="aspect-[16/10] w-full object-cover" />
+                <img src={p.srcSet ? p.srcSet.split(' ')[0] : p.src} alt="" width={640} height={400} loading="lazy" decoding="async" className="aspect-[16/10] w-full object-cover" />
               </button>
             </li>
           ))}
@@ -54,13 +54,15 @@ export function VehicleGallery({ vehicle }: { vehicle: Vehicle }) {
         <p className="min-w-10 pt-1 text-right text-xs text-muted tabular-nums" aria-live="polite">{i + 1} / {count}</p>
         </div>
       )}
-      <figcaption className="mt-3 text-xs leading-relaxed text-muted">
-        Representative photo of the model, not the listed vehicle.{' '}
-        <a href={photo.credit.sourceUrl} target="_blank" rel="noreferrer" className="underline hover:text-fg">{photo.credit.title}</a>
-        {' '}by {photo.credit.author},{' '}
-        <a href={photo.credit.licenseUrl} target="_blank" rel="noreferrer" className="underline hover:text-fg">{photo.credit.license}</a>
-        , via Wikimedia Commons. Cropped and color-graded.
-      </figcaption>
+      {photo.credit && (
+        <figcaption className="mt-3 text-xs leading-relaxed text-muted">
+          Representative photo of the model, not the listed vehicle.{' '}
+          <a href={photo.credit.sourceUrl} target="_blank" rel="noreferrer" className="underline hover:text-fg">{photo.credit.title}</a>
+          {' '}by {photo.credit.author},{' '}
+          <a href={photo.credit.licenseUrl} target="_blank" rel="noreferrer" className="underline hover:text-fg">{photo.credit.license}</a>
+          , via Wikimedia Commons. Cropped and color-graded.
+        </figcaption>
+      )}
 
       <dialog ref={dialog} aria-label={`${title} photos, full screen`} onKeyDown={onKey}
         className="m-0 size-full max-h-none max-w-none bg-bg/95 p-0 text-fg backdrop:bg-bg/90">
@@ -70,7 +72,7 @@ export function VehicleGallery({ vehicle }: { vehicle: Vehicle }) {
             <button type="button" onClick={() => dialog.current?.close()} aria-label="Close full screen" className={btn} autoFocus><X className="size-5" aria-hidden /></button>
           </div>
           <div className="relative mt-4 flex min-h-0 flex-1 items-center justify-center">
-            <img key={i} src={photo.src} srcSet={photo.srcSet} sizes="100vw" alt={`${title}, ${photo.view}`} width={1280} height={800} className="swap-in max-h-full w-auto max-w-full object-contain" />
+            <img key={i} src={photo.src} srcSet={photo.srcSet || undefined} sizes="100vw" alt={`${title}, ${photo.view}`} width={1280} height={800} className="swap-in max-h-full w-auto max-w-full object-contain" />
             {count > 1 && (
               <>
                 <button type="button" onClick={() => go(-1)} aria-label="Previous photo" className={`${btn} absolute left-0`}><ChevronLeft className="size-5" aria-hidden /></button>
