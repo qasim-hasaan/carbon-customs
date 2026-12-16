@@ -34,6 +34,12 @@ async function waitForCount(locator: Locator, n: number) {
   assert.equal(await locator.count(), n)
 }
 
+/** Resizes the viewport and waits for a rendered frame: right after the resize, Chrome can still apply the previous width's media queries. */
+async function resize(page: Page, width: number, height = 900) {
+  await page.setViewportSize({ width, height })
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+}
+
 /** Opens a page with reduced motion (so nothing is mid-animation) and fails the test on page errors or broken requests. */
 async function open(path: string, width = 1440, prepare?: (p: Page) => Promise<unknown>) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' })
@@ -55,9 +61,17 @@ for (const path of routes) {
     const { page, problems } = await open(path)
     assert.equal(await page.locator('h1').count(), 1)
     for (const width of [360, 390, 768, 1024, 1440, 1920]) {
-      await page.setViewportSize({ width, height: 900 })
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-      assert.ok(overflow <= 0, `horizontal overflow of ${overflow}px at ${width}px`)
+      await resize(page, width)
+      const { overflow, detail } = await page.evaluate(() => {
+        const root = document.documentElement
+        const overflow = root.scrollWidth - root.clientWidth
+        if (overflow <= 0) return { overflow, detail: '' }
+        // Name the innermost elements that stick out, so a failure says what to fix.
+        const wide = [...document.body.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().right > root.clientWidth + 0.5)
+        const innermost = wide.filter((e) => !wide.some((o) => o !== e && e.contains(o))).slice(0, 3)
+        return { overflow, detail: innermost.map((e) => { const r = e.getBoundingClientRect(); return `<${e.tagName.toLowerCase()} class="${String(e.getAttribute('class')).slice(0, 60)}"> "${(e.textContent ?? '').trim().slice(0, 40)}" x ${Math.round(r.left)}-${Math.round(r.right)}, font ${getComputedStyle(e).fontSize}` }).join('; ') + ` | fonts ${document.fonts.status}` }
+      })
+      assert.ok(overflow <= 0, `horizontal overflow of ${overflow}px at ${width}px: ${detail}`)
       if (width !== 390 && width !== 1440) continue
       const { violations } = await new AxeBuilder({ page }).exclude('iframe').options({ rules: { 'target-size': { enabled: true } } }).analyze()
       assert.deepEqual(violations.map((v) => `${v.id}: ${v.nodes[0].target}`), [], `axe at ${width}px`)
@@ -115,7 +129,7 @@ test('a page chunk that fails to load keeps the site usable', async () => {
 
 test('mobile menu opens, closes with Escape and stays reachable on short screens', async () => {
   const { page } = await open('/', 390)
-  await page.setViewportSize({ width: 740, height: 360 })
+  await resize(page, 740, 360)
   await page.getByRole('button', { name: 'Open menu' }).click()
   const nav = page.getByRole('navigation', { name: 'Mobile' })
   await nav.getByRole('link', { name: 'Book a visit' }).scrollIntoViewIfNeeded()
@@ -182,6 +196,8 @@ test('configurator: options update the URL, the 3D model loads and the build rea
   // The car stays in view while options are changed.
   await page.evaluate(() => scrollTo(0, 400))
   assert.ok((await page.locator('canvas').boundingBox())!.y >= -1)
+  // Back to the top, where the tabs sit below the sticky preview instead of under it.
+  await page.evaluate(() => scrollTo(0, 0))
   await page.getByRole('button', { name: /Summary/ }).click()
   await page.getByRole('link', { name: 'Ask about this build' }).click()
   await page.getByText(/Custom build: .*Deep Blue/).waitFor()
@@ -299,7 +315,7 @@ test('admin: the booking request can be confirmed, and every admin page passes a
     await page.locator('main h1').waitFor()
     await page.locator('[role=status]:has-text("Loading")').waitFor({ state: 'detached' })
     for (const width of [390, 1440]) {
-      await page.setViewportSize({ width, height: 900 })
+      await resize(page, width)
       await axe(page, `${path} at ${width}px`)
     }
   }
