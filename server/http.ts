@@ -1,5 +1,5 @@
 import { createHash, randomInt } from 'node:crypto'
-import { invalidateByTag, waitUntil } from '@vercel/functions'
+import { dangerouslyDeleteByTag, waitUntil } from '@vercel/functions'
 import { z } from 'zod'
 import { db } from './db.ts'
 import { log } from './log.ts'
@@ -130,7 +130,9 @@ export function cachedOk(data: unknown, tags: string[], meta?: Record<string, un
 export async function purge(...tags: string[]) {
   if (!process.env.VERCEL) return
   try {
-    await invalidateByTag(tags)
+    // Delete, not invalidate: an invalidated entry is still served once (stale-while-revalidate), so the
+    // first visitor after an admin change would see the old data. Admin edits are rare, so no stampede.
+    await dangerouslyDeleteByTag(tags)
   } catch (e) {
     log.error('cache purge failed', e, { tags })
   }

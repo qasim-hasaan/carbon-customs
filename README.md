@@ -54,7 +54,7 @@ More detail: [docs/BACKEND.md](docs/BACKEND.md) (architecture, database, API, se
 api/index.ts          Vercel Function entry: hands every /api request to server/app.ts
 server/               router, routes (public, auth, admin, maintenance), auth, db, storage, email
 db/migrations/        SQL migrations, applied in order during the build
-scripts/              migrate.ts (build step), sitemap.ts (writes robots.txt)
+scripts/              migrate.ts (build step), robots.ts (writes robots.txt; the sitemap is served by the API)
 src/config/           fictional business details, image paths
 src/content/          static copy (company story, team, policies, built-in FAQ)
 src/data/             SAMPLE inventory and services: the database seed
