@@ -27,7 +27,8 @@ export const contentSchemas = {
     active: z.boolean(),
     text: z.string().trim().max(200),
     linkLabel: z.string().trim().max(40),
-    linkTo: z.string().trim().max(200).regex(/^(\/[^\s]*)?$/, 'Use a path on this site, e.g. /services.'),
+    // A leading // would make a protocol-relative link to another site.
+    linkTo: z.string().trim().max(200).regex(/^(\/(?!\/)[^\s]*)?$/, 'Use a path on this site, e.g. /services.'),
   }).refine((a) => !a.active || a.text.length > 0, { message: 'Write the banner text before turning it on.', path: ['text'] }),
   workshop: z.object({
     timezone: z.string().refine(validZone, 'Unknown time zone.'),

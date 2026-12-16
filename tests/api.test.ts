@@ -473,6 +473,8 @@ describe('admin operations', () => {
   test('content: the banner only links inside the site; hours feed the public content', async () => {
     const evil = await call('PUT', '/admin/content/announcement', { cookie: admin, body: { active: true, text: 'Hi', linkLabel: 'Go', linkTo: 'javascript:alert(1)' } })
     assert.equal(evil.status, 422)
+    const offsite = await call('PUT', '/admin/content/announcement', { cookie: admin, body: { active: true, text: 'Hi', linkLabel: 'Go', linkTo: '//evil.example/path' } })
+    assert.equal(offsite.status, 422, 'protocol-relative links leave the site')
     assert.equal((await call('PUT', '/admin/content/announcement', { cookie: admin, body: { active: true, text: 'Open late Thursdays', linkLabel: 'Book', linkTo: '/book' } })).status, 200)
     const content = await call('GET', '/content')
     assert.equal(content.json.data.announcement.text, 'Open late Thursdays')
