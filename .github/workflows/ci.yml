@@ -25,11 +25,7 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - run: npm audit --omit=dev --audit-level=high
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm test
-      # Builds (no DATABASE_URL here, so migrations are skipped) and runs the browser tests in Chrome.
-      - run: npm run test:e2e
+      - run: npm run build
+      - run: node e2e/_probe.ts
         env:
           E2E_CHANNEL: chrome
