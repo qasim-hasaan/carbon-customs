@@ -56,8 +56,17 @@ for (const path of routes) {
     assert.equal(await page.locator('h1').count(), 1)
     for (const width of [360, 390, 768, 1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 })
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-      assert.ok(overflow <= 0, `horizontal overflow of ${overflow}px at ${width}px`)
+      const { overflow, detail } = await page.evaluate(() => {
+        const root = document.documentElement
+        const overflow = root.scrollWidth - root.clientWidth
+        if (overflow <= 0) return { overflow, detail: '' }
+        // Name the innermost elements that stick out, and the font state, so a failure says what to fix.
+        const wide = [...document.body.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().right > root.clientWidth + 0.5)
+        const innermost = wide.filter((e) => !wide.some((o) => o !== e && e.contains(o))).slice(0, 4)
+        const fonts = [...document.fonts].map((f) => `${f.family} ${f.weight}: ${f.status}`).join(', ')
+        return { overflow, detail: `${innermost.map((e) => `<${e.tagName.toLowerCase()} class="${String(e.getAttribute('class')).slice(0, 60)}"> "${(e.textContent ?? '').trim().slice(0, 40)}"`).join('; ')} | fonts ${document.fonts.status}: ${fonts}` }
+      })
+      assert.ok(overflow <= 0, `horizontal overflow of ${overflow}px at ${width}px: ${detail}`)
       if (width !== 390 && width !== 1440) continue
       const { violations } = await new AxeBuilder({ page }).exclude('iframe').options({ rules: { 'target-size': { enabled: true } } }).analyze()
       assert.deepEqual(violations.map((v) => `${v.id}: ${v.nodes[0].target}`), [], `axe at ${width}px`)
