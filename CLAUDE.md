@@ -22,7 +22,7 @@ Site and staff platform for a **fictional concept business** (vehicle showroom +
 - `ErrorBoundary` wraps the page and the 3D viewer: a chunk missing after a deploy shows a reload prompt instead of a blank site
 - `vercel.json`: `/api/*` and `/sitemap.xml` rewrite to the function; long cache for hashed `/assets` and `/fonts`; asset folders are excluded from the SPA rewrite so a missing file is a 404, not `index.html`. It also holds the CSP: the inline script in `index.html` is allowed by its sha256 hash, so changing that script means updating the hash. Daily cron at `/api/cron/daily`. Patterns in `.vercelignore` must stay anchored (`/*.png`), or files under `public/` are dropped from the deploy
 - Every page renders `<Seo title description />` (React 19 hoists it into head); `index.html` `data-default` tags are fallbacks for bots without JS
-- `scripts/sitemap.ts` writes `robots.txt` during `npm run build`; the sitemap is served live by the API from the routes list in `server/routes/public.ts` (add new public routes there) and the database
+- `scripts/robots.ts` writes `robots.txt` during `npm run build`; the sitemap is served live by the API from the routes list in `server/routes/public.ts` (add new public routes there) and the database
 
 ## Design tokens (src/index.css `@theme`)
 bg #0B0B0C · surface #151517 · surface-2 #1C1C1F · line #2A2B2F · line-strong #3A3B40 · fg #F2F2F0 · muted #A3A4A8 · accent #B08D57 (bronze)
