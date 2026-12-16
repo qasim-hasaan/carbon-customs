@@ -64,9 +64,19 @@ for (const path of routes) {
         const wide = [...document.body.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().right > root.clientWidth + 0.5)
         const innermost = wide.filter((e) => !wide.some((o) => o !== e && e.contains(o))).slice(0, 4)
         const fonts = [...document.fonts].map((f) => `${f.family} ${f.weight}: ${f.status}`).join(', ')
-        return { overflow, detail: `${innermost.map((e) => `<${e.tagName.toLowerCase()} class="${String(e.getAttribute('class')).slice(0, 60)}"> "${(e.textContent ?? '').trim().slice(0, 40)}"`).join('; ')} | fonts ${document.fonts.status}: ${fonts}` }
+        const describe = (e: Element) => {
+          const r = e.getBoundingClientRect()
+          const owner = e.closest('a, button, li, section') ?? e
+          const moved = [e, e.parentElement, e.parentElement?.parentElement].filter(Boolean).map((x) => { const s = getComputedStyle(x!); return `${s.translate}/${s.transform}` }).join(' ')
+          return `<${e.tagName.toLowerCase()} class="${String(e.getAttribute('class')).slice(0, 60)}"> x ${Math.round(r.left)}-${Math.round(r.right)} in <${owner.tagName.toLowerCase()}> "${(owner.textContent ?? '').trim().slice(0, 50)}" hover=${owner.matches(':hover')} moved=${moved}`
+        }
+        return { overflow, detail: `${innermost.map(describe).join('; ')} | clientWidth ${root.clientWidth} | fonts ${document.fonts.status}: ${fonts}` }
       })
-      assert.ok(overflow <= 0, `horizontal overflow of ${overflow}px at ${width}px: ${detail}`)
+      if (overflow > 0) {
+        await page.waitForTimeout(1000)
+        const later = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+        assert.fail(`horizontal overflow of ${overflow}px at ${width}px (${later}px after 1s): ${detail}`)
+      }
       if (width !== 390 && width !== 1440) continue
       const { violations } = await new AxeBuilder({ page }).exclude('iframe').options({ rules: { 'target-size': { enabled: true } } }).analyze()
       assert.deepEqual(violations.map((v) => `${v.id}: ${v.nodes[0].target}`), [], `axe at ${width}px`)
