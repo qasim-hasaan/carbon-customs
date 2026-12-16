@@ -2,25 +2,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { sampleVehicles } from '../src/data/vehicles.ts'
-import { applyVehicleQuery, parseVehicleQuery, similarVehicles } from '../src/lib/vehicleQuery.ts'
+import { parseVehicleQuery, similarVehicles } from '../src/lib/vehicleQuery.ts'
 import { validateInquiry } from '../src/lib/validation.ts'
 import { describeBuild, parseBuild } from '../src/lib/configurator.ts'
 
 test('parseVehicleQuery falls back on bad params', () => {
   assert.deepEqual(parseVehicleQuery(new URLSearchParams('type=boat&sort=nope&q=bmw')), { segment: 'all', make: '', search: 'bmw', availableOnly: false, sort: 'recommended' })
-})
-
-test('filter, search and sort combine', () => {
-  const q = { segment: 'all', make: '', search: '', availableOnly: false, sort: 'recommended' } as const
-  const porsches = applyVehicleQuery(sampleVehicles, { ...q, make: 'Porsche', sort: 'price-desc' })
-  assert.deepEqual(porsches.map((v) => v.model), ['Cayenne', '911'])
-  const suvs = applyVehicleQuery(sampleVehicles, { ...q, segment: 'suv', sort: 'mileage-asc' })
-  assert.equal(suvs.length, 4)
-  assert.ok(suvs.every((v, i) => i === 0 || suvs[i - 1].mileageKm <= v.mileageKm))
-  assert.equal(applyVehicleQuery(sampleVehicles, { ...q, segment: 'motorcycle', search: 'urus' }).length, 0)
-  assert.ok(applyVehicleQuery(sampleVehicles, { ...q, availableOnly: true }).every((v) => v.availability !== 'sold'))
-  const rec = applyVehicleQuery(sampleVehicles, q)
-  assert.equal(rec.at(-1)!.availability, 'sold')
 })
 
 test('similarVehicles prefers the same segment and skips the vehicle itself', () => {

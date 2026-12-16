@@ -1,18 +1,13 @@
 import type { Inquiry } from '../types'
+import { api } from './api'
 
-export interface InquiryResult {
-  /** 'demo' means nothing was sent or stored. */
-  status: 'demo' | 'sent'
+export interface Receipt {
+  reference: string
+  status: 'received' | 'pending'
 }
 
-/**
- * Sends an inquiry. To go live, replace the body with a request to an email or
- * database service (for example a serverless function that emails the sales or
- * service team), and return { status: 'sent' } when it succeeds.
- */
-// shortcut: demo mode, no backend; nothing leaves the browser.
-export async function submitInquiry(inquiry: Inquiry): Promise<InquiryResult> {
-  void inquiry
-  await new Promise((r) => setTimeout(r, 600))
-  return { status: 'demo' }
+/** Stores the inquiry and notifies the team. Throws ApiError (with field errors) when it is not accepted. */
+export async function submitInquiry(inquiry: Inquiry & { website?: string }, idempotencyKey: string): Promise<Receipt> {
+  const { vehicleId, preferredDate, ...rest } = inquiry
+  return (await api<Receipt>('/inquiries', { method: 'POST', json: { ...rest, vehicleId: vehicleId || undefined, preferredDate: preferredDate || undefined }, headers: { 'Idempotency-Key': idempotencyKey } })).data
 }

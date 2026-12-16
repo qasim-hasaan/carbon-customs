@@ -1,69 +1,87 @@
-# Carbon Customs (website, stage 1: frontend)
+# Carbon Customs
 
-Marketing and showroom site for Carbon Customs, a vehicle showroom and automotive workshop for cars and motorcycles. Frontend only: no backend, database or authentication yet.
+Website and staff platform for Carbon Customs, a **fictional concept** vehicle showroom and automotive workshop for cars and motorcycles. The business, people, prices and policies are invented and the site says so; the platform itself is real: inquiries, booking requests and custom build requests are stored, and staff manage them in a protected admin.
 
-## Run
+Live: https://carbon-customs-iota.vercel.app · Admin: `/admin`
+
+## Run locally
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
-npm run build      # type check + production build to dist/
-npm run preview    # serve the production build
+npm run dev        # http://localhost:5173, with the API and a local database
+npm run build      # type check, robots.txt, migrations (only if DATABASE_URL is set), production build
+npm run preview    # serve the production build, with the API and the production security headers
 npm run lint       # oxlint
-npm run typecheck  # tsc -b
-npm test           # logic tests (node --test)
+npm run typecheck  # tsc -b (site, server, scripts and tests)
+npm test           # logic and API integration tests (node --test, in-process Postgres)
 npm run test:e2e   # build + browser tests in installed Edge (E2E_CHANNEL=chrome for Chrome)
 ```
 
-Needs Node 22.18+ (tests rely on Node's built-in TypeScript type stripping).
+Needs Node 22.18+ (the server and tests run TypeScript through Node's type stripping); Vercel uses Node 26.
+
+No environment variables are needed locally. `npm run dev` starts the same API handler that runs on Vercel, against PGlite (Postgres compiled to WebAssembly) stored in `.data/pglite`, with uploads in `.data/files`. On first start it creates a local super administrator and prints the sign-in details; that account exists only in your local database. Delete `.data/` to start over.
 
 ## Stack
 
-React 19, TypeScript, Vite 8, Tailwind CSS 4 (`@tailwindcss/vite`), React Router 8, lucide-react, oxlint.
-
-## Pages
-
-| Route | Page |
+| Layer | Choice |
 | --- | --- |
-| `/` | Home: hero, featured vehicles, 3D showroom, services by discipline, facility tour, team |
-| `/showroom` | Vehicle grid with type and make filters, search and sort (state stored in the URL) |
-| `/showroom/:id` | Vehicle details with gallery, specs and booking links (prefill the contact form) |
-| `/configurator` | 3D build configurator (build stored in the URL; the 3D model loads on demand) |
-| `/workshop` | Facilities, day-to-day work, facility tour |
-| `/services` | Twelve services in three disciplines, each linkable as `/services#<id>` |
-| `/about` | Company story, mission, values |
-| `/team` | The eight team members |
-| `/contact` | Validated contact form (demo mode: nothing is sent) and contact details |
-| `/faq`, `/policies`, `/privacy`, `/terms`, `/credits` | Help, legal and image credits |
-| `*` | 404 |
+| Site | React 19, TypeScript, Vite 8, Tailwind CSS 4, React Router 8 |
+| API | One Vercel Function (`api/index.ts`, Web `fetch` handler) routing `/api/*`; zod validation |
+| Database | Neon Postgres over HTTP (`@neondatabase/serverless`); plain SQL migrations in `db/migrations` |
+| Files | Private Vercel Blob store, served through `/api/media/*` |
+| Email | Resend over HTTPS, through an outbox table (optional) |
+| Tests | `node:test` + PGlite for the API; playwright-core + axe for the browser |
+
+## What it does
+
+Public site (`src/pages`)
+- **Showroom**: filters, search, sort and paging run on the server; vehicle pages, gallery, 3D configurator.
+- **Contact** (`/contact`): stores the inquiry, creates or updates the customer record, returns a reference.
+- **Book a service** (`/book`): choose services, see free times per day, request a slot. The request holds a bay and stays *pending* until staff confirm it; the page says so.
+- **Custom build** (`/custom-build`): categories, vehicle, budget, description, target date, consultation, up to five reference photos (resized in the browser).
+- FAQ, announcement banner and opening hours come from the CMS.
+
+Admin (`src/admin`, `/admin`)
+- Overview from live counts, bookings (confirm, decline, start, complete, cancel, reschedule, assign), inquiries, custom builds with written quotes, customers with history and notes, inventory with photos, services, site content and workshop hours, staff and roles, email outbox, audit log.
+
+Roles: **Super administrator** (everything, including staff and erasing customers), **Administrator** (all operations and content), **Sales** (inquiries, customers, quotes: assigned to them or unassigned), **Workshop** (bookings and builds: assigned to them or unassigned). The server enforces this on every request; see `src/lib/permissions.ts`.
+
+More detail: [docs/BACKEND.md](docs/BACKEND.md) (architecture, database, API, security, operations).
 
 ## Structure
 
 ```
-src/
-  config/site.ts      fictional business details, currency, distance unit, nav
-  config/images.ts    every image path/URL, incl. per-vehicle photos
-  types/              Vehicle, WorkshopService, Customer, Inquiry, Appointment
-  data/               SAMPLE vehicles and service definitions
-  services/           async data access layer (swap for Supabase/API here)
-  lib/                formatting, showroom query logic, form validation
-  hooks/useAsync.ts   loads data from services in components
-  components/         layout, navbar, footer, cards, image fallbacks
-  pages/              one file per route
-  index.css           design tokens (@theme) and base/component styles
-public/images/        resized WebP copies of the two original photos
-tests/                node:test checks for query logic and validation
-e2e/                  browser tests: accessibility, layout, links and user journeys
+api/index.ts          Vercel Function entry: hands every /api request to server/app.ts
+server/               router, routes (public, auth, admin, maintenance), auth, db, storage, email
+db/migrations/        SQL migrations, applied in order during the build
+scripts/              migrate.ts (build step), sitemap.ts (writes robots.txt)
+src/config/           fictional business details, image paths
+src/content/          static copy (company story, team, policies, built-in FAQ)
+src/data/             SAMPLE inventory and services: the database seed
+src/lib/              shared pure logic: booking rules, validation, permissions, option lists
+src/services/         browser API client used by the pages
+src/admin/            the staff dashboard (lazy chunk)
+src/pages/            one file per public route
+tests/                logic tests and API integration tests
+e2e/                  browser tests: axe, layout, links, forms, admin journeys
 ```
 
-## Replacing content
+## First administrator (production)
 
-- **Business details:** edit `src/config/site.ts`. All details are fictional.
-- **Currency / distance:** `siteConfig.currency` (ISO code) and `siteConfig.distanceUnit` (`'km'` or `'mi'`; data is stored in km).
-- **Photos:** edit `src/config/images.ts`. Vehicle photos go in `vehiclePhotos` keyed by vehicle id; vehicles without one show a labelled placeholder.
-- **Inventory:** `src/data/vehicles.ts` is sample data. To use a database, reimplement the functions in `src/services/*` with the same signatures.
-- **Contact form:** `src/services/inquiryService.ts` currently returns `{ status: 'demo' }`.
+There is no built-in production account. With `ADMIN_SETUP_TOKEN` set and no staff yet:
 
-## Deployment note
+```bash
+curl -X POST https://<site>/api/auth/setup \
+  -H 'Origin: https://<site>' -H 'Content-Type: application/json' \
+  -d '{"token":"<ADMIN_SETUP_TOKEN>","name":"<name>","email":"<email>"}'
+```
 
-This is a single-page app: configure the host to rewrite unknown paths to `index.html` so deep links like `/showroom/ferrari-488-gtb-2019` work, but return a 404 for missing files under `/assets`. `vercel.json` does both.
+The response holds a one-time `/admin/set-password#token=…` path (valid 72 hours). Open it, choose a password, then **delete `ADMIN_SETUP_TOKEN`** in Vercel. Further staff are invited from Admin → Staff.
+
+## Deploy
+
+Pushes to `master` deploy to production through the Vercel Git integration; other branches get preview deployments. GitHub Actions (`.github/workflows/ci.yml`) runs type checks, lint, unit/API tests, the browser tests and `npm audit` on every pull request. Environment variables are listed in [.env.example](.env.example).
+
+## Content rules
+
+See [CLAUDE.md](CLAUDE.md): keep the concept-site labels, fictional contact details on reserved ranges, sample inventory labelled as such, and every external photo credited on `/credits`.

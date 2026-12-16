@@ -120,7 +120,7 @@ export default function Configurator() {
               Next: {label(nextStep)} <ArrowRight className="size-4" aria-hidden />
             </button>
           ) : (
-            <Link to={`/contact?${new URLSearchParams({ topic: 'Custom build', subject: `Custom build: ${carModel.name}, ${describeBuild(build)}` })}`} className="btn btn-primary">
+            <Link to={`/custom-build?${new URLSearchParams([['subject', `Custom build: ${carModel.name}, ${describeBuild(build)}`], ['category', 'exterior'], ['category', 'wheels'], ['category', 'interior']])}`} className="btn btn-primary">
               Ask about this build <ArrowRight className="size-4" aria-hidden />
             </Link>
           )}

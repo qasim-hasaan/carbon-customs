@@ -38,16 +38,28 @@ export interface Vehicle {
   description: string
   features: string[]
   featured: boolean
-  /** Filled in by vehicleService from config/images.ts; the first photo is the cover. */
+  condition?: 'new' | 'used'
+  /** Uploaded photos from the API, else config/images.ts (filled in by vehicleService); the first is the cover. */
   photos?: VehiclePhoto[]
+  /** Hidden from the public site (admin only). */
+  archived?: boolean
 }
 
+/** What list endpoints return: everything except the long text fields. */
+export type VehicleListItem = Omit<Vehicle, 'description' | 'features'>
+
 export interface VehiclePhoto {
+  /** Set for photos uploaded through the admin. */
+  id?: string
   src: string
+  /** Empty for uploaded photos (one size). */
   srcSet: string
   /** What the photo shows, e.g. 'front three-quarter view'. */
   view: string
-  credit: PhotoCredit
+  /** Licensed stock photos only; photos uploaded by staff are our own. */
+  credit?: PhotoCredit
+  width?: number
+  height?: number
 }
 
 /** Attribution for a licensed photo (Creative Commons requires author, license and source). */
@@ -72,13 +84,6 @@ export interface WorkshopService {
   appliesTo: VehicleCategory[]
 }
 
-export interface Customer {
-  id: string
-  name: string
-  email: string
-  phone?: string
-  createdAt: string
-}
 
 export interface Inquiry {
   name: string
@@ -93,14 +98,30 @@ export interface Inquiry {
   preferredDate?: string
 }
 
-export type AppointmentStatus = 'requested' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled'
-
-export interface Appointment {
-  id: string
-  customerId: string
-  vehicleDescription: string
+/** A workshop booking request as the visitor submits it. Date and time are workshop local time. */
+export interface BookingRequest {
   serviceIds: string[]
-  scheduledFor: string
-  status: AppointmentStatus
+  vehicle: { make: string; model: string; year?: number }
+  /** YYYY-MM-DD */
+  date: string
+  /** HH:MM */
+  time: string
+  name: string
+  email: string
+  phone?: string
   notes?: string
+}
+
+/** A custom build or performance upgrade request (reference photos are sent alongside). */
+export interface CustomizationRequest {
+  categories: string[]
+  vehicle: { make: string; model: string; year?: number }
+  budget: string
+  description: string
+  /** Preferred completion date, YYYY-MM-DD. */
+  targetDate?: string
+  consultation: boolean
+  name: string
+  email: string
+  phone?: string
 }

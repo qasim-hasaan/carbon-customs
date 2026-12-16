@@ -1,13 +1,17 @@
 import { Link } from 'react-router'
 import { workshopServices } from '../data/services'
 import { legalLinks, navLinks, siteConfig } from '../config/site'
+import { useAsync } from '../hooks/useAsync'
+import { getSiteContent } from '../services/contentService'
 import { Logo } from './Logo'
 import { SocialIcon } from './SocialIcon'
 
 const year = new Date().getFullYear()
 
 export function Footer() {
-  const { contact, hours } = siteConfig
+  const { contact } = siteConfig
+  // Opening hours follow the workshop settings in the admin; the static copy shows until they load.
+  const hours = useAsync(getSiteContent, []).data?.hours ?? siteConfig.hours
   return (
     <footer className="border-t border-line bg-surface">
       <div className="container-page grid grid-cols-2 gap-x-6 gap-y-12 py-16 lg:grid-cols-[1.4fr_1fr_1.2fr_1fr_1.2fr] lg:gap-x-12">

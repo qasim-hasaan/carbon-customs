@@ -96,7 +96,7 @@ function ServiceCard({ s, i }: { s: WorkshopService; i: number }) {
   return (
     <li id={s.id} data-reveal="up" style={stagger(i % 2)} className="flex scroll-mt-20">
       <article className="flex flex-1 flex-col border border-line bg-surface">
-        <SmartImage src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 1280px) 596px, (min-width: 768px) 47vw, 100vw" alt={photo.alt} width={photo.width} height={photo.height} className="aspect-[16/9] w-full object-cover md:aspect-[2/1]" />
+        {photo && <SmartImage src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 1280px) 596px, (min-width: 768px) 47vw, 100vw" alt={photo.alt} width={photo.width} height={photo.height} className="aspect-[16/9] w-full object-cover md:aspect-[2/1]" />}
         <div className="flex flex-1 flex-col p-5 md:p-8">
           <h3 className="text-2xl md:text-3xl">{s.name}</h3>
           <p className="mt-3 leading-relaxed text-muted">{s.summary}</p>
@@ -105,7 +105,7 @@ function ServiceCard({ s, i }: { s: WorkshopService; i: number }) {
             <ServiceList title="What is included" items={s.includes} />
           </div>
           <Link
-            to={`/contact?${new URLSearchParams({ topic: 'Book a service', subject: `Service request: ${s.name}` })}`}
+            to={`/book?${new URLSearchParams({ service: s.id })}`}
             className="group mt-auto inline-flex min-h-11 items-center gap-2 self-start pt-6 font-display text-base font-semibold uppercase tracking-[0.06em] text-accent hover:text-accent-hover"
           >
             Book this service<span className="sr-only">: {s.name}</span> <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />

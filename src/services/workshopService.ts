@@ -1,7 +1,6 @@
-import { workshopServices } from '../data/services'
 import type { WorkshopService } from '../types'
+import { api } from './api'
 
-// shortcut: static data; swap for a database query later without touching the UI.
 export async function getWorkshopServices(): Promise<WorkshopService[]> {
-  return workshopServices
+  return (await api<WorkshopService[]>('/services')).data
 }

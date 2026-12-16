@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 
 .vercel
+
+# Local database and uploads (npm run dev / preview)
+.data
