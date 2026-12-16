@@ -16,6 +16,8 @@ export interface Page<T> {
   total: number
   page: number
   pageSize: number
+  /** Anything else the endpoint reported about the list. */
+  meta?: Record<string, unknown>
 }
 
 /** Calls the site's own /api. Throws ApiError with a readable message for network, server and validation errors. */
@@ -39,7 +41,7 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
 }
 
 export const toPage = <T,>({ data, meta }: { data: T[]; meta?: Record<string, unknown> }): Page<T> =>
-  ({ items: data, total: Number(meta?.total ?? data.length), page: Number(meta?.page ?? 1), pageSize: Number(meta?.pageSize ?? data.length) })
+  ({ items: data, total: Number(meta?.total ?? data.length), page: Number(meta?.page ?? 1), pageSize: Number(meta?.pageSize ?? data.length), meta })
 
 /** One key per filled-in form, so a retried or double-clicked submission is stored once. */
 export const newIdempotencyKey = () => crypto.randomUUID()

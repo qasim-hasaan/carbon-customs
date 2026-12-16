@@ -6,6 +6,7 @@ import { crc32, deflateSync } from 'node:zlib'
 import { AxeBuilder } from '@axe-core/playwright'
 import { chromium, type Browser, type Locator, type Page } from 'playwright-core'
 import { preview, type PreviewServer } from 'vite'
+import { devAdmin } from '../server/local.ts'
 import { sampleVehicles } from '../src/data/vehicles.ts'
 
 const routes = ['/', '/showroom', `/showroom/${sampleVehicles[0].id}`, '/configurator', '/services', '/workshop', '/about', '/team', '/contact', '/book', '/custom-build', '/faq', '/policies', '/privacy', '/terms', '/credits', '/no-such-page']
@@ -228,6 +229,91 @@ test('custom build: categories, a reference photo and a stored request', async (
   await page.getByRole('heading', { name: 'Build request received' }).waitFor()
   await page.getByText(/CB-[A-Z0-9]{8}/).waitFor()
   assert.deepEqual(problems, [])
+  await page.context().close()
+})
+
+async function signIn(page: Page) {
+  await page.getByLabel('Email').fill(devAdmin.email)
+  await page.getByLabel('Password').fill(devAdmin.password)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByRole('heading', { name: 'Staff sign in' }).waitFor({ state: 'detached' })
+}
+
+async function axe(page: Page, label: string) {
+  const { violations } = await new AxeBuilder({ page }).options({ rules: { 'target-size': { enabled: true } } }).analyze()
+  assert.deepEqual(violations.map((v) => `${v.id}: ${v.nodes[0].target}`), [], label)
+}
+
+test('admin: visitors get the sign-in form and the API refuses them', async () => {
+  const { page, problems } = await open('/admin/customers')
+  await page.getByRole('heading', { name: 'Staff sign in' }).waitFor()
+  await axe(page, 'sign-in page')
+  const status = await page.evaluate(() => fetch('/api/admin/customers').then((r) => r.status))
+  assert.equal(status, 401)
+  await page.getByLabel('Email').fill(devAdmin.email)
+  await page.getByLabel('Password').fill('not-the-password')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByText(/Email or password is incorrect/).waitFor()
+  // The 401s above are expected here.
+  assert.ok(problems.every((p) => p.includes('401') || p.includes('Unauthorized')), problems.join('\n'))
+  await page.context().close()
+})
+
+test('admin: a price change in the inventory reaches the showroom', async () => {
+  const v = sampleVehicles[1]
+  const { page, problems } = await open('/admin/vehicles/' + v.id)
+  await signIn(page)
+  await page.getByLabel('Price (USD) *').fill('199999')
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await page.getByText('Saved.', { exact: false }).waitFor()
+  await page.goto(base + '/showroom/' + v.id)
+  await page.getByText('$199,999').first().waitFor()
+  assert.deepEqual(problems.filter((p) => !p.includes('401')), [])
+  await page.context().close()
+})
+
+test('admin: the booking request can be confirmed, and every admin page passes axe', async () => {
+  const { page, problems } = await open('/admin/appointments')
+  // A booking of its own, through the public API, so this test does not depend on the others.
+  await page.evaluate(async () => {
+    for (let i = 1; i < 30; i++) {
+      const date = new Date(Date.now() + i * 86400000).toISOString().slice(0, 10)
+      const { data } = await (await fetch(`/api/availability?date=${date}`)).json()
+      const slot = data.slots.find((s: { remaining: number }) => s.remaining > 0)
+      if (!slot) continue
+      const body = { serviceIds: ['maintenance'], vehicle: { make: 'Audi', model: 'RS 6' }, date, time: slot.time, name: 'Casey Confirm', email: 'casey@example.com' }
+      const res = await fetch('/api/appointments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      if (res.status !== 201) throw new Error(`booking failed: ${res.status}`)
+      return
+    }
+  })
+  await page.reload()
+  await signIn(page)
+  const row = page.getByRole('row', { name: /Casey Confirm/ })
+  await row.getByRole('button', { name: /Manage/ }).click()
+  await page.getByRole('button', { name: 'Confirm' }).click()
+  await row.getByText('Confirmed').waitFor()
+  await axe(page, 'bookings')
+  for (const path of ['/admin', '/admin/inquiries', '/admin/custom-builds', '/admin/customers', '/admin/vehicles', '/admin/services', '/admin/content', '/admin/staff', '/admin/notifications', '/admin/audit', '/admin/account']) {
+    await page.goto(base + path)
+    await page.locator('main h1').waitFor()
+    await page.locator('[role=status]:has-text("Loading")').waitFor({ state: 'detached' })
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      await axe(page, `${path} at ${width}px`)
+    }
+  }
+  // Detail screens: a customer record and a vehicle editor.
+  await page.goto(base + '/admin/customers?q=casey')
+  await page.getByRole('link', { name: 'Casey Confirm' }).click()
+  await page.getByRole('heading', { name: 'History' }).waitFor()
+  await axe(page, 'customer record')
+  await page.goto(base + '/admin/vehicles/' + sampleVehicles[0].id)
+  await page.getByRole('heading', { name: 'Photos' }).waitFor()
+  await axe(page, 'vehicle editor')
+  await page.goto(base + '/admin/notifications')
+  await page.getByRole('cell', { name: /Your booking is confirmed/ }).waitFor()
+  assert.deepEqual(problems.filter((p) => !p.includes('401')), [])
   await page.context().close()
 })
 

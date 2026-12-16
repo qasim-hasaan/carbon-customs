@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { activeStatuses, appointmentStatuses, canTransition, dateProblem, formatTime, isDate, slotsFor, type AppointmentStatus } from '../../src/lib/booking.ts'
 import { customizationStatuses, inquiryStatuses, leadStatuses, values } from '../../src/lib/requests.ts'
+import { roles } from '../../src/lib/permissions.ts'
 import { audit, checkAssignee, isRestricted, requireUser, scope } from '../auth.ts'
 import { contentSchemas, getContent, getWorkshop, type ContentKey } from '../content.ts'
 import { db, pgCode } from '../db.ts'
@@ -549,7 +550,6 @@ const eraseCustomer: RouteDef = ['DELETE', '/admin/customers/:id', async ({ req,
 
 // Staff -------------------------------------------------------------------------------------
 
-const roles = ['super_admin', 'admin', 'sales', 'workshop'] as const
 
 const directory: RouteDef = ['GET', '/admin/staff/directory', async ({ req }) => {
   await requireUser(req, 'overview')

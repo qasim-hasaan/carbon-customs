@@ -1,4 +1,5 @@
-export type Role = 'super_admin' | 'admin' | 'sales' | 'workshop'
+import type { Role } from '../src/lib/permissions.ts'
+export type { Role }
 
 export interface StaffUser {
   id: string

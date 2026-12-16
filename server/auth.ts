@@ -2,7 +2,8 @@ import { randomBytes, scrypt as scryptCallback, timingSafeEqual, type ScryptOpti
 import { db } from './db.ts'
 import { HttpError, readCookie, sha256 } from './http.ts'
 import { sql, type Sql } from './sql.ts'
-import type { Role, StaffUser } from './types.ts'
+import { allows, type Permission } from '../src/lib/permissions.ts'
+import type { StaffUser } from './types.ts'
 
 // Passwords ---------------------------------------------------------------------------------
 
@@ -74,22 +75,7 @@ export async function currentUser(req: Request): Promise<StaffUser | undefined> 
 // Authorization -----------------------------------------------------------------------------
 
 /** Which roles may use each area. Checked on the server for every request; the admin UI only hides links. */
-export const permissions = {
-  overview: ['super_admin', 'admin', 'sales', 'workshop'],
-  inventory: ['super_admin', 'admin'],
-  content: ['super_admin', 'admin'],
-  settings: ['super_admin', 'admin'],
-  crm: ['super_admin', 'admin', 'sales'],
-  appointments: ['super_admin', 'admin', 'workshop'],
-  customizations: ['super_admin', 'admin', 'sales', 'workshop'],
-  quotes: ['super_admin', 'admin', 'sales'],
-  notifications: ['super_admin', 'admin'],
-  staff: ['super_admin'],
-  audit: ['super_admin'],
-} as const satisfies Record<string, readonly Role[]>
-export type Permission = keyof typeof permissions
-
-export const allows = (role: Role, p: Permission) => (permissions[p] as readonly Role[]).includes(role)
+export { allows, permissions, type Permission } from '../src/lib/permissions.ts'
 
 export async function requireUser(req: Request, permission: Permission): Promise<StaffUser> {
   const user = await currentUser(req)
