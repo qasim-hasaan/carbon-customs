@@ -432,6 +432,7 @@ describe('admin operations', () => {
     const served = await call('GET', photo.src.replace('/api', ''))
     assert.equal(served.status, 200)
     assert.match(served.headers.get('cache-control')!, /immutable/)
+    assert.equal(served.headers.get('vercel-cache-tag'), 'vehicle-bmw-m5-competition-2021', 'deleting the photo purges this tag')
     assert.equal(served.headers.get('content-type'), 'image/webp')
     const del = await call('DELETE', `/admin/vehicles/bmw-m5-competition-2021/photos/${photo.id}`, { cookie: admin })
     assert.equal(del.json.data.photos, undefined)

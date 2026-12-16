@@ -13,7 +13,7 @@ Vercel Cron (daily) ──> /api/cron/daily
 
 - **One function** serves every API route (`vercel.json` rewrites `/api/(.*)` to `/api`), so one warm instance answers all requests. The handler is a Web-standard `fetch(Request) => Response`; locally the same handler runs inside Vite (`vite.config.ts`, `localApi`) and in the tests.
 - **Database access** uses the Neon serverless HTTP driver: no connection pool to exhaust, one round trip per query or per non-interactive transaction (`db().transaction([...])`). Queries are written with the `sql` tag in `server/sql.ts`, which turns values into `$n` parameters; identifiers are never interpolated from input.
-- **Caching**: public reads (`/vehicles`, `/services`, `/content`, `/sitemap.xml`) are cached at the Vercel CDN for an hour with `Vercel-Cache-Tag`; admin writes purge the matching tags (`vehicles`, `services`, `content`), so changes show at once. Everything else is `Cache-Control: no-store`. Uploaded vehicle photos have unique paths and are cached for a year; customer photos are `private, no-store`.
+- **Caching**: public reads (`/vehicles`, `/services`, `/content`, `/sitemap.xml`) are cached at the Vercel CDN for an hour with `Vercel-Cache-Tag`; admin writes delete the matching tags (`vehicles`, `services`, `content`, `vehicle-<slug>`), so changes show within about a second (CDN propagation). Everything else is `Cache-Control: no-store`. Uploaded vehicle photos have unique paths and are cached for a year, tagged `vehicle-<slug>` so a deleted photo stops being served; customer photos are `private, no-store`.
 - **Background work** (email delivery after a request) runs with `waitUntil`, after the response is sent.
 
 ## Environments

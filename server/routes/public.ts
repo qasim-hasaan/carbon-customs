@@ -337,11 +337,12 @@ const customizations: RouteDef = ['POST', '/customizations', async ({ req }) => 
 
 // Media -------------------------------------------------------------------------------------
 
-const MEDIA_PATH = /^([a-z_]+\/)?(vehicles|customer)\/[a-z0-9-]{1,120}\/[0-9a-f-]{36}\.(webp|jpg|png)$/
+const MEDIA_PATH = /^([a-z_]+\/)?(vehicles|customer)\/([a-z0-9-]{1,120})\/[0-9a-f-]{36}\.(webp|jpg|png)$/
 
 /**
  * Serves files from the private Blob store. Vehicle photos are public and cached at the CDN
- * for a year (each upload has a unique path). Customer photos need a signed-in staff member.
+ * for a year (each upload has a unique path), tagged with their vehicle so that deleting a photo
+ * purges the CDN copy. Customer photos need a signed-in staff member.
  */
 async function media({ req, params }: Ctx) {
   const pathname = params['*']
@@ -365,6 +366,7 @@ async function media({ req, params }: Ctx) {
       'Content-Type': file.contentType,
       'Content-Security-Policy': "default-src 'none'; sandbox",
       'Cache-Control': isPublic ? 'public, max-age=31536000, immutable' : 'private, no-store',
+      ...(isPublic && { 'Vercel-Cache-Tag': `vehicle-${m[3]}` }),
     },
   })
 }
