@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { createHash, randomInt } from 'node:crypto'
 import { invalidateByTag, waitUntil } from '@vercel/functions'
 import { z } from 'zod'
 import { db } from './db.ts'
@@ -72,6 +72,18 @@ export async function readForm(req: Request): Promise<FormData> {
   } catch {
     throw new HttpError(400, 'bad_form', 'Could not read the upload.')
   }
+}
+
+const REF_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+/** Human-friendly reference shown to customers, e.g. BK-7Q4M2XKA. 32^8 values, so collisions are negligible. */
+export const newReference = (prefix: string) => `${prefix}-${Array.from({ length: 8 }, () => REF_ALPHABET[randomInt(32)]).join('')}`
+
+/** Optional Idempotency-Key header (a UUID the form generates once per submission). */
+export function idempotencyKey(req: Request): string | null {
+  const key = req.headers.get('idempotency-key')
+  if (!key) return null
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key)) throw new HttpError(400, 'bad_idempotency_key', 'Idempotency-Key must be a UUID.')
+  return key.toLowerCase()
 }
 
 export function clientIp(req: Request): string {

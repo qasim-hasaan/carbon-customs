@@ -1,4 +1,4 @@
-import type { Vehicle } from '../types'
+import type { Vehicle } from '../types/index.ts'
 
 /**
  * Showroom inventory for the Carbon Customs concept site. The listings are

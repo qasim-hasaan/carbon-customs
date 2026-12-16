@@ -1,4 +1,4 @@
-import type { WorkshopService } from '../types'
+import type { WorkshopService } from '../types/index.ts'
 
 /** The twelve Carbon Customs services in three tracks. Concept business: descriptions are illustrative. */
 export const workshopServices: WorkshopService[] = [

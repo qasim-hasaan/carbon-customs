@@ -1,4 +1,4 @@
-import type { Inquiry } from '../types'
+import type { Inquiry } from '../types/index.ts'
 
 export type InquiryErrors = Partial<Record<keyof Inquiry, string>>
 
@@ -7,8 +7,8 @@ export const inquiryTopics = ['Vehicle inquiry', 'Book a viewing', 'Book a servi
 export const vehicleTopics: readonly string[] = ['Vehicle inquiry', 'Book a viewing', 'Finance or trade-in']
 export const appointmentTopics: readonly string[] = ['Book a viewing', 'Book a service', 'Custom build']
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-const PHONE = /^\+?[\d\s().-]{7,20}$/
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+export const PHONE = /^\+?[\d\s().-]{7,20}$/
 
 /** Today as YYYY-MM-DD in local time, the format of <input type="date">. */
 export const localDate = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`

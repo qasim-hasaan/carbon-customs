@@ -30,5 +30,11 @@ export function compile(query: Sql): { text: string; params: unknown[] } {
   return { text: walk(query), params }
 }
 
+/** Literal SQL text. Only for identifiers written in our own code, never for input. */
+export const raw = (text: string) => new Sql([text], [])
+
+/** Escapes LIKE wildcards so a search for "100%" matches literally. */
+export const likeTerm = (s: string) => `%${s.replace(/[\\%_]/g, (c) => `\\${c}`)}%`
+
 /** JSON values go in as text with an explicit ::jsonb cast; drivers would turn JS arrays into Postgres arrays. */
 export const jsonb = (value: unknown) => sql`${JSON.stringify(value)}::jsonb`
