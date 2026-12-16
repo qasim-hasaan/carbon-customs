@@ -208,7 +208,7 @@ export default function Book() {
 
               <div>
                 <div className="flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="max-w-sm text-xs leading-relaxed text-muted">This is a request: nothing is charged, and the time is confirmed by our team. See the <Link to="/privacy" className="text-link">privacy policy</Link>.</p>
+                  <p className="max-w-sm text-xs leading-relaxed text-muted">A request, not a confirmed booking, and nothing is charged. {siteConfig.formNotice} See the <Link to="/privacy" className="text-link">privacy policy</Link>.</p>
                   <button type="submit" disabled={status === 'submitting'} className="btn btn-primary disabled:opacity-60">
                     {status === 'submitting' ? 'Sending…' : 'Request booking'}
                   </button>

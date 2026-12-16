@@ -1,24 +1,28 @@
 # Carbon Customs
 
-Frontend for a **fictional concept business** (vehicle showroom + automotive workshop), a demonstration project. Stage 1: no backend, DB, auth or admin.
+Site and staff platform for a **fictional concept business** (vehicle showroom + automotive workshop). The business is invented; the platform is real: Neon Postgres, one Vercel Function behind `/api`, private Vercel Blob, staff admin at `/admin`. Architecture, schema, API and operations: `docs/BACKEND.md`.
 
 ## Commands
 - `npm run dev` / `npm run build` / `npm run preview`
 - Verify before finishing: `npm run typecheck && npm run lint && npm test && npm run test:e2e`
-- `npm run test:e2e` builds, then runs `e2e/site.test.ts` in an installed browser (Edge by default, `E2E_CHANNEL=chrome` for Chrome): axe and overflow on every route, every internal link and #anchor, deep links, failed chunks, form, filters, gallery, configurator
+- `npm run dev` and `npm run preview` serve `/api` locally against PGlite in `.data/` (no env vars; local admin printed on first start). `npm test` runs logic tests and API integration tests (`tests/api.test.ts`) on an in-memory PGlite
+- `npm run test:e2e` builds, then runs `e2e/site.test.ts` in an installed browser (Edge by default, `E2E_CHANNEL=chrome` for Chrome) against a fresh in-memory database and the production CSP: axe and overflow on every route, every internal link and #anchor, deep links, failed chunks, forms (contact, booking, custom build), filters, gallery, configurator, admin sign-in and journeys, axe on every admin screen
 
 ## Structure
 - `src/config/site.ts`: fictional business details, company stats, social handles (not linked), map embed, currency (USD), display distance unit (mi; data is stored in km), nav and legal links
 - `src/config/images.ts`: ALL image paths/URLs, incl. `vehiclePhotos`, `serviceImages` (with Commons credits, between the `generated-photos` markers) and `teamPortrait`. Never hard-code image paths in components. Every external photo must appear on `/credits`.
-- `src/types/index.ts`: domain types (Vehicle, WorkshopService, Customer, Inquiry, Appointment)
+- `src/types/index.ts`: domain types (Vehicle, VehicleListItem, WorkshopService, Inquiry, BookingRequest, CustomizationRequest)
+- `server/`: API router (`app.ts`), routes (`routes/public|auth|admin|maintenance.ts`), auth and RBAC (`auth.ts`, map in `src/lib/permissions.ts`), `db.ts` + `sql.ts` (parameterized `sql` tag only; never interpolate input), storage, email outbox. Every admin route calls `requireUser(req, permission)` and scopes rows for sales/workshop. Bodies go through zod schemas that drop unknown keys
+- `db/migrations/`: SQL, applied in order by `npm run build` on Vercel. Never edit a deployed migration; add a new, backward-compatible one
+- `src/admin/`: staff dashboard (lazy chunk, own layout); `src/admin/ui.tsx` components, `src/admin/lib.ts` hooks
 - `src/content/`: static site copy (company story, team, policies, FAQ, service tracks); pages may import it directly.
-- `src/data/`: sample data. UI must not import it directly (except Footer's static service links); go through `src/services/*` (async, DB-ready).
-- `src/lib/`: pure logic (format, vehicleQuery, validation), covered by `tests/logic.test.ts`
+- `src/data/`: SAMPLE data, now only the database seed. UI must not import it directly (except Footer's static service links); go through `src/services/*` (API client).
+- `src/lib/`: pure logic shared by the site, admin and server (format, vehicleQuery, validation, booking rules, permissions, option lists), covered by `tests/logic.test.ts`. Files the server imports use explicit `.ts` extensions
 - `src/pages/` one per route, lazy-loaded in `App.tsx` (Home eager); `src/components/` shared UI. No Suspense fallback around routes on purpose: `main.tsx` renders in a transition, so the boot screen in `index.html` covers the first load
 - `ErrorBoundary` wraps the page and the 3D viewer: a chunk missing after a deploy shows a reload prompt instead of a blank site
-- `vercel.json`: long cache for hashed `/assets` and `/fonts`; asset folders are excluded from the SPA rewrite so a missing file is a 404, not `index.html`. Patterns in `.vercelignore` must stay anchored (`/*.png`), or files under `public/` are dropped from the deploy
+- `vercel.json`: `/api/*` and `/sitemap.xml` rewrite to the function; long cache for hashed `/assets` and `/fonts`; asset folders are excluded from the SPA rewrite so a missing file is a 404, not `index.html`. It also holds the CSP: the inline script in `index.html` is allowed by its sha256 hash, so changing that script means updating the hash. Daily cron at `/api/cron/daily`. Patterns in `.vercelignore` must stay anchored (`/*.png`), or files under `public/` are dropped from the deploy
 - Every page renders `<Seo title description />` (React 19 hoists it into head); `index.html` `data-default` tags are fallbacks for bots without JS
-- `scripts/sitemap.ts` writes `public/sitemap.xml` + `robots.txt` during `npm run build` from routes and vehicle data (uses `siteUrl` in `site.ts`)
+- `scripts/sitemap.ts` writes `robots.txt` during `npm run build`; the sitemap is served live by the API from the routes list in `server/routes/public.ts` (add new public routes there) and the database
 
 ## Design tokens (src/index.css `@theme`)
 bg #0B0B0C · surface #151517 · surface-2 #1C1C1F · line #2A2B2F · line-strong #3A3B40 · fg #F2F2F0 · muted #A3A4A8 · accent #B08D57 (bronze)
@@ -32,7 +36,8 @@ Motion (index.css "Motion system"): `data-reveal="up|image"` + `--i` stagger, re
 - Fictional contact details must not reach real people: phone in the reserved 555-01xx range, email on the reserved `.example` domain, social profiles shown as handles but never linked, map captioned as a concept location.
 - Don't invent certifications or awards from real bodies, and no testimonials attributed to people.
 - Vehicle data is SAMPLE and must stay labelled as such; photos are representative of the model, not the listed vehicle.
-- Contact form is demo mode: must say clearly that nothing was sent.
+- Forms (contact, booking, custom build) really store submissions; under each one, `siteConfig.formNotice` says the business is a concept and no real sale or booking follows. Booking results must say the request is not confirmed until staff confirm it. Never show a price as binding: quotes are written offers.
+- No production admin credentials in code: the first super administrator comes from `POST /api/auth/setup` with `ADMIN_SETUP_TOKEN` (see README). Customer emails are never sent outside production (`VERCEL_ENV`).
 - US spelling in copy (color, tire, fiber); official paint names keep their spelling (Arctic Grey).
 
 ## Image rules

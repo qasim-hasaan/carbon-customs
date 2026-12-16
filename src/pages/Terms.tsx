@@ -32,7 +32,7 @@ export default function Terms() {
         </section>
         <section id="bookings">
           <h2>Bookings and quotes</h2>
-          <p>In a real deployment, appointments and quotes would be confirmed in writing, and the <Link to="/policies" className="text-link">policies</Link> on warranties, cancellations and refunds would apply. On this demonstration site the contact form sends nothing.</p>
+          <p>In a real deployment, appointments and quotes would be confirmed in writing, and the <Link to="/policies" className="text-link">policies</Link> on warranties, cancellations and refunds would apply. On this concept site the forms work and what you send is stored, but no real appointment, sale or work follows from it.</p>
         </section>
         <section id="content">
           <h2>Photos and trademarks</h2>

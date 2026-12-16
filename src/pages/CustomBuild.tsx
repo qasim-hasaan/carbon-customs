@@ -5,6 +5,7 @@ import { Choices, Field, FormFailure, Step, Summary } from '../components/Form'
 import { Honeypot } from '../components/Honeypot'
 import { PageHero } from '../components/PageHero'
 import { Seo } from '../components/Seo'
+import { siteConfig } from '../config/site'
 import { addDays, defaultWorkshop, todayIn } from '../lib/booking'
 import { budgetOptions, customizationCategories, labelOf } from '../lib/requests'
 import { fieldAria, focusFirst, honeypotValue } from '../lib/forms'
@@ -250,7 +251,7 @@ export default function CustomBuild() {
 
               <div>
                 <div className="flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="max-w-sm text-xs leading-relaxed text-muted">We use your details and photos only to plan this build. See the <Link to="/privacy" className="text-link">privacy policy</Link>.</p>
+                  <p className="max-w-sm text-xs leading-relaxed text-muted">{siteConfig.formNotice} See the <Link to="/privacy" className="text-link">privacy policy</Link>.</p>
                   <button type="submit" disabled={status === 'submitting' || preparing} className="btn btn-primary disabled:opacity-60">
                     {status === 'submitting' ? 'Sending…' : 'Send request'}
                   </button>

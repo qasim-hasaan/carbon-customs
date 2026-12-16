@@ -1,12 +1,14 @@
+import { Link } from 'react-router'
 import { DocPage } from '../components/DocPage'
 import { siteConfig } from '../config/site'
 
 const sections = [
-  { id: 'this-demo', title: 'This demonstration site' },
-  { id: 'what-we-collect', title: 'What we would collect' },
-  { id: 'how-we-use-it', title: 'How we would use it' },
-  { id: 'sharing', title: 'Who we would share it with' },
-  { id: 'retention', title: 'How long we would keep it' },
+  { id: 'this-site', title: 'This concept site' },
+  { id: 'what-we-collect', title: 'What the forms store' },
+  { id: 'how-we-use-it', title: 'How it is used' },
+  { id: 'sharing', title: 'Who it is shared with' },
+  { id: 'cookies', title: 'Cookies and tracking' },
+  { id: 'retention', title: 'How long it is kept' },
   { id: 'your-rights', title: 'Your rights' },
   { id: 'third-parties', title: 'Third-party content' },
   { id: 'contact', title: 'Contact' },
@@ -15,46 +17,43 @@ const sections = [
 export default function Privacy() {
   const { contact } = siteConfig
   return (
-    <DocPage title="Privacy policy" description="How Carbon Customs would handle customer information in a real deployment, and what this demonstration site does and does not collect."
-      intro="How customer information would be handled, and what this demonstration site actually does."
-      notice={<><strong className="text-fg">Demonstration site.</strong> {siteConfig.conceptNotice} The contact form does not send or store anything.</>}
+    <DocPage title="Privacy policy" description="What the Carbon Customs concept site stores when you use its forms, how it is used and protected, and how to have it deleted."
+      intro="What this site stores when you contact us, book or request a build, and how to have it deleted."
+      notice={<><strong className="text-fg">Concept site.</strong> {siteConfig.conceptNotice} The forms work: what you send is stored and can be read by the site's operator.</>}
       sections={sections}>
       <div className="space-y-12 leading-relaxed text-muted [&_h2]:mb-4 [&_h2]:text-3xl [&_h2]:text-fg [&_li]:ml-5 [&_li]:list-disc [&_section]:scroll-mt-24 [&_ul]:mt-3 [&_ul]:space-y-2">
-        <section id="this-demo">
-          <h2>This demonstration site</h2>
-          <p>This site has no backend. Form entries are checked in your browser and then discarded: nothing is sent, stored or shared. The site sets no cookies and uses no analytics or advertising trackers. Fonts and images are served from this site.</p>
+        <section id="this-site">
+          <h2>This concept site</h2>
+          <p>Carbon Customs does not exist as a business, but this website is a working system. Messages, booking requests and build requests are saved in its database, and the person operating the site can read them. Please do not send sensitive information, such as payment details or identity documents. The site never asks for card details.</p>
         </section>
         <section id="what-we-collect">
-          <h2>What we would collect</h2>
-          <p>In a real deployment, Carbon Customs would collect only what is needed to answer you and look after your vehicle:</p>
+          <h2>What the forms store</h2>
           <ul>
-            <li>Contact details you give us: name, email address and phone number.</li>
-            <li>Your inquiry: topic, message, preferred appointment date and the vehicle you ask about.</li>
-            <li>Vehicle details for workshop work: make, model, registration, VIN and mileage.</li>
-            <li>Records of the work we carry out, invoices and payments.</li>
+            <li>Your name, email address and, if you give it, your phone number. One customer record is kept per email address.</li>
+            <li>What you send: the message and topic, the vehicle you ask about, booking times and services, vehicle make, model and year, and build descriptions, budget ranges and dates.</li>
+            <li>Reference photos you attach to a build request. They are resized in your browser before upload, which also removes camera location data, and are kept in private storage that only signed-in staff can open.</li>
+            <li>A record of emails sent to you (subject and status).</li>
           </ul>
         </section>
         <section id="how-we-use-it">
-          <h2>How we would use it</h2>
-          <ul>
-            <li>To reply to your inquiry and arrange viewings, test drives and appointments.</li>
-            <li>To carry out and document work on your vehicle, and to honor warranties.</li>
-            <li>To arrange finance or a trade-in when you ask us to.</li>
-            <li>To send service reminders, only if you opt in. You can opt out at any time.</li>
-          </ul>
-          <p className="mt-4">We would never sell your information or use it for unrelated marketing.</p>
+          <h2>How it is used</h2>
+          <p>Only to answer your request and keep a history of it for staff. Your details are never sold or used for marketing. If email sending is switched on, you receive a confirmation of what you sent; otherwise no email is sent.</p>
         </section>
         <section id="sharing">
-          <h2>Who we would share it with</h2>
-          <p>Only with the services needed to do the job: our email and booking providers, finance lenders you choose to apply to, and manufacturers for warranty claims. Each would be bound by a data processing agreement.</p>
+          <h2>Who it is shared with</h2>
+          <p>The service providers that run the site: Vercel (hosting and file storage), Neon (database) and, when email is switched on, Resend (email delivery). They process data only to provide their service.</p>
+        </section>
+        <section id="cookies">
+          <h2>Cookies and tracking</h2>
+          <p>Visitors get no cookies, analytics or advertising trackers. Staff who sign in to the admin get one essential session cookie. To stop form spam, the site counts submissions per network address for a few minutes; it stores only a one-way hash of the address, and deletes these counts within a day.</p>
         </section>
         <section id="retention">
-          <h2>How long we would keep it</h2>
-          <p>Inquiries that do not lead to a sale or booking would be deleted after 12 months. Vehicle, service and payment records would be kept for 7 years to meet tax and warranty obligations.</p>
+          <h2>How long it is kept</h2>
+          <p>Requests are kept while they are handled and for the history of your customer record, until you ask for them to be deleted.</p>
         </section>
         <section id="your-rights">
           <h2>Your rights</h2>
-          <p>You could ask to see the information we hold about you, correct it, have it deleted, or object to how it is used. Requests would be answered within 30 days, free of charge.</p>
+          <p>You can ask what is stored about you, have it corrected, or have it deleted. Send the request through the contact form from the email address you used. Deleting erases your customer record with every message, booking, build request, quote and photo linked to it.</p>
         </section>
         <section id="third-parties">
           <h2>Third-party content</h2>
@@ -62,7 +61,7 @@ export default function Privacy() {
         </section>
         <section id="contact">
           <h2>Contact</h2>
-          <p>Privacy questions would go to {contact.email} or {contact.addressLine1}, {contact.addressLine2}. Both are fictional demonstration details.</p>
+          <p>Use the <Link to="/contact" className="text-link">contact form</Link>. The email address and street address shown on this site ({contact.email}, {contact.addressLine1}) are fictional and do not receive mail.</p>
         </section>
       </div>
     </DocPage>

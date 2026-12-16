@@ -169,7 +169,7 @@ export default function Contact() {
                   </Field>
                 </div>
                 <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="max-w-xs text-xs leading-relaxed text-muted">We use your details only to answer this message. See the <Link to="/privacy" className="text-link">privacy policy</Link>.</p>
+                  <p className="max-w-sm text-xs leading-relaxed text-muted">{siteConfig.formNotice} See the <Link to="/privacy" className="text-link">privacy policy</Link>.</p>
                   <button type="submit" disabled={status === 'submitting'} className="btn btn-primary disabled:opacity-60">
                     {status === 'submitting' ? 'Sending…' : 'Send message'}
                   </button>
