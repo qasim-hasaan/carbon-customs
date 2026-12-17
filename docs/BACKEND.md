@@ -143,7 +143,8 @@ Workshop settings (Admin → Site content): time zone, bays per slot, slot lengt
 | --- | --- |
 | Build fails at `migrate` | The SQL error is in the build log; fix it in a new migration. `DATABASE_URL` must be set for the environment. |
 | `/api/health` returns 503 | Neon status, `DATABASE_URL`, and the function log. |
-| Uploads fail with 503 | `BLOB_READ_WRITE_TOKEN` is missing for that environment. |
+| Uploads fail with 503 | Neither `BLOB_READ_WRITE_TOKEN` nor `BLOB_STORE_ID` (OIDC connection) is set for that environment. |
+| Neon connected with an env prefix | Set `DATABASE_ENV_PREFIX` to that prefix (e.g. `IMMERSIVE_`) so `IMMERSIVE_DATABASE_URL` is used. |
 | Emails stay "pending" | `RESEND_API_KEY` / `EMAIL_FROM` unset, or the domain is not verified in Resend (see `last_error` in the outbox). |
 | A staff member is locked out | It clears after 15 minutes; a super administrator can also send a password link. |
 | Changes do not show on the site | Admin writes purge the CDN; otherwise cached reads refresh within an hour. Check the function log for purge errors. |

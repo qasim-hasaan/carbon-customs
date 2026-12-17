@@ -17,7 +17,8 @@ export const setStorage = (s: Storage | undefined) => {
 
 export function storage(): Storage {
   if (current) return current
-  if (!process.env.BLOB_READ_WRITE_TOKEN) throw new HttpError(503, 'storage_unavailable', 'File uploads are not available right now.')
+  // A token, or a store connected through OIDC (BLOB_STORE_ID; the SDK reads the OIDC token itself).
+  if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.BLOB_STORE_ID) throw new HttpError(503, 'storage_unavailable', 'File uploads are not available right now.')
   current = {
     put: async (pathname, body, contentType) => {
       await put(pathname, Buffer.from(body), { access: 'private', contentType, addRandomSuffix: false, allowOverwrite: false })

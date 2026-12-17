@@ -20,9 +20,12 @@ export function setDb(db: Db | undefined) {
 const SLOW_MS = 500
 
 /** Neon's HTTP driver: one HTTPS request per query, no connection pool to exhaust in serverless. */
+/** The Neon URL. A store connected with an env prefix (e.g. IMMERSIVE_) provides <PREFIX>DATABASE_URL instead. */
+export const databaseUrl = () => process.env.DATABASE_URL ?? process.env[process.env.DATABASE_ENV_PREFIX + 'DATABASE_URL']
+
 export function db(): Db {
   if (current) return current
-  const url = process.env.DATABASE_URL
+  const url = databaseUrl()
   if (!url) throw new Error('DATABASE_URL is not set')
   const client = neon(url)
   const timed = async <T>(label: string, run: () => Promise<T>) => {
