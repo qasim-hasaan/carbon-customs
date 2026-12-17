@@ -5,10 +5,12 @@ import { chromium } from 'playwright-core'
 import { writeFileSync } from 'node:fs'
 const [outBase, query = '', widths = '[2000,1000]', dev = 'http://localhost:5173'] = process.argv.slice(2)
 const browser = await chromium.launch({ channel: 'msedge', args: ['--ignore-gpu-blocklist'] })
-const page = await browser.newPage({ viewport: { width: 4800, height: 2400 } })
+// Scale 2: a 9600x4800 drawing buffer, so the car's bounding box covers 3200px and more.
+const page = await browser.newPage({ viewport: { width: 4800, height: 2400 }, deviceScaleFactor: 2 })
 page.on('pageerror', (e) => console.log('pageerror', e.message))
 await page.goto(`${dev}/scripts/render-studio.html?${query}`)
 await page.waitForFunction(() => window.READY, null, { timeout: 180000 })
+// Widths wider than the car's bounding box on the 4800px canvas are skipped (no upscaling).
 for (const [w, h, url] of await page.evaluate((w) => window.SNAP(w), JSON.parse(widths))) {
   writeFileSync(`${outBase}-${w}.webp`, Buffer.from(url.split(',')[1], 'base64'))
   console.log(`${outBase}-${w}.webp`, w, 'x', h)

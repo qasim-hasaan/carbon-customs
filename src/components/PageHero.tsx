@@ -18,7 +18,7 @@ export function PageHero({ title, children, image, ruled = true, index }: { titl
       {image && (
         <div className="container-page pb-10 md:pb-14">
           <img src={image.src} srcSet={image.srcSet} sizes="(min-width: 1440px) 1360px, 100vw" alt={image.alt} width={image.width} height={image.height}
-            fetchPriority="high" className="intro-settle aspect-[16/9] w-full object-cover md:aspect-[21/8]" />
+            fetchPriority="high" style={{ objectPosition: image.position }} className="intro-settle aspect-[16/9] w-full object-cover md:aspect-[21/8]" />
         </div>
       )}
     </section>

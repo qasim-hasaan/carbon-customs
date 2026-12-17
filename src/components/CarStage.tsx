@@ -21,7 +21,10 @@ export function CarStage({ live, onStart, build, view, onReset, backdrop }: { li
   }
   return (
     <div className="relative size-full">
-      <img src={poster.src} srcSet={poster.srcSet} sizes="(min-width: 1024px) 70vw, 100vw" alt={poster.alt} width={poster.width} height={poster.height} fetchPriority="high" className="size-full object-cover" />
+      <picture>
+        <source media="(max-width: 767px)" srcSet={poster.mobileSrcSet} sizes="100vw" width={1080} height={984} />
+        <img src={poster.src} srcSet={poster.srcSet} sizes="(min-width: 1024px) 70vw, 100vw" alt={poster.alt} width={poster.width} height={poster.height} fetchPriority="high" className="size-full object-cover" />
+      </picture>
       {/* Below the car on the empty floor, so the button never covers what it opens. */}
       <div className="absolute inset-x-4 bottom-4 flex justify-center md:bottom-8">
         <button type="button" onClick={onStart} className="btn btn-primary">

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { CarStage } from '../components/CarStage'
 import { Seo } from '../components/Seo'
-import { carModel } from '../config/images'
+import { carModel, images } from '../config/images'
 import { backdrops, cameraLabels, cameraViews, configGroups, configOptions, configSteps, describeBuild, groupTitles, parseBuild, stepViews, type Backdrop, type CameraView, type ConfigGroup, type ConfigStep } from '../lib/configurator'
 
 const SAVED = 'cc-build'
@@ -56,7 +56,7 @@ export default function Configurator() {
 
   return (
     <div className="lg:grid lg:h-[calc(100dvh-7rem)] lg:grid-cols-[1fr_26rem]">
-      <Seo title="3D Vehicle Configurator" description="Customize a 3D supercar: paint, carbon-fiber parts, wheel color and finish, brake calipers and interior leather. Rotate, zoom, then share the build with the Carbon Customs studio." image={'/images/configurator-poster.webp'} />
+      <Seo title="3D Vehicle Configurator" description="Customize a 3D supercar: paint, carbon-fiber parts, wheel color and finish, brake calipers and interior leather. Rotate, zoom, then share the build with the Carbon Customs studio." image={images.configuratorPoster.src} />
       {/* Sticky on phones and tablets, so the car stays in view while its options are changed.
           Text and controls sit in their own strip below the model, never on top of it. */}
       <section className="sticky top-0 z-20 flex h-[46svh] flex-col border-b border-line bg-bg lg:relative lg:h-auto lg:border-b-0 lg:border-r" aria-label="3D preview">

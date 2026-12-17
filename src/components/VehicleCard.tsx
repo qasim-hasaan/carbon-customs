@@ -13,7 +13,7 @@ export function VehicleCard({ vehicle: v, index, sizes = '(min-width: 1280px) 30
   const second = (v.photos?.length ?? 0) > 1
   return (
     <article className="group relative flex flex-col has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-accent">
-      <div className="relative aspect-[4/3] overflow-hidden bg-surface">
+      <div className="relative aspect-[16/10] overflow-hidden bg-surface">
         <VehicleImage vehicle={v} sizes={sizes} className={`size-full transition-[scale,opacity] duration-[900ms] ease-[var(--ease)] group-hover:scale-[1.04] ${second ? 'pointer-fine:group-hover:opacity-0' : ''} ${v.availability === 'sold' ? 'opacity-60 grayscale' : ''}`} />
         {second && (
           <div aria-hidden className="absolute inset-0 hidden opacity-0 transition-opacity duration-[700ms] ease-[var(--ease)] pointer-fine:block pointer-fine:group-hover:opacity-100">

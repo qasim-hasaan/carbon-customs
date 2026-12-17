@@ -64,7 +64,7 @@ export default function Workshop() {
             <Link to="/services" className="btn btn-secondary mt-8">See all services</Link>
           </div>
           <div>
-            <img src={images.workshopBays.src} alt={images.workshopBays.alt} width={images.workshopBays.width} height={images.workshopBays.height} loading="lazy" decoding="async" className="aspect-[4/3] w-full border border-line object-cover" />
+            <img src={images.workshopBays.src} srcSet={images.workshopBays.srcSet} sizes="(min-width: 1024px) 45vw, 100vw" alt={images.workshopBays.alt} width={images.workshopBays.width} height={images.workshopBays.height} loading="lazy" decoding="async" className="aspect-[4/3] w-full border border-line object-cover" />
             <dl className="mt-8 grid gap-6 sm:grid-cols-2">
               {capabilities.map(({ title, text }) => (
                 <div key={title}>

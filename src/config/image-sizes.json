@@ -1,0 +1,547 @@
+{
+ "vehicles/bmw-m5-competition-2021-1": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/bmw-m5-competition-2021-2": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/bmw-x5-m-competition-2022-1": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/bmw-x5-m-competition-2022-2": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/ferrari-488-gtb-2019-1": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/ferrari-488-gtb-2019-2": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/ferrari-488-gtb-2019-3": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/lamborghini-huracan-evo-2021-1": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/lamborghini-huracan-evo-2021-2": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/lamborghini-huracan-evo-2021-3": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/lamborghini-urus-2022-1": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/lamborghini-urus-2022-2": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/lamborghini-urus-2022-3": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/mclaren-720s-2020-1": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/mclaren-720s-2020-2": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/mclaren-720s-2020-3": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/mclaren-720s-2020-4": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/mercedes-amg-e63-s-2021-1": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/mercedes-amg-e63-s-2021-2": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2226
+  ],
+  "width": 2226,
+  "height": 1391
+ },
+ "vehicles/mercedes-amg-e63-s-2021-3": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2226
+  ],
+  "width": 2226,
+  "height": 1391
+ },
+ "vehicles/mercedes-amg-g63-2022-1": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/mercedes-amg-g63-2022-2": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/mercedes-amg-g63-2022-3": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2552
+  ],
+  "width": 2552,
+  "height": 1595
+ },
+ "vehicles/porsche-911-carrera-4-gts-cabriolet-2023-1": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/porsche-911-carrera-4-gts-cabriolet-2023-2": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/porsche-911-carrera-4-gts-cabriolet-2023-3": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/porsche-cayenne-turbo-gt-2023-1": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/porsche-cayenne-turbo-gt-2023-2": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/audi-rs7-sportback-2022-1": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920
+  ],
+  "width": 1920,
+  "height": 1200
+ },
+ "vehicles/ducati-panigale-v4-s-2025-1": {
+  "widths": [
+   640,
+   960,
+   1280
+  ],
+  "width": 1280,
+  "height": 800
+ },
+ "vehicles/bmw-s1000rr-2023-1": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "services/maintenance": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "services/diagnostics": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "services/wheels-tires": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920
+  ],
+  "width": 1920,
+  "height": 1200
+ },
+ "services/motorcycle": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "services/performance": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "services/ecu-tuning": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "services/exhaust": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "services/suspension-brakes": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "services/exterior": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "services/carbon-fiber": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "services/carbon-fiber-portrait": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1600,
+   2048
+  ],
+  "width": 2048,
+  "height": 2560
+ },
+ "services/wrap-ppf": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "services/detailing": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "facility/showroom-hall": {
+  "widths": [
+   960,
+   1440,
+   1920,
+   2560,
+   3200
+  ],
+  "width": 3200,
+  "height": 1800
+ },
+ "facility/service-bays": {
+  "widths": [
+   960,
+   1440,
+   1920,
+   2560,
+   3200
+  ],
+  "width": 3200,
+  "height": 1800
+ },
+ "facility/workshop-floor": {
+  "widths": [
+   960,
+   1440,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1920
+ },
+ "facility/wrap-studio": {
+  "widths": [
+   960,
+   1440,
+   1920,
+   2560,
+   3200
+  ],
+  "width": 3200,
+  "height": 1800
+ },
+ "facility/wheel-store": {
+  "widths": [
+   960,
+   1440,
+   1920,
+   2560,
+   3200
+  ],
+  "width": 3200,
+  "height": 1800
+ },
+ "facility/lounge": {
+  "widths": [
+   960,
+   1440,
+   1920,
+   2560,
+   3200
+  ],
+  "width": 3200,
+  "height": 1800
+ }
+}

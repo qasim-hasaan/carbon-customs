@@ -27,3 +27,4 @@ dist-ssr
 
 # Local database and uploads (npm run dev / preview)
 .data
+.cache

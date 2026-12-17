@@ -1,11 +1,11 @@
 import { ArrowRight } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { images } from '../config/images'
+import { images, type SiteImage } from '../config/images'
 import { SectionHeading } from './SectionHeading'
 
-const areas = [
-  { title: 'Showroom', image: images.areaShowroom, text: 'Cars on display under one roof, with a reception desk and seating to talk through a purchase.', to: '/showroom', cta: 'Browse the showroom' },
+const areas: { title: string; image: SiteImage; text: string; to: string; cta: string }[] = [
+  { title: 'Showroom', image: images.areaShowroom, text: 'Cars on display under one roof, each ready to look over and talk through before a purchase.', to: '/showroom', cta: 'Browse the showroom' },
   { title: 'Service bays', image: images.areaService, text: 'Lifts, tool stations and marked bays for servicing, diagnostics and repairs.', to: '/services#service-and-repair', cta: 'See service and repair' },
   { title: 'Studio', image: images.areaCustomization, text: 'A dedicated space for wraps, styling and protection, with finishes on hand to compare.', to: '/configurator', cta: 'Try the 3D configurator' },
   { title: 'Parts warehouse', image: images.areaParts, text: 'Wheels, tires and parts stored on site and organized by aisle.', to: '/services#wheels-tires', cta: 'See wheel and tire services' },
@@ -26,7 +26,7 @@ export function FacilityTour() {
           <div data-reveal="image">
             <div className="relative aspect-[16/9] overflow-hidden border border-line bg-surface">
               {areas.map((a, i) => (
-                <img key={a.title} src={a.image.src} alt={i === active ? a.image.alt : ''} aria-hidden={i !== active} width={a.image.width} height={a.image.height}
+                <img key={a.title} src={a.image.src} srcSet={a.image.srcSet} sizes="(min-width: 1440px) 1100px, (min-width: 1024px) 75vw, 100vw" style={{ objectPosition: a.image.position }} alt={i === active ? a.image.alt : ''} aria-hidden={i !== active} width={a.image.width} height={a.image.height}
                   loading="lazy" decoding="async"
                   className={`absolute inset-0 size-full object-cover transition-[opacity,scale] duration-700 ease-[var(--ease)] motion-reduce:transition-none ${i === active ? 'scale-100 opacity-100' : 'scale-[1.04] opacity-0'}`} />
               ))}
@@ -53,6 +53,7 @@ export function FacilityTour() {
             </div>
           </div>
         </div>
+        <p className="label mt-8 text-muted">Illustrative photos of real showrooms and workshops, not the concept facility. Sources on the <Link to="/credits#facility" className="text-link">credits page</Link>.</p>
       </div>
     </section>
   )

@@ -9,7 +9,7 @@ import { Seo } from '../components/Seo'
 import { SmartImage } from '../components/SmartImage'
 import { LoadError, Loading } from '../components/StatusMessage'
 import { VehicleImage } from '../components/VehicleImage'
-import { carModel, films, images, paintRenders, serviceImages, type SiteImage } from '../config/images'
+import { carModel, films, images, paintRenders, responsive, serviceImages, type SiteImage } from '../config/images'
 import { Film } from '../components/Film'
 import { companyIntro, values } from '../content/company'
 import { serviceTracks } from '../content/serviceTracks'
@@ -131,7 +131,8 @@ function Hero() {
 
 /** Chapter 02. A light editorial spread: the philosophy in four ruled rows. */
 function Manifesto() {
-  const photo = serviceImages['carbon-fiber']
+  // A 4:5 crop of the same photo, so the portrait frame is not a 50% crop of the landscape file.
+  const photo = { ...serviceImages['carbon-fiber'], ...responsive('services/carbon-fiber-portrait') }
   return (
     <section aria-labelledby="manifesto-title" className="theme-paper section">
       <div className="container-page grid gap-x-10 gap-y-14 lg:grid-cols-12">
@@ -144,7 +145,7 @@ function Manifesto() {
         </div>
         <figure className="lg:col-span-5 lg:mt-24" data-reveal="image">
           <div className="aspect-[4/5] overflow-hidden">
-            <SmartImage src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 1024px) 38vw, 100vw" alt={photo.alt} width={photo.width} height={photo.height} className="settle-in size-full object-cover object-[60%_50%]" />
+            <SmartImage src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 1024px) 38vw, 100vw" alt={photo.alt} width={photo.width} height={photo.height} className="settle-in size-full object-cover" />
           </div>
           <figcaption className="label mt-3 flex justify-between gap-4 text-muted"><span>Exposed carbon bodywork</span><span>Illustrative</span></figcaption>
         </figure>
@@ -362,7 +363,7 @@ function ServiceIndex() {
             {current && (
               <aside className="hidden lg:col-span-5 lg:block" aria-label="Selected service">
                 <div className="sticky top-28">
-                  <div className="relative aspect-[4/5] overflow-hidden bg-surface">
+                  <div className="relative aspect-[16/10] overflow-hidden bg-surface">
                     {list.map((s) => {
                       const p = serviceImages[s.id]
                       return p && <img key={s.id} src={p.src} srcSet={p.srcSet} sizes="38vw" alt={s.id === current.id ? p.alt : ''} aria-hidden={s.id !== current.id} width={p.width} height={p.height} loading="lazy" decoding="async"
@@ -387,11 +388,11 @@ function ServiceIndex() {
 }
 
 const tour: { image: SiteImage; caption: string; className: string; sizes: string }[] = [
-  { image: images.areaShowroom, caption: 'Showroom floor', className: 'md:col-span-8 aspect-[16/9]', sizes: '(min-width: 768px) 64vw, 100vw' },
-  { image: images.areaService, caption: 'Service bays', className: 'md:col-span-4 md:mt-24 aspect-[4/5]', sizes: '(min-width: 768px) 32vw, 100vw' },
-  { image: images.workshopBays, caption: 'Lifts and tool stations', className: 'md:col-span-4 md:col-start-2 md:-mt-28 aspect-[4/3]', sizes: '(min-width: 768px) 32vw, 100vw' },
-  { image: images.areaCustomization, caption: 'Wrap and protection studio', className: 'md:col-span-6 md:col-start-7 md:row-span-2 md:mt-10 aspect-[16/10]', sizes: '(min-width: 768px) 48vw, 100vw' },
-  { image: images.areaParts, caption: 'Parts and wheels', className: 'md:col-span-5 md:col-start-1 md:row-start-3 aspect-[16/9]', sizes: '(min-width: 768px) 40vw, 100vw' },
+  { image: images.areaShowroom, caption: 'Showroom floor', className: 'md:col-span-8 aspect-[16/9]', sizes: '(min-width: 768px) 77vw, 120vw' },
+  { image: images.areaService, caption: 'Service bays', className: 'md:col-span-4 md:mt-24 aspect-[4/3]', sizes: '(min-width: 768px) 52vw, 160vw' },
+  { image: images.workshopBays, caption: 'Lifts and tool stations', className: 'md:col-span-4 md:col-start-2 aspect-[4/3]', sizes: '(min-width: 768px) 40vw, 120vw' },
+  { image: images.areaCustomization, caption: 'Wrap and protection studio', className: 'md:col-span-6 md:col-start-7 md:row-span-2 md:mt-10 aspect-[16/10]', sizes: '(min-width: 768px) 64vw, 135vw' },
+  { image: images.areaParts, caption: 'Parts and wheels', className: 'md:col-span-5 md:col-start-1 md:row-start-3 aspect-[16/9]', sizes: '(min-width: 768px) 48vw, 120vw' },
 ]
 
 /** Chapter 06. The building, as an asymmetric photo essay. */
@@ -427,7 +428,7 @@ function Inside() {
               <div className={`relative overflow-hidden bg-surface ${t.className.match(/aspect-\S+/)![0]}`}>
                 {/* Oversized and drifting at its own rate, so the collage gains depth as it scrolls. */}
                 <div data-parallax={[0.06, 0.1, 0.05, 0.08, 0.07][i % 5]} className="absolute inset-x-0 -top-[10%] h-[120%]">
-                  <img src={t.image.src} srcSet={t.image.srcSet} sizes={t.sizes} alt={t.image.alt} width={t.image.width} height={t.image.height} loading="lazy" decoding="async" className="settle-in size-full object-cover" />
+                  <img src={t.image.src} srcSet={t.image.srcSet} sizes={t.sizes} alt={t.image.alt} width={t.image.width} height={t.image.height} loading="lazy" decoding="async" style={{ objectPosition: t.image.position }} className="settle-in size-full object-cover" />
                 </div>
               </div>
               <figcaption className="label mt-3 flex gap-3 text-muted"><span className="text-accent">{pad(i + 1)}</span>{t.caption}</figcaption>

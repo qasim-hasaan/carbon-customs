@@ -1,0 +1,326 @@
+{
+ "defaults": {
+  "vehicle": {
+   "aspect": "16:10",
+   "widths": [640, 960, 1280, 1920, 2560 ],
+   "quality": 78
+  },
+  "service": {
+   "aspect": "16:10",
+   "widths": [640, 960, 1280, 1920, 2560 ],
+   "quality": 78
+  },
+  "facility": {
+   "aspect": "16:9",
+   "widths": [960, 1440, 1920, 2560, 3200 ],
+   "quality": 76
+  }
+ },
+ "images": [
+  {
+   "kind": "vehicle",
+   "out": "vehicles/bmw-m5-competition-2021-1",
+   "source": "File:BMW M5 F90 Competition BMW Individual Tanzanite Blue Metallic.jpg",
+   "usage": "vehicle card, gallery and lightbox (front three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/bmw-m5-competition-2021-2",
+   "source": "File:BMW M5 F90 Competition BMW Individual Tanzanite Blue Metallic 02.jpg",
+   "usage": "vehicle card, gallery and lightbox (rear three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/bmw-x5-m-competition-2022-1",
+   "source": "File:BMW X5M (F95) Washington DC Metro Area, USA (5).jpg",
+   "usage": "vehicle card, gallery and lightbox (front three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/bmw-x5-m-competition-2022-2",
+   "source": "File:BMW X5M (F95) Washington DC Metro Area, USA (6).jpg",
+   "usage": "vehicle card, gallery and lightbox (rear three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/ferrari-488-gtb-2019-1",
+   "source": "File:Ferrari 488 GTB at Geneva International Motor Show 2015 (Ank Kumar) 09.jpg",
+   "usage": "vehicle card, gallery and lightbox (front three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/ferrari-488-gtb-2019-2",
+   "source": "File:Ferrari 488 GTB at Geneva International Motor Show 2015 (Ank Kumar) 10.jpg",
+   "usage": "vehicle card, gallery and lightbox (rear three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/ferrari-488-gtb-2019-3",
+   "source": "File:Ferrari 488 GTB at Geneva International Motor Show 2015 (Ank Kumar, Infosys) 04.jpg",
+   "usage": "vehicle card, gallery and lightbox (side profile)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/lamborghini-huracan-evo-2021-1",
+   "source": "File:GIMS 2019, Le Grand-Saconnex (GIMS0760).jpg",
+   "usage": "vehicle card, gallery and lightbox (front three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/lamborghini-huracan-evo-2021-2",
+   "source": "File:Lamborghini Huracan Evo, GIMS 2019, Le Grand-Saconnex (GIMS1011).jpg",
+   "usage": "vehicle card, gallery and lightbox (rear three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/lamborghini-huracan-evo-2021-3",
+   "source": "File:Lamborghini Huracan Evo, GIMS 2019, Le Grand-Saconnex (GIMS1010).jpg",
+   "usage": "vehicle card, gallery and lightbox (low front three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/lamborghini-urus-2022-1",
+   "source": "File:Lamborghini Urus 20180306 Genf 2018.2.jpg",
+   "usage": "vehicle card, gallery and lightbox (side three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/lamborghini-urus-2022-2",
+   "source": "File:Lamborghini Urus Back Genf 2018.jpg",
+   "usage": "vehicle card, gallery and lightbox (rear three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/lamborghini-urus-2022-3",
+   "source": "File:Lamborghini Urus 20180306 Genf 2018.jpg",
+   "usage": "vehicle card, gallery and lightbox (front three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/mclaren-720s-2020-1",
+   "source": "File:2017-03-07 Geneva Motor Show 1135.JPG",
+   "usage": "vehicle card, gallery and lightbox (front three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/mclaren-720s-2020-2",
+   "source": "File:2017-03-07 Geneva Motor Show 1144.JPG",
+   "usage": "vehicle card, gallery and lightbox (dihedral doors open)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/mclaren-720s-2020-3",
+   "source": "File:2017-03-07 Geneva Motor Show 1142.JPG",
+   "usage": "vehicle card, gallery and lightbox (cabin)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/mclaren-720s-2020-4",
+   "source": "File:2017-03-07 Geneva Motor Show 1138.JPG",
+   "usage": "vehicle card, gallery and lightbox (rear three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/mercedes-amg-e63-s-2021-1",
+   "source": "File:Mercedes-AMG E 63 S 4MATIC+ (W213).jpg",
+   "usage": "vehicle card, gallery and lightbox (front)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/mercedes-amg-e63-s-2021-2",
+   "source": "File:Mercedes-AMG E63 S (W213) Washington DC Metro Area, USA (7).jpg",
+   "usage": "vehicle card, gallery and lightbox (front three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/mercedes-amg-e63-s-2021-3",
+   "source": "File:Mercedes-AMG E63 S (W213) Washington DC Metro Area, USA (3).jpg",
+   "usage": "vehicle card, gallery and lightbox (rear three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/mercedes-amg-g63-2022-1",
+   "source": "File:Mercedes-AMG G 63 W463 Black (5).jpg",
+   "usage": "vehicle card, gallery and lightbox (front)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/mercedes-amg-g63-2022-2",
+   "source": "File:Mercedes-AMG G 63 (W463A) interior.jpg",
+   "usage": "vehicle card, gallery and lightbox (cabin)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/mercedes-amg-g63-2022-3",
+   "source": "File:Mercedes-AMG G63 (W464) interior.jpg",
+   "usage": "vehicle card, gallery and lightbox (dashboard)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/porsche-911-carrera-4-gts-cabriolet-2023-1",
+   "source": "File:Porsche 992 911 Carrera 4 GTS Convertible Crayon (3).jpg",
+   "usage": "vehicle card, gallery and lightbox (front three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/porsche-911-carrera-4-gts-cabriolet-2023-2",
+   "source": "File:Porsche 992 911 Carrera 4 GTS Convertible Crayon (16).jpg",
+   "usage": "vehicle card, gallery and lightbox (rear three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/porsche-911-carrera-4-gts-cabriolet-2023-3",
+   "source": "File:Porsche 992 911 Carrera 4 GTS Convertible Crayon (10).jpg",
+   "usage": "vehicle card, gallery and lightbox (front)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/porsche-cayenne-turbo-gt-2023-1",
+   "source": "File:Porsche Cayenne Turbo GT Auto Zuerich 2021 IMG 0298.jpg",
+   "usage": "vehicle card, gallery and lightbox (front three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/porsche-cayenne-turbo-gt-2023-2",
+   "source": "File:Porsche Cayenne Turbo GT.jpg",
+   "usage": "vehicle card, gallery and lightbox (front three-quarter, outdoors)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/audi-rs7-sportback-2022-1",
+   "source": "File:Audi RS7 Sportback (48781449811).jpg",
+   "usage": "vehicle card, gallery and lightbox (front three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/ducati-panigale-v4-s-2025-1",
+   "source": "File:Ducati Panigale V4S 2025.jpg",
+   "usage": "vehicle card, gallery and lightbox (front three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/bmw-s1000rr-2023-1",
+   "source": "File:BMW S 1000 RR - BMW M 1000 RR 50 Years M (22121615413).jpg",
+   "usage": "vehicle card, gallery and lightbox (front three-quarter)"
+  },
+  {
+   "kind": "service",
+   "out": "services/maintenance",
+   "source": "File:Two on ramps (41411586832).jpg",
+   "usage": "service row, homepage service index, menu"
+  },
+  {
+   "kind": "service",
+   "out": "services/diagnostics",
+   "source": "File:Young mechanic with laptop doing car diagnostic at automobile repair shop close.jpg",
+   "usage": "service row, homepage service index, menu"
+  },
+  {
+   "kind": "service",
+   "out": "services/wheels-tires",
+   "source": "File:The tire wheel of Mercedes-AMG GT R (C190).jpg",
+   "usage": "service row, homepage service index, menu"
+  },
+  {
+   "kind": "service",
+   "out": "services/motorcycle",
+   "source": "File:BMW S1000RR NEC Birmingham 2009 (8).JPG",
+   "usage": "service row, homepage service index, menu"
+  },
+  {
+   "kind": "service",
+   "out": "services/performance",
+   "source": "File:1973 AMC Gremlin X highly modified dragstrip AMC powered race car at AMO 2024 show 10of12.jpg",
+   "usage": "service row, homepage service index, menu"
+  },
+  {
+   "kind": "service",
+   "out": "services/ecu-tuning",
+   "source": "File:005 Chassis dynamometer car testing in car factory - Opel Factory in Gliwice, Poland - Rollenprüfstand.jpg",
+   "usage": "service row, homepage service index, menu"
+  },
+  {
+   "kind": "service",
+   "out": "services/exhaust",
+   "source": "File:2017 Bentley Continental Supersports in Extreme Silver, rear left.jpg",
+   "usage": "service row, homepage service index, menu"
+  },
+  {
+   "kind": "service",
+   "out": "services/suspension-brakes",
+   "source": "File:PCCB Wiki 9949.jpg",
+   "usage": "service row, homepage service index, menu"
+  },
+  {
+   "kind": "service",
+   "out": "services/exterior",
+   "source": "File:Porsche 911 Carrera 2 'RWB' (964, 1993) (55672142777).jpg",
+   "usage": "service row, homepage service index, menu"
+  },
+  {
+   "kind": "service",
+   "out": "services/carbon-fiber",
+   "source": "File:McLaren 720S GT3X.jpg",
+   "usage": "service row, homepage service index, menu"
+  },
+  {
+   "kind": "service",
+   "out": "services/carbon-fiber-portrait",
+   "source": "File:McLaren 720S GT3X.jpg",
+   "aspect": "4:5",
+   "focus": [0.36, 0.5 ],
+   "widths": [640, 960, 1280, 1600, 2048 ],
+   "usage": "homepage manifesto figure (4:5)"
+  },
+  {
+   "kind": "service",
+   "out": "services/wrap-ppf",
+   "source": "File:Установка антигравийной пленки на капот.jpg",
+   "usage": "service row, homepage service index, menu"
+  },
+  {
+   "kind": "service",
+   "out": "services/detailing",
+   "source": "File:Detailerzy przy Mustangu.jpg",
+   "usage": "service row, homepage service index, menu"
+  },
+  {
+   "kind": "facility",
+   "out": "facility/showroom-hall",
+   "source": "File:Böblingen 2024 - MOTORWORLD Region Stuttgart - by-RaBoe 027.jpg",
+   "usage": "areaShowroom: facility tour, homepage collage, menu"
+  },
+  {
+   "kind": "facility",
+   "out": "facility/service-bays",
+   "source": "File:Kuntner-Hintergraeber-PKW-Werkstatt.jpg",
+   "usage": "areaService: /workshop hero, facility tour, homepage collage, menu"
+  },
+  {
+   "kind": "facility",
+   "out": "facility/workshop-floor",
+   "source": "File:CarService.JPG",
+   "usage": "workshopBays: /workshop, homepage collage",
+   "aspect": "4:3",
+   "widths": [960, 1440, 1920, 2560 ]
+  },
+  {
+   "kind": "facility",
+   "out": "facility/wrap-studio",
+   "source": "File:Automechanika 2026, Frankfurt (20260908-P1050159).jpg",
+   "usage": "areaCustomization: /services hero, facility tour, homepage collage"
+  },
+  {
+   "kind": "facility",
+   "out": "facility/wheel-store",
+   "source": "File:Roues de voitures en vente.jpg",
+   "usage": "areaParts: facility tour, homepage collage"
+  },
+  {
+   "kind": "facility",
+   "out": "facility/lounge",
+   "source": "File:HK SYP 西營盤 Sai Ying Pun 德輔道西 345 Des Voeux Road West FV Upton main lobby January 2016 DSC 03.jpg",
+   "usage": "areaLounge: facility tour, menu"
+  }
+ ]
+}
