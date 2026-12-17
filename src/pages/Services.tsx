@@ -36,7 +36,7 @@ export default function Services() {
   return (
     <>
       <Seo title="Automotive Services" description="Twelve services at Carbon Customs: maintenance, diagnostics, wheels and tires, motorcycles, performance upgrades, ECU tuning, exhausts, suspension and brakes, exterior styling, carbon fiber, wraps and PPF, ceramic coating." image={images.areaCustomization.src} />
-      <PageHero title="Engineering, service and studio work" image={images.areaCustomization}>
+      <PageHero index="Services" title="Engineering, service and studio work" image={images.areaCustomization}>
         <p>Twelve services across three disciplines, for cars and motorcycles. Every job starts with a conversation and a written quote.</p>
       </PageHero>
 

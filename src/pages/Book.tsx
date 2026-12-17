@@ -105,7 +105,7 @@ export default function Book() {
   return (
     <>
       <Seo title="Book a Service" description="Request a workshop booking at Carbon Customs: choose services, pick a date and time, and our service team confirms it with you." />
-      <PageHero title="Book a service">
+      <PageHero index="Workshop booking" title="Book a service">
         <p>Choose the work, then a drop-off time. We hold the time while our service team checks it and confirms with you, usually within one working day.</p>
       </PageHero>
       <section className="py-10 md:py-16">

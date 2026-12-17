@@ -93,7 +93,7 @@ export default function Contact() {
   return (
     <>
       <Seo title="Contact" description="Contact Carbon Customs to ask about a vehicle, book a viewing or a workshop service, or plan a custom build. Phone, email, opening hours and location." />
-      <PageHero title="Get in touch">
+      <PageHero index="Contact" title="Get in touch">
         <p>Ask about a vehicle, book a viewing or a service, or start planning a custom build. We reply within one working day.</p>
       </PageHero>
       <section className="py-10 md:py-16">

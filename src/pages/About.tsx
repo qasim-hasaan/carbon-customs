@@ -15,7 +15,7 @@ export default function About() {
   return (
     <>
       <Seo title="About Us" description={`Founded in ${siteConfig.established}, Carbon Customs combines a premium showroom, performance engineering workshop, customization studio and parts warehouse in Tempe, Arizona.`} image={images.facilityExterior.src} />
-      <PageHero title="Built by enthusiasts. Run by engineers." image={images.facilityExterior}>
+      <PageHero index="About Carbon Customs" title="Built by enthusiasts. Run by engineers." image={images.facilityExterior}>
         <p>{companyIntro}</p>
       </PageHero>
 

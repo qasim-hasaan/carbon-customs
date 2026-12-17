@@ -129,7 +129,7 @@ export default function CustomBuild() {
   return (
     <>
       <Seo title="Custom Build Request" description="Plan a custom build or performance upgrade with Carbon Customs: tell us about the vehicle, the work and your budget, add reference photos, and the studio team will get back to you." />
-      <PageHero title="Plan a custom build">
+      <PageHero index="Custom builds" title="Plan a custom build">
         <p>Tell us about the vehicle and what you have in mind. The studio team reviews every request and replies with questions or a written quote. Nothing is charged or booked until you approve a quote.</p>
       </PageHero>
       <section className="py-10 md:py-16">

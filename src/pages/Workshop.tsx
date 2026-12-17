@@ -34,7 +34,7 @@ export default function Workshop() {
   return (
     <>
       <Seo title="Workshop" description="Inside the Carbon Customs workshop: service bays, diagnostic stations and a detailing area for cars and motorcycles, next to the showroom floor." image={images.areaService.src} />
-      <PageHero title="Where every vehicle is prepared, serviced and built" image={images.areaService}>
+      <PageHero index="The workshop" title="Where every vehicle is prepared, serviced and built" image={images.areaService}>
         <p>Our workshop sits next to the showroom floor. It prepares the vehicles we sell and services, repairs and customizes the ones our customers bring in.</p>
       </PageHero>
 

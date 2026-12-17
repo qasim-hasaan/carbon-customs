@@ -10,8 +10,8 @@ const dot: Record<Availability, string> = {
 
 export function AvailabilityBadge({ status }: { status: Availability }) {
   return (
-    <span className="inline-flex items-center gap-2 text-xs font-medium text-fg">
-      <span className={`size-1.5 rounded-full ${dot[status]}`} aria-hidden />
+    <span className="label inline-flex items-center gap-2 text-fg">
+      <span className={`size-1.5 ${dot[status]}`} aria-hidden />
       {availabilityLabel[status]}
     </span>
   )

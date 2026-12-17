@@ -11,7 +11,7 @@ export default function Team() {
   return (
     <>
       <Seo title="Meet the Team" description="Meet the eight people behind Carbon Customs: leadership, sales, performance engineering, workshop, studio, parts and customer experience." image={images.team.src} />
-      <PageHero title="The people behind every build" ruled={false}>
+      <PageHero index="The team" title="The people behind every build" ruled={false}>
         <p>Eight specialists across the showroom, workshop, studio and warehouse. Select a person to jump to their profile.</p>
       </PageHero>
 

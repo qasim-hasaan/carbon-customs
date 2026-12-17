@@ -1,10 +1,12 @@
 import { ArrowRight, Check, Link2 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { CarStage } from '../components/CarStage'
 import { Seo } from '../components/Seo'
 import { carModel } from '../config/images'
-import { cameraViews, configGroups, configOptions, configSteps, describeBuild, groupTitles, parseBuild, stepViews, type CameraView, type ConfigGroup, type ConfigStep } from '../lib/configurator'
+import { backdrops, cameraLabels, cameraViews, configGroups, configOptions, configSteps, describeBuild, groupTitles, parseBuild, stepViews, type Backdrop, type CameraView, type ConfigGroup, type ConfigStep } from '../lib/configurator'
+
+const SAVED = 'cc-build'
 
 type Step = ConfigStep | 'summary'
 
@@ -16,6 +18,23 @@ export default function Configurator() {
   const [copied, setCopied] = useState<'done' | 'failed'>()
   // The 3D model loads on the first interaction, so the page itself stays light.
   const [live, setLive] = useState(false)
+  const [backdrop, setBackdrop] = useState<Backdrop>(backdrops[0])
+  // The last build is kept on this device: a visit without a build link picks up where it left off.
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(SAVED)
+      if (params.size === 0 && saved) setParams(new URLSearchParams(saved), { replace: true })
+    } catch { /* storage blocked: start from the default build */ }
+    // Only on arrival; later changes are saved below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  useEffect(() => {
+    try { if (params.size > 0) localStorage.setItem(SAVED, params.toString()) } catch { /* storage blocked */ }
+  }, [params])
+  const resetBuild = () => {
+    try { localStorage.removeItem(SAVED) } catch { /* storage blocked */ }
+    setParams(new URLSearchParams(), { replace: true, preventScrollReset: true })
+  }
   const steps: Step[] = [...configSteps.map((s) => s.id), 'summary']
 
   const goStep = (s: Step) => {
@@ -36,40 +55,49 @@ export default function Configurator() {
   const groups: readonly ConfigGroup[] = step === 'summary' ? [] : configSteps.find((c) => c.id === step)!.groups
 
   return (
-    <div className="lg:grid lg:h-[calc(100dvh-5rem)] lg:grid-cols-[1fr_26rem]">
+    <div className="lg:grid lg:h-[calc(100dvh-7rem)] lg:grid-cols-[1fr_26rem]">
       <Seo title="3D Vehicle Configurator" description="Customize a 3D supercar: paint, carbon-fiber parts, wheel color and finish, brake calipers and interior leather. Rotate, zoom, then share the build with the Carbon Customs studio." image={'/images/configurator-poster.webp'} />
       {/* Sticky on phones and tablets, so the car stays in view while its options are changed.
           Text and controls sit in their own strip below the model, never on top of it. */}
       <section className="sticky top-0 z-20 flex h-[46svh] flex-col border-b border-line bg-bg lg:relative lg:h-auto lg:border-b-0 lg:border-r" aria-label="3D preview">
         <div className="relative min-h-0 flex-1">
-          <CarStage live={live} onStart={() => setLive(true)} build={build} view={view} onReset={() => setView('front')} />
+          <CarStage live={live} onStart={() => setLive(true)} build={build} view={view} onReset={() => setView('front')} backdrop={backdrop} />
         </div>
         {live && (
-          <div className="swap-in flex shrink-0 items-center justify-between gap-4 border-t border-line">
-            <div className="flex overflow-x-auto" role="group" aria-label="Camera view">
+          <div className="swap-in flex shrink-0 items-stretch justify-between border-t border-line">
+            <div className="flex overflow-x-auto [scrollbar-width:none]" role="group" aria-label="Camera view">
               {(Object.keys(cameraViews) as CameraView[]).map((v) => (
                 <button key={v} type="button" onClick={() => setView(v)} aria-pressed={view === v}
-                  className={`min-h-11 shrink-0 border-r border-line px-3 font-display text-sm font-semibold uppercase tracking-wider transition-colors md:min-h-13 md:px-5 ${view === v ? 'bg-fg text-bg' : 'text-muted hover:text-fg'}`}>
-                  {v}
+                  className={`label min-h-11 shrink-0 border-r border-line px-3 transition-colors md:min-h-13 md:px-4 ${view === v ? 'bg-fg text-bg' : 'text-muted hover:text-fg'}`}>
+                  {cameraLabels[v]}
                 </button>
               ))}
             </div>
-            <p className="pr-5 text-xs text-muted max-md:hidden">Drag to rotate · scroll to zoom</p>
+            <div className="flex shrink-0 border-l border-line" role="group" aria-label="Studio environment">
+              {backdrops.map((b) => (
+                <button key={b.id} type="button" onClick={() => setBackdrop(b)} aria-pressed={backdrop.id === b.id} title={b.label}
+                  className={`grid min-h-11 w-11 place-items-center border-r border-line last:border-r-0 md:min-h-13 md:w-13 ${backdrop.id === b.id ? 'bg-surface-2' : 'hover:bg-surface'}`}>
+                  <span aria-hidden className={`size-4 border ${backdrop.id === b.id ? 'border-accent' : 'border-line-strong'}`} style={{ background: b.bg }} />
+                  <span className="sr-only">{b.label}</span>
+                </button>
+              ))}
+            </div>
           </div>
         )}
       </section>
 
       <aside className="flex min-h-0 flex-col bg-surface/40" aria-label="Build options">
-        <header className="border-b border-line p-5 md:px-8 md:py-7">
-          <h1 className="text-3xl md:text-4xl">Build a {carModel.name}</h1>
-          <p className="mt-2 text-sm leading-relaxed text-muted">{describeBuild(build)}</p>
-          <p className="mt-3 text-xs text-muted">{carModel.credit}. Not affiliated with Ferrari S.p.A.</p>
+        <header className="border-b border-line p-5 md:px-8 md:py-6">
+          <p className="label flex items-center gap-3 text-muted"><span className="size-1.5 bg-accent" aria-hidden />Customization studio</p>
+          <h1 className="display mt-3 text-5xl">{carModel.name}</h1>
+          <p className="mt-3 text-sm leading-relaxed text-muted">{describeBuild(build)}</p>
+          <p className="mt-3 text-xs leading-relaxed text-muted">A visual concept: screen colors are approximate, and finishes, fitment and pricing for your own car are confirmed in a written quote. {carModel.credit}. Not affiliated with Ferrari S.p.A.</p>
         </header>
         <nav className="grid grid-cols-4 border-b border-line" aria-label="Configurator steps">
           {steps.map((s, i) => (
             <button key={s} type="button" onClick={() => goStep(s)} aria-current={step === s ? 'step' : undefined}
-              className={`min-h-14 border-b-2 px-1 font-display text-sm font-semibold uppercase tracking-wide transition-colors ${step === s ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'}`}>
-              <span className="mr-1 text-accent">{i + 1}</span> {label(s)}
+              className={`label min-h-14 border-b-2 px-1 transition-colors ${step === s ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'}`}>
+              <span className="mr-1 text-accent">{String(i + 1).padStart(2, '0')}</span> {label(s)}
             </button>
           ))}
         </nav>
@@ -95,13 +123,13 @@ export default function Configurator() {
             <fieldset key={g}>
               <legend className="w-full">
                 <span className="block font-display text-2xl font-semibold uppercase">{groupTitles[g]}</span>
-                <span className="mt-1 block text-sm text-muted">{build[g].label}</span>
+                <span className="label mt-1 block text-muted">{build[g].label}</span>
               </legend>
               <div className="mt-4 grid grid-cols-2 gap-2">
                 {configOptions[g].map((o) => {
                   const on = build[g].id === o.id
                   return (
-                    <label key={o.id} className={`flex min-h-12 cursor-pointer items-center gap-3 border px-3 py-2 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${on ? 'border-accent bg-surface-2' : 'border-line hover:border-line-strong'}`}>
+                    <label key={o.id} className={`flex min-h-13 cursor-pointer items-center gap-3 border px-3 py-2 transition-[border-color,background-color] duration-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${on ? 'border-fg bg-surface-2' : 'border-line-strong hover:border-muted'}`}>
                       <input type="radio" name={g} value={o.id} checked={on} onChange={() => choose(g, o.id)} className="sr-only" />
                       <Swatch color={o.color} paint={build.paint.color} />
                       <span className="flex-1 text-sm leading-tight">{o.label}</span>
@@ -124,9 +152,13 @@ export default function Configurator() {
               Ask about this build <ArrowRight className="size-4" aria-hidden />
             </Link>
           )}
-          <button type="button" onClick={copyLink} className="btn btn-secondary">
-            <Link2 className="size-4" aria-hidden /> <span aria-live="polite">{copied === 'done' ? 'Link copied' : copied === 'failed' ? 'Copy it from the address bar' : 'Copy build link'}</span>
-          </button>
+          <div className="grid grid-cols-[1fr_auto] gap-3">
+            <button type="button" onClick={copyLink} className="btn btn-secondary">
+              <Link2 className="size-4" aria-hidden /> <span aria-live="polite">{copied === 'done' ? 'Link copied' : copied === 'failed' ? 'Copy it from the address bar' : 'Copy build link'}</span>
+            </button>
+            <button type="button" onClick={resetBuild} className="btn btn-secondary px-4">Reset</button>
+          </div>
+          <p className="label text-center text-muted">Your build is saved on this device</p>
         </div>
       </aside>
     </div>
@@ -136,5 +168,7 @@ export default function Configurator() {
 /** Color chip for an option; 'body' means the current paint color, and carbon gets a woven pattern. */
 function Swatch({ color, paint, small }: { color: string; paint: string; small?: boolean }) {
   const background = color === 'body' ? paint : color === '#1d1f22' ? 'repeating-linear-gradient(45deg,#0c0d0f 0 3px,#2c2f34 3px 6px)' : color
-  return <span className={`${small ? 'size-5' : 'size-7'} shrink-0 rounded-[2px] border border-line-strong`} style={{ background }} aria-hidden />
+  // A soft highlight across glossy chips, so the swatch reads as a painted surface.
+  const sheen = color.startsWith('#') && color !== '#1d1f22' ? 'linear-gradient(150deg,rgb(255 255 255 / 0.35),transparent 40%),' : ''
+  return <span className={`${small ? 'size-5' : 'size-8'} shrink-0 border border-line-strong`} style={{ background: sheen + background }} aria-hidden />
 }
