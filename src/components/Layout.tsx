@@ -78,7 +78,8 @@ export function Layout() {
         </aside>
       )}
       <Navbar />
-      <main id="main" ref={main} tabIndex={-1} className="outline-none">
+      {/* At least a screen tall, so the footer never shows (and then jumps away) while a page loads its data. */}
+      <main id="main" ref={main} tabIndex={-1} className="min-h-svh outline-none">
         <ErrorBoundary resetKey={pathname}>
           {/* No Suspense fallback: the boot screen covers the first load (see main.tsx), and the router keeps the old page up while the next one loads. */}
           <div key={pathname} className={pathname === landing ? undefined : 'page-enter'}>
