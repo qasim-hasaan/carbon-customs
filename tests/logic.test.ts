@@ -29,5 +29,5 @@ test('validateInquiry', () => {
 test('parseBuild reads valid ids and falls back on bad ones', () => {
   const b = parseBuild(new URLSearchParams('paint=blue&wheels=nope&calipers=red&carbon=body'))
   assert.deepEqual([b.paint.id, b.wheels.id, b.interior.id, b.calipers.id, b.carbon.id, b.finish.id], ['blue', 'silver', 'black', 'red', 'body', 'polished'])
-  assert.equal(describeBuild(b), 'Deep Blue paint, body color trim, polished Silver wheels, red calipers, Black Leather interior')
+  assert.equal(describeBuild(b), 'Deep Blue metallic paint, body color trim, polished Silver wheels, red calipers, Black Leather interior')
 })

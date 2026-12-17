@@ -95,12 +95,16 @@ interface TriplanarOptions {
  * only the base layer; the clearcoat keeps the smooth normal, like lacquer.
  */
 export function triplanar<M extends THREE.MeshStandardMaterial>(material: M, o: TriplanarOptions): M {
+  // Flake strength (0 to 1) stays adjustable after compiling: solid and matte paints turn it off.
+  const flakeAmount = { value: 1 }
+  material.userData.flakeAmount = flakeAmount
   material.onBeforeCompile = (shader) => {
     shader.uniforms.triMap = { value: o.map ?? null }
     shader.uniforms.triHeight = { value: o.height ?? null }
     shader.uniforms.triScale = { value: o.scale }
     shader.uniforms.triDepth = { value: o.depth ?? 0 }
     shader.uniforms.triFlakes = { value: o.flakes ? 1 / o.flakes : 0 }
+    shader.uniforms.triFlakeAmount = flakeAmount
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vTriPos;\nvarying vec3 vTriNormal;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTriPos = position;\nvTriNormal = normal;')
@@ -113,6 +117,7 @@ uniform sampler2D triHeight;
 uniform float triScale;
 uniform float triDepth;
 uniform float triFlakes;
+uniform float triFlakeAmount;
 vec4 triSample(sampler2D t) {
   vec3 w = pow(abs(normalize(vTriNormal)), vec3(4.0));
   w /= w.x + w.y + w.z;
@@ -136,7 +141,7 @@ vec3 triBump(vec3 pos, vec3 n, vec2 dH, float face) {
 ${o.height ? 'float triH = triSample(triHeight).r * triDepth;\nnormal = triBump(-vViewPosition, normal, vec2(dFdx(triH), dFdy(triH)), faceDirection);' : ''}
 ${o.flakes ? `// Random tilt per flake (any frame will do), faded out once flakes get smaller than a pixel to avoid grain.
 vec3 triCell = vTriPos * triFlakes;
-normal = normalize(normal + (triHash(floor(triCell)) - 0.5) * 0.22 * clamp(1.0 - length(fwidth(triCell)), 0.0, 1.0));` : ''}`)
+normal = normalize(normal + (triHash(floor(triCell)) - 0.5) * 0.22 * triFlakeAmount * clamp(1.0 - length(fwidth(triCell)), 0.0, 1.0));` : ''}`)
   }
   // Separate shader programs per option set.
   material.customProgramCacheKey = () => `tri:${!!o.map}:${!!o.height}:${!!o.flakes}`
@@ -144,13 +149,13 @@ normal = normalize(normal + (triHash(floor(triCell)) - 0.5) * 0.22 * clamp(1.0 -
 }
 
 /** Radial floor: a soft pool of light under the car that fades into the page background. */
-export function floorFade(bg: string) {
+export function floorFade(bg: string, pool: readonly [string, string] = ['rgb(30 30 33 / 0.86)', 'rgb(18 18 20 / 0.92)']) {
   const c = document.createElement('canvas')
   c.width = c.height = 512
   const g = c.getContext('2d')!
   const grad = g.createRadialGradient(256, 256, 0, 256, 256, 256)
-  grad.addColorStop(0, 'rgb(30 30 33 / 0.86)')
-  grad.addColorStop(0.35, 'rgb(18 18 20 / 0.92)')
+  grad.addColorStop(0, pool[0])
+  grad.addColorStop(0.35, pool[1])
   grad.addColorStop(1, bg)
   g.fillStyle = grad
   g.fillRect(0, 0, 512, 512)

@@ -66,6 +66,14 @@ export const images = {
     width: 546,
     height: 350,
   },
+  // Cut-out render of the configurator's 3D model (transparent background), so the hero headline can sit behind the car.
+  heroCar: {
+    src: '/images/studio/hero-car-2000.webp',
+    srcSet: '/images/studio/hero-car-1000.webp 1000w, /images/studio/hero-car-2000.webp 2000w',
+    alt: 'Render of a red Ferrari 458 Italia Spider with yellow brake calipers, front three-quarter view',
+    width: 2000,
+    height: 857,
+  },
   // Still render of the 3D configurator, shown until the visitor loads the live model.
   configuratorPoster: {
     src: '/images/configurator-poster.webp',
@@ -201,3 +209,27 @@ export const carModel = {
   name: 'Ferrari 458 Italia',
   credit: '3D model by vicent091036, via the three.js examples',
 }
+
+/**
+ * Profile renders of the configurator model in real paint and finish combinations
+ * (same materials as the live 3D viewer), for the homepage paint explorer.
+ * `build` is the configurator query that reproduces each one.
+ */
+export const paintRenders = [
+  { paint: 'red', coat: 'metallic', calipers: 'yellow', carbon: 'carbon', wheels: 'silver' },
+  { paint: 'obsidian', coat: 'gloss', calipers: 'red', carbon: 'carbon', wheels: 'silver' },
+  { paint: 'chalk', coat: 'satin', calipers: 'black', carbon: 'black', wheels: 'black' },
+  { paint: 'silver', coat: 'metallic', calipers: 'blue', carbon: 'carbon', wheels: 'silver' },
+  { paint: 'gunmetal', coat: 'matte', calipers: 'bronze', carbon: 'black', wheels: 'silver' },
+  { paint: 'yellow', coat: 'gloss', calipers: 'black', carbon: 'carbon', wheels: 'silver' },
+  { paint: 'blue', coat: 'metallic', calipers: 'red', carbon: 'carbon', wheels: 'silver' },
+  { paint: 'green', coat: 'satin', calipers: 'bronze', carbon: 'body', wheels: 'silver' },
+].map((b) => ({
+  build: b,
+  image: {
+    src: `/images/studio/paint-${b.paint}-1400.webp`,
+    srcSet: `/images/studio/paint-${b.paint}-800.webp 800w, /images/studio/paint-${b.paint}-1400.webp 1400w`,
+    width: 1400,
+    height: 444,
+  },
+}))

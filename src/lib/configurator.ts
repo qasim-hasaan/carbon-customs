@@ -14,6 +14,13 @@ export const configOptions = {
     { id: 'blue', label: 'Deep Blue', color: '#16284a' },
     { id: 'green', label: 'Forest Green', color: '#1d3a2a' },
   ],
+  // Clearcoat and flake settings for each are in paintFinishes.
+  coat: [
+    { id: 'metallic', label: 'Metallic', color: 'linear-gradient(135deg,#f2f2f0,#55585c 60%,#c9cbcf)' },
+    { id: 'gloss', label: 'Solid gloss', color: 'linear-gradient(160deg,#ffffff 0 18%,#6c6f74 19%)' },
+    { id: 'satin', label: 'Satin', color: 'linear-gradient(135deg,#a6a9ad,#6d7075)' },
+    { id: 'matte', label: 'Matte', color: '#6d7075' },
+  ],
   carbon: [
     { id: 'carbon', label: 'Exposed carbon fiber', color: '#1d1f22' },
     { id: 'black', label: 'Gloss black', color: '#0b0b0c' },
@@ -46,12 +53,21 @@ export const configOptions = {
   ],
 } satisfies Record<string, ConfigOption[]>
 
+/** Paint finishes: metallic has flakes under the clearcoat, solid gloss a deep lacquer, satin and matte a diffused top layer. */
+export const paintFinishes = {
+  metallic: { metalness: 0.45, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.02, flakes: 1 },
+  gloss: { metalness: 0.05, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.015, flakes: 0 },
+  satin: { metalness: 0.3, roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.38, flakes: 0.35 },
+  matte: { metalness: 0.15, roughness: 0.72, clearcoat: 0, clearcoatRoughness: 1, flakes: 0 },
+}
+
 export type ConfigGroup = keyof typeof configOptions
 export type Build = Record<ConfigGroup, ConfigOption>
 export const configGroups = Object.keys(configOptions) as ConfigGroup[]
 
 export const groupTitles: Record<ConfigGroup, string> = {
   paint: 'Exterior color',
+  coat: 'Paint finish',
   carbon: 'Carbon-fiber parts',
   wheels: 'Wheel color',
   finish: 'Wheel finish',
@@ -61,7 +77,7 @@ export const groupTitles: Record<ConfigGroup, string> = {
 
 /** Configurator steps: each shows one or more option groups. */
 export const configSteps = [
-  { id: 'exterior', label: 'Exterior', groups: ['paint', 'carbon'] },
+  { id: 'exterior', label: 'Exterior', groups: ['paint', 'coat', 'carbon'] },
   { id: 'wheels', label: 'Wheels', groups: ['wheels', 'finish', 'calipers'] },
   { id: 'interior', label: 'Interior', groups: ['interior'] },
 ] as const satisfies readonly { id: string; label: string; groups: readonly ConfigGroup[] }[]
@@ -74,7 +90,7 @@ export function parseBuild(params: URLSearchParams): Build {
 }
 
 export function describeBuild(b: Build): string {
-  return `${b.paint.label} paint, ${b.carbon.label.toLowerCase()} trim, ${b.finish.label.toLowerCase()} ${b.wheels.label} wheels, ${b.calipers.label.toLowerCase()} calipers, ${b.interior.label} interior`
+  return `${b.paint.label} ${b.coat.label.toLowerCase()} paint, ${b.carbon.label.toLowerCase()} trim, ${b.finish.label.toLowerCase()} ${b.wheels.label} wheels, ${b.calipers.label.toLowerCase()} calipers, ${b.interior.label} interior`
 }
 
 type Vec3 = readonly [number, number, number]
@@ -84,6 +100,8 @@ export const cameraViews = {
   front: { pos: [4.6, 1.6, -5.9], target: [0, 0.5, 0] },
   side: { pos: [7.4, 1.2, 0], target: [0, 0.5, 0] },
   rear: { pos: [-4.6, 1.8, 5.9], target: [0, 0.5, 0] },
+  nose: { pos: [0, 1.05, -8.2], target: [0, 0.55, 0] },
+  tail: { pos: [0, 1.25, 8.2], target: [0, 0.55, 0] },
   wheel: { pos: [2.6, 0.7, -2.6], target: [0.8, 0.35, -1.25] },
   top: { pos: [0.01, 7.5, 0.01], target: [0, 0, 0] },
   interior: { pos: [1.15, 2.05, 1.05], target: [-0.05, 0.55, -0.45] },
@@ -92,3 +110,14 @@ export type CameraView = keyof typeof cameraViews
 
 /** Which camera view best shows each step. */
 export const stepViews: Record<ConfigStep | 'summary', CameraView> = { exterior: 'front', wheels: 'wheel', interior: 'interior', summary: 'front' }
+
+/** Camera names shown on the buttons. */
+export const cameraLabels: Record<CameraView, string> = { front: 'Front 3/4', side: 'Profile', rear: 'Rear 3/4', nose: 'Front', tail: 'Rear', wheel: 'Wheel', top: 'Top', interior: 'Cabin' }
+
+/** Studio backdrops: background, the pool of light on the floor, and how bright the reflections are. Visual only, not part of the build. */
+export const backdrops = [
+  { id: 'studio', label: 'Dark studio', bg: '#080808', pool: ['rgb(30 30 33 / 0.86)', 'rgb(18 18 20 / 0.92)'], light: 1, exposure: 1.1 },
+  { id: 'gallery', label: 'Bright showroom', bg: '#cfccc5', pool: ['rgb(236 233 227 / 0.9)', 'rgb(214 211 204 / 0.92)'], light: 1.35, exposure: 1.2 },
+  { id: 'dusk', label: 'Evening', bg: '#161311', pool: ['rgb(58 42 32 / 0.85)', 'rgb(30 24 20 / 0.92)'], light: 0.55, exposure: 1 },
+] as const satisfies readonly { id: string; label: string; bg: string; pool: readonly [string, string]; light: number; exposure: number }[]
+export type Backdrop = (typeof backdrops)[number]
