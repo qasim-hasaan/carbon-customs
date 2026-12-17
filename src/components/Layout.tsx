@@ -2,7 +2,7 @@ import { ArrowUp } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import { useAsync } from '../hooks/useAsync'
-import { useReveals } from '../hooks/useReveals'
+import { getLenis, useMotion } from '../hooks/useMotion'
 import { getSiteContent } from '../services/contentService'
 import { ErrorBoundary } from './ErrorBoundary'
 import { Footer } from './Footer'
@@ -16,8 +16,11 @@ function ScrollManager() {
   const { pathname, hash } = useLocation()
   useEffect(() => {
     const target = hash && document.getElementById(hash.slice(1))
+    // Native jumps: Lenis follows them, and scrollIntoView keeps each target's scroll-margin.
+    getLenis()?.stop()
     if (target) target.scrollIntoView()
     else window.scrollTo({ top: 0, behavior: 'instant' })
+    getLenis()?.start()
   }, [pathname, hash])
   return null
 }
@@ -36,7 +39,7 @@ function BackToTop() {
       type="button"
       aria-label="Back to top"
       inert={!show}
-      onClick={() => window.scrollTo({ top: 0 })}
+      onClick={() => { const lenis = getLenis(); if (lenis) lenis.scrollTo(0, { duration: 1.4 }); else window.scrollTo({ top: 0 }) }}
       className={`fixed bottom-5 right-5 z-30 grid size-12 place-items-center border border-line-strong bg-bg text-fg transition-[opacity,translate,border-color,color] duration-500 ease-[var(--ease)] hover:border-accent hover:text-accent md:bottom-8 md:right-8 ${
         show ? 'opacity-100' : 'pointer-events-none translate-y-4 opacity-0'
       }`}
@@ -58,7 +61,7 @@ export function Layout() {
     // Keyboard and screen-reader users continue from the new page, not from a link that is gone.
     main.current?.focus({ preventScroll: true })
   }, [pathname])
-  useReveals()
+  useMotion()
   const announcement = useAsync(getSiteContent, []).data?.announcement
   return (
     <>

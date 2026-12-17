@@ -13,7 +13,7 @@
       "destination": "/api"
     },
     {
-      "source": "/((?!assets/|fonts/|images/|models/|draco/|api/).*)",
+      "source": "/((?!assets/|fonts/|images/|videos/|models/|draco/|api/).*)",
       "destination": "/index.html"
     }
   ],
@@ -28,7 +28,7 @@
       ]
     },
     {
-      "source": "/(images|models|draco)/(.*)",
+      "source": "/(images|videos|models|draco)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

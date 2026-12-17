@@ -1,16 +1,20 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import gsap from 'gsap'
 import { Link } from 'react-router'
 import { ChapterMark, MaskedLines } from '../components/Chapter'
 import { IntroCurtain } from '../components/IntroCurtain'
+import { MachineChapter } from '../components/MachineChapter'
 import { Seo } from '../components/Seo'
 import { SmartImage } from '../components/SmartImage'
 import { LoadError, Loading } from '../components/StatusMessage'
 import { VehicleImage } from '../components/VehicleImage'
-import { carModel, images, paintRenders, serviceImages, type SiteImage } from '../config/images'
+import { carModel, films, images, paintRenders, serviceImages, type SiteImage } from '../config/images'
+import { Film } from '../components/Film'
 import { companyIntro, values } from '../content/company'
 import { serviceTracks } from '../content/serviceTracks'
 import { useAsync } from '../hooks/useAsync'
+import { EASE, reducedMotion } from '../hooks/useMotion'
 import { configOptions, paintFinishes } from '../lib/configurator'
 import { availabilityLabel, formatDistance, formatPrice, segmentLabel } from '../lib/format'
 import { getFeaturedVehicles } from '../services/vehicleService'
@@ -27,6 +31,7 @@ export default function Home() {
       <IntroCurtain />
       <Hero />
       <Manifesto />
+      <MachineChapter n="03" />
       <ShowroomReel />
       <PaintExplorer />
       <ServiceIndex />
@@ -36,32 +41,51 @@ export default function Home() {
   )
 }
 
-/** Pointer and scroll position as CSS variables (--px, --py in -1…1, --sy in px), for layered parallax without re-rendering. */
-function useParallax<T extends HTMLElement>() {
+/**
+ * Hero choreography (GSAP): the car rolls onto its mark and the red full stop lands, then layers follow
+ * the mouse at different depths and the whole stage parts as the visitor scrolls away. Transforms only,
+ * so the headline and the car paint at once (LCP); waits for the opening titles when they play.
+ */
+function useHeroMotion<T extends HTMLElement>() {
   const ref = useRef<T>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current
-    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    let frame = 0
-    const set = (k: string, v: number) => el.style.setProperty(k, v.toFixed(3))
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => { set('--px', (e.clientX / innerWidth) * 2 - 1); set('--py', (e.clientY / innerHeight) * 2 - 1) })
-    }
-    const onScroll = () => { if (scrollY < innerHeight * 1.2) set('--sy', scrollY) }
-    addEventListener('pointermove', onMove, { passive: true })
-    addEventListener('scroll', onScroll, { passive: true })
-    return () => { cancelAnimationFrame(frame); removeEventListener('pointermove', onMove); removeEventListener('scroll', onScroll) }
+    if (!el || reducedMotion()) return
+    const ctx = gsap.context(() => {
+      const delay = document.querySelector('.intro-curtain') ? 1.45 : 0.1
+      gsap.timeline({ delay, defaults: { ease: EASE } })
+        .from('[data-hero="car"]', { xPercent: 22, duration: 2.4 }, 0)
+        .from('[data-hero="reflection"]', { opacity: 0, duration: 1.6 }, 0.6)
+        .from('[data-hero="back"]', { scale: 1.06, duration: 2.2 }, 0)
+        .from('[data-hero="front"]', { xPercent: -6, duration: 1.8 }, 0.15)
+        .from('[data-hero="dot"]', { scale: 0, transformOrigin: '50% 80%', duration: 0.6, ease: 'back.out(3)' }, 1)
+        .from('[data-hero="meta"]', { opacity: 0, y: 12, duration: 1, stagger: 0.08 }, 0.5)
+      const layers = gsap.utils.toArray<HTMLElement>('[data-depth]').map((l) => ({
+        d: Number(l.dataset.depth),
+        x: gsap.quickTo(l, 'x', { duration: 1.4, ease: 'power3' }),
+        y: gsap.quickTo(l, 'y', { duration: 1.4, ease: 'power3' }),
+      }))
+      const onMove = (e: PointerEvent) => {
+        if (e.pointerType !== 'mouse') return
+        const px = (e.clientX / innerWidth) * 2 - 1, py = (e.clientY / innerHeight) * 2 - 1
+        for (const l of layers) { l.x(px * l.d); l.y(py * l.d * 0.4) }
+      }
+      addEventListener('pointermove', onMove, { passive: true })
+      gsap.timeline({ scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: 0.6 }, defaults: { ease: 'none' } })
+        .to('[data-hero="back"]', { yPercent: -35, opacity: 0.25 }, 0)
+        .to('[data-hero="front"]', { xPercent: 14 }, 0)
+        .to('[data-hero="stage-car"]', { yPercent: 18, scale: 1.12 }, 0)
+      return () => removeEventListener('pointermove', onMove)
+    }, el)
+    return () => ctx.revert()
   }, [])
   return ref
 }
 
 /** Chapter 01. The headline sits behind the car and the second line in front of it; everything shifts a little with the pointer and scroll. */
 function Hero() {
-  const ref = useParallax<HTMLElement>()
+  const ref = useHeroMotion<HTMLElement>()
   const car = images.heroCar
-  const layer = (x: number, y: number, s = 0) => ({ transform: `translate3d(calc(var(--px, 0) * ${x}px), calc(var(--py, 0) * ${y}px + var(--sy, 0) * ${s}px), 0)` })
   return (
     <section ref={ref} aria-labelledby="hero-title" style={{ '--gutter': 'max(1.25rem, calc((100vw - 90rem) / 2 + 2.5rem))' } as CSSProperties} className="relative isolate flex min-h-[calc(100svh-6.25rem)] flex-col overflow-clip md:min-h-[calc(100svh-7.25rem)]">
       {/* Studio: a dark room with a pool of light on the floor and a horizon line. */}
@@ -69,22 +93,22 @@ function Hero() {
       <div aria-hidden className="absolute inset-x-0 top-[71%] -z-10 h-px bg-gradient-to-r from-transparent via-line-strong to-transparent md:top-[73%]" />
 
       <div className="container-page flex justify-between pt-2 md:pt-4">
-        <p className="label text-muted">Showroom <span className="text-accent">/</span> Workshop <span className="text-accent">/</span> Studio</p>
-        <p className="label text-muted max-sm:hidden">Tempe, Arizona <span className="text-line-strong">·</span> Est. 2011</p>
+        <p data-hero="meta" className="label text-muted">Showroom <span className="text-accent">/</span> Workshop <span className="text-accent">/</span> Studio</p>
+        <p data-hero="meta" className="label text-muted max-sm:hidden">Tempe, Arizona <span className="text-line-strong">·</span> Est. 2011</p>
       </div>
 
       {/* Stage: the first headline line sits behind the car, the second in front of it. */}
       <div className="relative min-h-[64vw] flex-1 sm:min-h-[52vw] md:min-h-0">
         <h1 id="hero-title" className="display pointer-events-none absolute inset-0 select-none">
-          <span className="absolute inset-x-0 top-[2%] text-center text-[clamp(4.25rem,17.2vw,19rem)]" style={layer(-14, -6, -0.12)}>Engineered</span>{' '}
-          <span className="absolute bottom-[3%] left-[var(--gutter)] z-20 text-[clamp(3.25rem,9vw,9.5rem)] md:bottom-[5%]" style={layer(10, 4, -0.04)}>Obsession<span className="text-accent">.</span></span>
+          <span data-depth="-14" className="absolute inset-x-0 top-[2%] text-center text-[clamp(4.25rem,17.2vw,19rem)]"><span data-hero="back" className="inline-block">Engineered</span></span>{' '}
+          <span data-depth="10" className="absolute bottom-[3%] left-[var(--gutter)] z-20 text-[clamp(3.25rem,9vw,9.5rem)] md:bottom-[5%]"><span data-hero="front" className="inline-block">Obsession<span data-hero="dot" className="inline-block text-accent">.</span></span></span>
         </h1>
         {/* Render of the configurator model, with its reflection on the studio floor. */}
         <div className="pointer-events-none absolute left-1/2 top-[22%] z-10 w-[118%] -translate-x-[54%] sm:w-[92%] md:top-[19%] lg:w-[70%] lg:-translate-x-[46%]">
-          <div style={layer(20, 8, 0.18)}>
-            <div className="intro-settle relative">
-              <img src={car.src} srcSet={car.srcSet} sizes="(min-width: 1024px) 70vw, (min-width: 640px) 92vw, 118vw" alt={car.alt} width={car.width} height={car.height} fetchPriority="high" className="relative w-full drop-shadow-[0_28px_24px_rgba(0,0,0,0.75)]" />
-              <img src={car.src} srcSet={car.srcSet} sizes="(min-width: 1024px) 70vw, (min-width: 640px) 92vw, 118vw" alt="" width={car.width} height={car.height} aria-hidden
+          <div data-depth="20">
+            <div data-hero="stage-car" className="relative">
+              <img data-hero="car" src={car.src} srcSet={car.srcSet} sizes="(min-width: 1024px) 70vw, (min-width: 640px) 92vw, 118vw" alt={car.alt} width={car.width} height={car.height} fetchPriority="high" className="relative w-full drop-shadow-[0_28px_24px_rgba(0,0,0,0.75)]" />
+              <img src={car.src} srcSet={car.srcSet} sizes="(min-width: 1024px) 70vw, (min-width: 640px) 92vw, 118vw" alt="" width={car.width} height={car.height} aria-hidden data-hero="reflection"
                 className="absolute inset-x-0 top-[96%] w-full -scale-y-100 opacity-25 [mask-image:linear-gradient(to_top,black,transparent_32%)]" />
             </div>
           </div>
@@ -151,7 +175,7 @@ function ShowroomReel() {
       <div className="container-page">
         <div className="flex flex-wrap items-end justify-between gap-6" data-reveal="mask">
           <div>
-            <ChapterMark n="03">The collection</ChapterMark>
+            <ChapterMark n="04">The collection</ChapterMark>
             <h2 id="reel-title" className="display display-md mt-6"><MaskedLines lines={['On the floor', 'this week']} /></h2>
           </div>
           <Link to="/showroom" className="btn btn-secondary">Full inventory <ArrowRight className="size-4" aria-hidden /></Link>
@@ -234,7 +258,7 @@ function PaintExplorer() {
       <div className="container-page">
         <div className="grid gap-8 lg:grid-cols-12" data-reveal="mask">
           <div className="lg:col-span-7">
-            <ChapterMark n="04">Customization studio</ChapterMark>
+            <ChapterMark n="05">Customization studio</ChapterMark>
             <h2 id="studio-title" className="display display-md mt-6"><MaskedLines lines={['Choose the finish.', <>Watch it change<span className="text-accent">.</span></>]} /></h2>
           </div>
           <p className="max-w-md self-end leading-relaxed text-muted lg:col-span-4 lg:col-start-9" data-reveal="up" style={stagger(2)}>
@@ -304,7 +328,7 @@ function ServiceIndex() {
     <section aria-labelledby="services-title" className="section">
       <div className="container-page">
         <div data-reveal="mask">
-          <ChapterMark n="05">Workshop and studio</ChapterMark>
+          <ChapterMark n="06">Workshop and studio</ChapterMark>
           <h2 id="services-title" className="display display-md mt-6"><MaskedLines lines={['Every discipline.', 'One building.']} /></h2>
         </div>
         {services.loading ? <Loading label="Loading services" /> : services.error ? <LoadError /> : (
@@ -377,7 +401,7 @@ function Inside() {
       <div className="container-page">
         <div className="grid gap-8 lg:grid-cols-12" data-reveal="mask">
           <div className="lg:col-span-8">
-            <ChapterMark n="06">Inside Carbon Customs</ChapterMark>
+            <ChapterMark n="07">Inside Carbon Customs</ChapterMark>
             <h2 id="inside-title" className="display display-lg mt-6"><MaskedLines lines={['Where vision', <>becomes machine<span className="text-accent">.</span></>]} /></h2>
           </div>
           <div className="self-end lg:col-span-4" data-reveal="up" style={stagger(2)}>
@@ -388,17 +412,29 @@ function Inside() {
             </div>
           </div>
         </div>
-        <div className="mt-16 grid gap-x-6 gap-y-10 md:grid-cols-12">
+        {/* Film strip: the work itself, in motion. */}
+        <ul className="mt-16 grid gap-6 md:grid-cols-3" aria-label="In the bays">
+          {[films.polish, films.ceramic, films.engine].map((f, i) => (
+            <li key={f.src} data-reveal="image" style={stagger(i)}>
+              <Film film={f} frameClassName="aspect-video md:aspect-[4/5]" />
+              <p className="label mt-3 flex gap-3 text-muted"><span className="text-accent">{pad(i + 1)}</span>{f.caption}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-24 grid gap-x-6 gap-y-10 md:grid-cols-12">
           {tour.map((t, i) => (
             <figure key={t.caption} className={t.className.replace(/aspect-\S+/, '')} data-reveal="image" style={stagger(i % 2)}>
-              <div className={`overflow-hidden bg-surface ${t.className.match(/aspect-\S+/)![0]}`}>
-                <img src={t.image.src} srcSet={t.image.srcSet} sizes={t.sizes} alt={t.image.alt} width={t.image.width} height={t.image.height} loading="lazy" decoding="async" className="settle-in size-full object-cover" />
+              <div className={`relative overflow-hidden bg-surface ${t.className.match(/aspect-\S+/)![0]}`}>
+                {/* Oversized and drifting at its own rate, so the collage gains depth as it scrolls. */}
+                <div data-parallax={[0.06, 0.1, 0.05, 0.08, 0.07][i % 5]} className="absolute inset-x-0 -top-[10%] h-[120%]">
+                  <img src={t.image.src} srcSet={t.image.srcSet} sizes={t.sizes} alt={t.image.alt} width={t.image.width} height={t.image.height} loading="lazy" decoding="async" className="settle-in size-full object-cover" />
+                </div>
               </div>
               <figcaption className="label mt-3 flex gap-3 text-muted"><span className="text-accent">{pad(i + 1)}</span>{t.caption}</figcaption>
             </figure>
           ))}
         </div>
-        <p className="label mt-10 text-muted">Illustrative images of the concept facility.</p>
+        <p className="label mt-10 text-muted">Illustrative images and stock footage, not the concept facility itself.</p>
       </div>
     </section>
   )
@@ -406,11 +442,10 @@ function Inside() {
 
 /** Chapter 08. Closing: one statement, one main action. */
 function Closing() {
-  const photo = images.facilityExterior
   return (
     <section aria-labelledby="closing-title" className="border-t border-line">
-      <div data-reveal="image" className="overflow-hidden">
-        <img src={photo.src} srcSet={photo.srcSet} sizes="100vw" alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" decoding="async" className="settle-in aspect-[16/9] w-full object-cover md:aspect-[21/8]" />
+      <div data-reveal="image">
+        <Film film={films.studio} frameClassName="aspect-[16/9] md:aspect-[21/8]" />
       </div>
       <div className="container-page grid gap-10 py-16 md:py-24 lg:grid-cols-12 lg:items-end" data-reveal="mask">
         <h2 id="closing-title" className="display display-lg lg:col-span-8"><MaskedLines lines={['Your vision.', <>Our obsession<span className="text-accent">.</span></>]} /></h2>

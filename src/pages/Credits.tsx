@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { DocPage } from '../components/DocPage'
 import { LoadError, Loading } from '../components/StatusMessage'
-import { carModel, serviceImages } from '../config/images'
+import { carModel, films, serviceImages } from '../config/images'
 import { useAsync } from '../hooks/useAsync'
 import { vehicleTitle } from '../lib/format'
 import { getVehicles } from '../services/vehicleService'
@@ -11,6 +11,7 @@ import type { PhotoCredit } from '../types'
 const sections = [
   { id: 'vehicles', title: 'Vehicle photos' },
   { id: 'services', title: 'Service photos' },
+  { id: 'films', title: 'Films' },
   { id: 'other', title: 'Other assets' },
 ]
 
@@ -48,6 +49,12 @@ export default function Credits() {
             {services.data!.map((s) => serviceImages[s.id] && <Credit key={s.id} label={s.name} c={serviceImages[s.id].credit} />)}
           </ul>
         )}
+      </section>
+      <section id="films" className="scroll-mt-24">
+        <h2 className="text-3xl md:text-4xl">Films</h2>
+        <ul className="mt-6">
+          {Object.values(films).map((f) => <Credit key={f.src} label={f.caption} c={f.credit} />)}
+        </ul>
       </section>
       <section id="other" className="scroll-mt-24">
         <h2 className="text-3xl md:text-4xl">Other assets</h2>

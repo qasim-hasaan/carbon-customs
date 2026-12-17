@@ -12,6 +12,62 @@ export interface Scene {
   apply: (b: Build) => void
   goTo: (v: CameraView, spin?: boolean) => void
   setBackdrop: (b: Backdrop) => void
+  /** Scripted camera: glide toward this position and target (scroll-driven chapters). */
+  fly: (pos: THREE.Vector3Tuple, target: THREE.Vector3Tuple, speed?: number) => void
+  /** Turns the car and the stage dial, in radians. */
+  spin: (angle: number) => void
+}
+
+export interface SceneOptions {
+  /** The car alone on a transparent background (renders the homepage cut-outs). */
+  alpha?: boolean
+  /** Camera driven by code only: no orbit controls, no auto-rotate, no opening flight. */
+  scripted?: boolean
+  /** The built studio set: dial rings on the floor, light blades and an overhead softbox. */
+  stage?: boolean
+}
+
+/**
+ * A precision-instrument set built from primitives: a dial of 120 ticks with a red index ring
+ * around the turntable, five vertical light blades on an arc behind the car and a long softbox
+ * overhead. All emissive, so they read in the paint and in the mirror floor without extra lights.
+ */
+function buildStage() {
+  const stage = new THREE.Group()
+  const line = (color: string, opacity = 1) => new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, toneMapped: false, side: THREE.DoubleSide })
+  const flat = (geo: THREE.BufferGeometry, mat: THREE.Material, y = 0.004) => { const m = new THREE.Mesh(geo, mat); m.rotation.x = -Math.PI / 2; m.position.y = y; return m }
+
+  const dial = new THREE.Group()
+  dial.add(flat(new THREE.RingGeometry(3.05, 3.075, 160), line('#ee3f3f')))
+  dial.add(flat(new THREE.RingGeometry(3.55, 3.56, 160), line('#e9e7e2', 0.35)))
+  dial.add(flat(new THREE.RingGeometry(4.6, 4.605, 160), line('#e9e7e2', 0.12)))
+  const tick = new THREE.PlaneGeometry(0.012, 1)
+  const ticks = new THREE.InstancedMesh(tick, line('#e9e7e2', 0.5), 120)
+  const m = new THREE.Matrix4()
+  for (let i = 0; i < 120; i++) {
+    const a = (i / 120) * Math.PI * 2
+    const len = i % 10 === 0 ? 0.32 : i % 5 === 0 ? 0.2 : 0.1
+    const r = 3.6 + len / 2
+    m.compose(new THREE.Vector3(Math.sin(a) * r, 0.004, Math.cos(a) * r), new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, a)), new THREE.Vector3(1, len, 1))
+    ticks.setMatrixAt(i, m)
+  }
+  dial.add(ticks)
+  stage.add(dial)
+
+  const blade = new THREE.BoxGeometry(0.035, 3.4, 0.035)
+  const bladeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffffff').multiplyScalar(2.2), toneMapped: false })
+  for (let i = 0; i < 5; i++) {
+    // Behind the car as seen from the front views (the nose points to -z).
+    const a = (i - 2) * 0.32
+    const b = new THREE.Mesh(blade, bladeMat)
+    b.position.set(Math.sin(a) * 7.5, 1.7, Math.cos(a) * 7.5)
+    stage.add(b)
+  }
+  const softbox = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 0.9), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffffff').multiplyScalar(1.6), toneMapped: false, side: THREE.DoubleSide }))
+  softbox.rotation.x = Math.PI / 2
+  softbox.position.y = 4.2
+  stage.add(softbox)
+  return { stage, dial }
 }
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -20,7 +76,7 @@ const BG = backdrops[0].bg
 const finishes = { polished: { metalness: 1, roughness: 0.12 }, satin: { metalness: 0.9, roughness: 0.38 }, matte: { metalness: 0.6, roughness: 0.75 } }
 
 /** `alpha` renders the car alone on a transparent background (used to render the homepage hero cut-out). */
-export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatus: (s: 'ready' | 'error') => void, onProgress: (pct: number) => void, { alpha = false } = {}): Scene & { dispose: () => void; render: () => void } {
+export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatus: (s: 'ready' | 'error') => void, onProgress: (pct: number) => void, { alpha = false, scripted = false, stage = false }: SceneOptions = {}): Scene & { dispose: () => void; render: () => void } {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha, preserveDrawingBuffer: alpha })
   const dpr = Math.min(window.devicePixelRatio, 2)
   renderer.setPixelRatio(dpr)
@@ -39,12 +95,14 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
   controls.minDistance = 0.5
   controls.maxDistance = 10
   controls.maxPolarAngle = Math.PI / 2 - 0.04
-  controls.autoRotate = !reducedMotion()
+  controls.enabled = !scripted
+  controls.autoRotate = !reducedMotion() && !scripted
   controls.autoRotateSpeed = 0.5
   controls.addEventListener('start', () => { controls.autoRotate = false; flight = null })
   // Opening shot: the camera glides in from a wide, high angle once the model is ready.
   const front = cameraViews.front
-  camera.position.set(...front.pos).multiplyScalar(reducedMotion() ? 1 : 1.7).setY(reducedMotion() ? front.pos[1] : 4.2)
+  const still = reducedMotion() || scripted
+  camera.position.set(...front.pos).multiplyScalar(still ? 1 : 1.7).setY(still ? front.pos[1] : 4.2)
   controls.target.set(...front.target)
 
   // Polished showroom floor: a mirror under a dark, partly transparent layer that fades into the page.
@@ -55,6 +113,11 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
   floor.rotation.x = -Math.PI / 2
   floor.position.y = 0.001
   if (!alpha) scene.add(mirror, floor)
+  const set = stage && !alpha ? buildStage() : null
+  if (set) scene.add(set.stage)
+  // The car and its generated calipers turn together, like a turntable.
+  const turntable = new THREE.Group()
+  scene.add(turntable)
 
   const weave = carbonWeave()
   const leatherGrain = new THREE.TextureLoader().load(carModel.leatherGrain, (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true })
@@ -99,9 +162,9 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
     shadow.position.y = 0.003
     shadow.renderOrder = 2
     if (!alpha) car.add(shadow)
-    scene.add(car, ...makeCalipers(car, calipers))
+    turntable.add(car, ...makeCalipers(car, calipers))
     if (current) apply(current, true)
-    if (!reducedMotion()) flight = { pos: new THREE.Vector3(...front.pos), target: new THREE.Vector3(...front.target), speed: 1.6 }
+    if (!still) flight = { pos: new THREE.Vector3(...front.pos), target: new THREE.Vector3(...front.target), speed: 1.6 }
     onStatus('ready')
   }, (e) => e.total && onProgress(Math.round((e.loaded / e.total) * 100)), () => onStatus('error'))
 
@@ -123,6 +186,7 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
   io.observe(host)
 
   let flight: { pos: THREE.Vector3; target: THREE.Vector3; speed: number } | null = null
+  let spinTo = 0
   // Colors ease to their new value, so each change is visible as it happens.
   const fades: [THREE.Color, THREE.Color][] = []
   let last = 0
@@ -136,9 +200,12 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
       const f = 1 - Math.exp(-dt * 4 * flight.speed)
       camera.position.lerp(flight.pos, f)
       controls.target.lerp(flight.target, f)
-      if (camera.position.distanceTo(flight.pos) < 0.01) flight = null
+      if (camera.position.distanceTo(flight.pos) < 0.001 && controls.target.distanceTo(flight.target) < 0.001) flight = null
     }
-    controls.update(dt)
+    turntable.rotation.y += (spinTo - turntable.rotation.y) * (1 - Math.exp(-dt * 5))
+    if (set) set.dial.rotation.y = turntable.rotation.y * 0.5
+    if (scripted) camera.lookAt(controls.target)
+    else controls.update(dt)
     renderer.render(scene, camera)
   })
 
@@ -183,6 +250,11 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
       if (reducedMotion()) { camera.position.copy(pos); controls.target.copy(target) }
       else flight = { pos, target, speed: 1 }
     },
+    fly: (pos, target, speed = 2.5) => {
+      flight = { pos: new THREE.Vector3(...pos), target: new THREE.Vector3(...target), speed }
+      if (reducedMotion()) { camera.position.copy(flight.pos); controls.target.copy(flight.target); flight = null }
+    },
+    spin: (angle) => { spinTo = angle },
     dispose: () => {
       renderer.setAnimationLoop(null)
       ro.disconnect()

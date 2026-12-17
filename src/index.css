@@ -213,77 +213,29 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Motion system ("mechanical precision": ease-out, no bounce)
-   - data-reveal="up" | "image" | "mask": revealed once when scrolled into view
-     (useReveals sets data-in). --i staggers siblings, --l staggers .line spans.
-   - .intro-settle: the homepage hero eases to rest on load.
-   - <details> accordions animate their height (progressive enhancement). Headlines and
-     text above the fold never animate, so they paint immediately (LCP).
-   - .swap-in / .page-enter: re-keyed content and page changes.
-   Hidden states only exist under no-preference, so reduced motion shows all.
+   Motion system: GSAP + ScrollTrigger + Lenis (src/hooks/useMotion.ts). CSS holds only the
+   states before an element is revealed, under html.motion, which useMotion sets when motion
+   is allowed: without JS or with reduced motion everything is simply visible.
+   - data-reveal="up|image|wipe|mask" (+ .line > span, .settle-in, .draw, .marker inside),
+     --i staggers siblings; data-parallax="0.1" drifts with scroll.
+   - .swap-in, .page-enter, .intro-settle, .reel-in, .intro-curtain, the menu: entrances played by GSAP.
 --------------------------------------------------------------------------- */
+.motion [data-reveal="up"]:not([data-in]) { opacity: 0; }
+.motion [data-reveal="image"]:not([data-in]) { clip-path: inset(100% 0 0 0); }
+.motion [data-reveal="wipe"]:not([data-in]) { clip-path: inset(0 100% 0 0); }
+.motion [data-reveal]:not([data-in]) .line > span { translate: 0 108%; }
+.motion [data-reveal]:not([data-in]) .draw { scale: 0 1; }
+.motion [data-reveal]:not([data-in]) .marker { opacity: 0; }
+[data-reveal] .line > span { display: inline-block; }
+.menu-dialog::backdrop { background: transparent; }
+
+/* Accordions (<details>) open and close smoothly where the browser supports it. */
 @media (prefers-reduced-motion: no-preference) {
-  [data-reveal] {
-    transition: opacity var(--dur-reveal) var(--ease), transform var(--dur-reveal) var(--ease), clip-path var(--dur-cine) var(--ease-in-out);
-    transition-delay: calc(var(--i, 0) * var(--stagger));
-  }
-  [data-reveal="up"]:not([data-in]) { opacity: 0; transform: translateY(1.5rem); }
-  [data-reveal="image"] { clip-path: inset(0); }
-  [data-reveal="image"]:not([data-in]) { clip-path: inset(100% 0 0 0); }
-  [data-reveal="wipe"] { clip-path: inset(0); }
-  [data-reveal="wipe"]:not([data-in]) { clip-path: inset(0 100% 0 0); }
-
-  /* Masked lines rise into place one after another. */
-  [data-reveal] .line > span { display: inline-block; transition: translate var(--dur-reveal) var(--ease); transition-delay: calc(var(--l, 0) * 90ms + var(--i, 0) * var(--stagger)); }
-  [data-reveal]:not([data-in]) .line > span { translate: 0 105%; }
-  /* Photo that settles into its frame as the frame is revealed. */
-  [data-reveal] .settle-in { transition: scale 1600ms var(--ease); }
-  [data-reveal]:not([data-in]) .settle-in { scale: 1.14; }
-  /* Rules and index ticks draw in from the left. */
-  [data-reveal] .draw { transform-origin: left; transition: scale var(--dur-cine) var(--ease-in-out); transition-delay: calc(var(--i, 0) * var(--stagger)); }
-  [data-reveal]:not([data-in]) .draw { scale: 0 1; }
-
-  /* Team photo markers appear after the photo has revealed. */
-  [data-reveal] .marker { transition: opacity 400ms; transition-delay: calc(500ms + var(--i, 0) * var(--stagger)); }
-  [data-reveal]:not([data-in]) .marker { opacity: 0; }
-
-  .intro-settle { animation: settle 1800ms var(--ease) both; }
-
-  /* Accordions (<details>) open and close smoothly where the browser supports it. */
   details { interpolate-size: allow-keywords; }
   details::details-content { height: 0; overflow: clip; transition: height 450ms var(--ease), content-visibility 450ms allow-discrete; }
   details[open]::details-content { height: auto; }
-  .swap-in { animation: fade-up 450ms var(--ease) both; }
-  .page-enter { animation: fade-up 450ms var(--ease) backwards; }
 }
-
-@keyframes fade-up { from { opacity: 0; translate: 0 0.75rem; } }
-@keyframes settle { from { scale: 1.06; } }
-@keyframes scan { from { translate: -101% 0; } to { translate: 101% 0; } }
-
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
-
-/* Full-screen menu (Navbar): fades in from the top layer, items rise in sequence. */
-.menu-dialog::backdrop { background: transparent; }
-@media (prefers-reduced-motion: no-preference) {
-  .menu-dialog { opacity: 0; transition: opacity 450ms var(--ease), display 450ms allow-discrete, overlay 450ms allow-discrete; }
-  .menu-dialog[open] { opacity: 1; }
-  @starting-style { .menu-dialog[open] { opacity: 0; } }
-  .menu-dialog[open] .menu-item { animation: fade-up 700ms var(--ease) both; animation-delay: calc(120ms + var(--i, 0) * 45ms); }
-}
-
-/* Homepage opening titles (IntroCurtain) and the showroom reel's photo wipe. */
-@media (prefers-reduced-motion: no-preference) {
-  .intro-curtain { animation: curtain-up 700ms var(--ease-in-out) 1350ms both; }
-  .intro-word { animation: fade-up 700ms var(--ease) both; }
-  .intro-scan { animation: scan 1100ms var(--ease-in-out) 150ms both; }
-  .reel-in { animation: reel 900ms var(--ease-in-out) both; }
-}
-@keyframes curtain-up { to { clip-path: inset(0 0 100% 0); visibility: hidden; } }
-@keyframes reel { from { clip-path: inset(0 0 0 100%); } }

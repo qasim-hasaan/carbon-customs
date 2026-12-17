@@ -233,3 +233,16 @@ export const paintRenders = [
     height: 444,
   },
 }))
+
+/**
+ * Short silent films (Mixkit free stock, Mixkit License), 720p, self-hosted in public/videos with a poster
+ * frame. Subjects checked frame by frame. Shown on the homepage and listed on /credits.
+ */
+export interface Film { src: string; poster: string; alt: string; caption: string; credit: PhotoCredit }
+const mixkit = (title: string, id: number): PhotoCredit => ({ title, author: 'Mixkit', license: 'Mixkit License', licenseUrl: 'https://mixkit.co/license/#videoFree', sourceUrl: `https://mixkit.co/free-stock-video/${title.toLowerCase().replace(/ /g, '-')}-${id}/` })
+export const films = {
+  studio: { src: '/videos/studio-458.mp4', poster: '/videos/studio-458.webp', alt: 'A red Ferrari 458 turning slowly under a long softbox in a dark studio with red light strips', caption: 'Studio light', credit: mixkit('Red luxury sports car with a spotlight', 35576) },
+  polish: { src: '/videos/paint-polish.mp4', poster: '/videos/paint-polish.webp', alt: 'Gloved hand running a dual-action polisher with a red pad over dark gray paint', caption: 'Paint correction', credit: mixkit('Close up of a mechanic polishing a car', 47829) },
+  ceramic: { src: '/videos/ceramic-coat.mp4', poster: '/videos/ceramic-coat.webp', alt: 'Technician wiping ceramic coating onto a gray panel with an applicator block', caption: 'Ceramic coating', credit: mixkit('Technician carefully shining a polished car', 47831) },
+  engine: { src: '/videos/engine-bay.mp4', poster: '/videos/engine-bay.webp', alt: 'Slow pan across a red car’s engine bay, cam cover and coil packs', caption: 'Engine bay', credit: mixkit('Closeup of sports car engine', 65) },
+} satisfies Record<string, Film>

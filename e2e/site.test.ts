@@ -216,6 +216,31 @@ test('configurator: options update the URL, the 3D model loads and the build rea
   await page.context().close()
 })
 
+test('with motion: smooth scroll reveals sections, the 3D chapter loads and films play, all without errors', async () => {
+  // Every other test runs with reduced motion; this one runs the GSAP/Lenis path a visitor normally gets.
+  const { page, problems } = await open('/', 1440, (p) => p.context().addInitScript(() => sessionStorage.setItem('cc-intro-seen', '1')))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.reload()
+  await page.locator('h1').waitFor()
+  assert.ok(await page.evaluate(() => document.documentElement.classList.contains('motion')))
+  await page.mouse.move(700, 450)
+  const scrollTo = async (selector: string) => {
+    const y = await page.locator(selector).evaluate((e) => e.getBoundingClientRect().top + scrollY)
+    for (let i = 0; i < 60 && Math.abs(y - (await page.evaluate(() => scrollY))) > 40; i++) {
+      await page.mouse.wheel(0, Math.sign(y - (await page.evaluate(() => scrollY))) * 600)
+      await page.waitForTimeout(80)
+    }
+  }
+  await scrollTo('#machine-title')
+  await page.locator('canvas[aria-label^="3D model"]').and(page.locator('.opacity-100')).waitFor({ timeout: 60000 })
+  await scrollTo('#inside-title')
+  await page.waitForFunction(() => [...document.querySelectorAll('[aria-labelledby="inside-title"] [data-reveal]')].some((e) => e.hasAttribute('data-in')))
+  await scrollTo('[aria-label="In the bays"]')
+  await page.waitForFunction(() => [...document.querySelectorAll('video')].some((v) => !v.paused))
+  assert.deepEqual(problems, [])
+  await page.context().close()
+})
+
 test('booking: choose services and a free time; the result says it is not confirmed yet', async () => {
   const { page, problems } = await open('/book?service=maintenance', 390)
   assert.ok(await page.getByLabel(/General Maintenance/).isChecked(), 'service from the link is preselected')
