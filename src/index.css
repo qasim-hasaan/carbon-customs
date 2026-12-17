@@ -5,36 +5,48 @@
 @font-face { font-family: 'Barlow Condensed'; font-weight: 600; font-display: swap; src: url('/fonts/BarlowCondensed-600.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Barlow Condensed'; font-weight: 700; font-display: swap; src: url('/fonts/BarlowCondensed-700.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Inter'; font-weight: 400 600; font-display: swap; src: url('/fonts/Inter-var.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 400; font-display: swap; src: url('/fonts/IBMPlexMono-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 500; font-display: swap; src: url('/fonts/IBMPlexMono-500.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
-/* Design tokens: the single source for colors, type and spacing. */
+/* Design tokens: the single source for colors, type and spacing.
+   "Engineered Obsession": monochrome and industrial, one disciplined red. */
 @theme {
-  --color-bg: #0b0b0c;
-  --color-surface: #151517;
-  --color-surface-2: #1c1c1f;
-  --color-line: #2a2b2f;
-  --color-line-strong: #3a3b40;
-  --color-fg: #f2f2f0;
-  --color-muted: #a3a4a8;
-  --color-accent: #b08d57;
-  --color-accent-hover: #c4a26f;
+  --color-bg: #080808;          /* obsidian */
+  --color-surface: #111111;     /* carbon */
+  --color-surface-2: #1c1d1f;   /* graphite */
+  --color-line: #232427;
+  --color-line-strong: #3a3c40; /* gunmetal, lifted so 1px rules stay visible */
+  --color-fg: #e9e7e2;          /* warm off-white */
+  --color-muted: #969a9e;       /* titanium */
+  --color-accent: #ee3f3f;      /* signal red: active states, indicators, text accents (4.5:1 on carbon) */
+  --color-accent-hover: #ff5f57;
+  --color-blood: #9b1724;       /* blood red: fills and accents on paper */
+  --color-action: #b3202a;      /* primary button fill: 5.3:1 with off-white text */
+  --color-paper: #e9e7e2;
+  --color-ink: #111111;
   --color-ok: #8fb38a;
   --color-warn: #d2b06b;
-  --color-danger: #e08a7e;
+  --color-danger: #f08a7e;
 
   --font-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
 
-  --spacing-section: 6rem;
-  --spacing-section-sm: 4rem;
-  --container-page: 80rem;
+  --spacing-section: 8rem;
+  --spacing-section-sm: 4.5rem;
+  --container-page: 90rem;
 }
 
 @layer base {
   :root {
-    /* Motion tokens: one easing for everything. */
+    /* Motion tokens: one precise ease-out (no springs, no bounce) and a timing scale. */
     --ease: cubic-bezier(0.16, 1, 0.3, 1);
-    --dur-reveal: 600ms;
-    --stagger: 50ms;
+    --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+    --dur-micro: 180ms;
+    --dur-ui: 380ms;
+    --dur-reveal: 800ms;
+    --dur-cine: 1200ms;
+    --stagger: 70ms;
   }
   html {
     background: var(--color-bg);
@@ -50,8 +62,7 @@
   h1, h2, h3, h4 {
     font-family: var(--font-display);
     font-weight: 600;
-    line-height: 1.02;
-    letter-spacing: 0.005em;
+    line-height: 0.98;
     text-transform: uppercase;
     text-wrap: balance;
   }
@@ -76,7 +87,7 @@
     padding-inline: 1.25rem;
   }
   @media (min-width: 768px) {
-    .container-page { padding-inline: 2rem; }
+    .container-page { padding-inline: 2.5rem; }
   }
   .section {
     padding-block: var(--spacing-section-sm);
@@ -84,19 +95,64 @@
   @media (min-width: 768px) {
     .section { padding-block: var(--spacing-section); }
   }
+  /* Light editorial chapter: the same utilities, re-pointed at paper and ink. */
+  .theme-paper {
+    --color-bg: var(--color-paper);
+    --color-surface: #dedbd4;
+    --color-surface-2: #d3d0c8;
+    --color-fg: var(--color-ink);
+    --color-muted: #55585c;
+    --color-line: rgb(17 17 17 / 0.14);
+    --color-line-strong: rgb(17 17 17 / 0.32);
+    --color-accent: var(--color-blood);
+    --color-accent-hover: #7a111c;
+    background: var(--color-bg);
+    color: var(--color-fg);
+    color-scheme: light;
+  }
+  .theme-paper ::selection { background: var(--color-ink); color: var(--color-paper); }
+  /* Oversized display type: tight leading, near-zero tracking. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 0.84;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+  .display-xl { font-size: clamp(4.25rem, 15.5vw, 15rem); }
+  .display-lg { font-size: clamp(3.25rem, 9.5vw, 9.5rem); }
+  .display-md { font-size: clamp(2.75rem, 6vw, 6rem); }
+  /* Technical metadata: indexes, specs, captions. */
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 1.5;
+  }
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  /* One line of a masked headline: <span class="line"><span>…</span></span>. */
+  .line { display: block; overflow: clip; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+  /* Hairline with tick marks, like a measuring scale. */
+  .rule-ticks {
+    height: 7px;
+    border-bottom: 1px solid var(--color-line-strong);
+    background: repeating-linear-gradient(90deg, var(--color-line-strong) 0 1px, transparent 1px 2.5rem) left bottom / 100% 6px no-repeat;
+  }
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    min-height: 2.875rem;
-    padding: 0.625rem 1.375rem;
+    gap: 0.625rem;
+    min-height: 3rem;
+    padding: 0.625rem 1.5rem;
     border: 1px solid transparent;
     border-radius: 2px;
     font-family: var(--font-display);
     font-size: 1.0625rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     white-space: nowrap;
     transition: background-color 200ms, background-size 300ms var(--ease), border-color 200ms, color 200ms, scale 150ms;
@@ -105,10 +161,12 @@
   .btn svg { transition: translate 300ms var(--ease); }
   .btn:hover svg:last-child { translate: 3px 0; }
   .btn-primary {
-    background: var(--color-accent);
-    color: var(--color-bg);
+    background: var(--color-action);
+    color: #f4f2ee;
   }
-  .btn-primary:hover { background: var(--color-accent-hover); }
+  .btn-primary:hover { background: var(--color-blood); }
+  .theme-paper .btn-primary { background: var(--color-ink); color: var(--color-paper); }
+  .theme-paper .btn-primary:hover { background: var(--color-blood); }
   /* Secondary buttons fill from the left on hover. */
   .btn-secondary {
     border-color: var(--color-line-strong);
@@ -136,16 +194,16 @@
   .link-line:hover { background-size: 100% 1px; }
   .field {
     width: 100%;
-    min-height: 2.875rem;
+    min-height: 3rem;
     padding: 0.625rem 0.875rem;
     background: var(--color-bg);
-    border: 1px solid var(--color-line);
+    border: 1px solid var(--color-line-strong);
     border-radius: 2px;
     color: var(--color-fg);
     transition: border-color 160ms;
   }
-  .field::placeholder { color: #75767b; }
-  .field:hover { border-color: var(--color-line-strong); }
+  .field::placeholder { color: #7a7d82; }
+  .field:hover { border-color: var(--color-muted); }
   .field:focus-visible { outline-offset: 0; border-color: var(--color-accent); }
   .field[aria-invalid="true"] { border-color: var(--color-danger); }
   .placeholder-hatch {
@@ -155,10 +213,10 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Motion system
-   - data-reveal="up" | "image": revealed once when scrolled into view
-     (useReveals sets data-in). --i staggers siblings.
-   - .intro-settle: the homepage photo eases to rest on load.
+   Motion system ("mechanical precision": ease-out, no bounce)
+   - data-reveal="up" | "image" | "mask": revealed once when scrolled into view
+     (useReveals sets data-in). --i staggers siblings, --l staggers .line spans.
+   - .intro-settle: the homepage hero eases to rest on load.
    - <details> accordions animate their height (progressive enhancement). Headlines and
      text above the fold never animate, so they paint immediately (LCP).
    - .swap-in / .page-enter: re-keyed content and page changes.
@@ -166,29 +224,42 @@
 --------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: no-preference) {
   [data-reveal] {
-    transition: opacity var(--dur-reveal) var(--ease), transform var(--dur-reveal) var(--ease), clip-path 800ms var(--ease);
+    transition: opacity var(--dur-reveal) var(--ease), transform var(--dur-reveal) var(--ease), clip-path var(--dur-cine) var(--ease-in-out);
     transition-delay: calc(var(--i, 0) * var(--stagger));
   }
-  [data-reveal="up"]:not([data-in]) { opacity: 0; transform: translateY(1rem); }
+  [data-reveal="up"]:not([data-in]) { opacity: 0; transform: translateY(1.5rem); }
   [data-reveal="image"] { clip-path: inset(0); }
   [data-reveal="image"]:not([data-in]) { clip-path: inset(100% 0 0 0); }
+  [data-reveal="wipe"] { clip-path: inset(0); }
+  [data-reveal="wipe"]:not([data-in]) { clip-path: inset(0 100% 0 0); }
+
+  /* Masked lines rise into place one after another. */
+  [data-reveal] .line > span { display: inline-block; transition: translate var(--dur-reveal) var(--ease); transition-delay: calc(var(--l, 0) * 90ms + var(--i, 0) * var(--stagger)); }
+  [data-reveal]:not([data-in]) .line > span { translate: 0 105%; }
+  /* Photo that settles into its frame as the frame is revealed. */
+  [data-reveal] .settle-in { transition: scale 1600ms var(--ease); }
+  [data-reveal]:not([data-in]) .settle-in { scale: 1.14; }
+  /* Rules and index ticks draw in from the left. */
+  [data-reveal] .draw { transform-origin: left; transition: scale var(--dur-cine) var(--ease-in-out); transition-delay: calc(var(--i, 0) * var(--stagger)); }
+  [data-reveal]:not([data-in]) .draw { scale: 0 1; }
 
   /* Team photo markers appear after the photo has revealed. */
   [data-reveal] .marker { transition: opacity 400ms; transition-delay: calc(500ms + var(--i, 0) * var(--stagger)); }
   [data-reveal]:not([data-in]) .marker { opacity: 0; }
 
-  .intro-settle { animation: settle 1400ms var(--ease) both; }
+  .intro-settle { animation: settle 1800ms var(--ease) both; }
 
   /* Accordions (<details>) open and close smoothly where the browser supports it. */
   details { interpolate-size: allow-keywords; }
   details::details-content { height: 0; overflow: clip; transition: height 450ms var(--ease), content-visibility 450ms allow-discrete; }
   details[open]::details-content { height: auto; }
-  .swap-in { animation: fade-up 400ms var(--ease) both; }
-  .page-enter { animation: fade-up 350ms var(--ease) backwards; }
+  .swap-in { animation: fade-up 450ms var(--ease) both; }
+  .page-enter { animation: fade-up 450ms var(--ease) backwards; }
 }
 
-@keyframes fade-up { from { opacity: 0; translate: 0 0.5rem; } }
-@keyframes settle { from { scale: 1.05; } }
+@keyframes fade-up { from { opacity: 0; translate: 0 0.75rem; } }
+@keyframes settle { from { scale: 1.06; } }
+@keyframes scan { from { translate: -101% 0; } to { translate: 101% 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -197,3 +268,22 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Full-screen menu (Navbar): fades in from the top layer, items rise in sequence. */
+.menu-dialog::backdrop { background: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  .menu-dialog { opacity: 0; transition: opacity 450ms var(--ease), display 450ms allow-discrete, overlay 450ms allow-discrete; }
+  .menu-dialog[open] { opacity: 1; }
+  @starting-style { .menu-dialog[open] { opacity: 0; } }
+  .menu-dialog[open] .menu-item { animation: fade-up 700ms var(--ease) both; animation-delay: calc(120ms + var(--i, 0) * 45ms); }
+}
+
+/* Homepage opening titles (IntroCurtain) and the showroom reel's photo wipe. */
+@media (prefers-reduced-motion: no-preference) {
+  .intro-curtain { animation: curtain-up 700ms var(--ease-in-out) 1350ms both; }
+  .intro-word { animation: fade-up 700ms var(--ease) both; }
+  .intro-scan { animation: scan 1100ms var(--ease-in-out) 150ms both; }
+  .reel-in { animation: reel 900ms var(--ease-in-out) both; }
+}
+@keyframes curtain-up { to { clip-path: inset(0 0 100% 0); visibility: hidden; } }
+@keyframes reel { from { clip-path: inset(0 0 0 100%); } }

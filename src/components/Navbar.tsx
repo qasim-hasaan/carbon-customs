@@ -1,119 +1,160 @@
-import { Menu, X } from 'lucide-react'
-import { useEffect, useState, type CSSProperties } from 'react'
+import { ArrowUpRight } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
-import { navLinks } from '../config/site'
+import { images, serviceImages, type SiteImage } from '../config/images'
+import { navLinks, siteConfig } from '../config/site'
 import { Logo } from './Logo'
 
 const bookVisit = `/contact?${new URLSearchParams({ topic: 'Book a viewing' })}`
 
-// Underline grows from the left on hover and stays for the active page.
-const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `relative py-2 font-display text-base xl:text-[1.0625rem] font-medium uppercase tracking-[0.06em] transition-colors hover:text-fg after:absolute after:inset-x-0 after:-bottom-px after:h-px after:origin-left after:transition-transform after:duration-300 after:ease-[var(--ease)] hover:after:scale-x-100 ${
-    isActive ? 'text-fg after:bg-accent after:scale-x-100' : 'text-muted after:bg-fg/50 after:scale-x-0'
-  }`
+/** The few destinations shown in the bar on wide screens; the menu holds everything. */
+const barLinks = ['/showroom', '/configurator', '/services', '/workshop', '/about', '/contact']
 
-/** Hides the bar while scrolling down a page and brings it back on any scroll up. */
-function useHideOnScroll() {
-  const [hidden, setHidden] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
+/** The photo the menu shows beside each destination. */
+const menuImages: Record<string, SiteImage> = {
+  '/': images.heroCar,
+  '/showroom': images.areaShowroom,
+  '/configurator': images.configuratorPoster,
+  '/services': serviceImages['performance'],
+  '/workshop': images.areaService,
+  '/about': images.facilityExterior,
+  '/team': images.team,
+  '/contact': images.areaLounge,
+}
+
+const barLink = ({ isActive }: { isActive: boolean }) =>
+  `group relative inline-flex min-h-11 items-center gap-2 font-display text-[0.9375rem] font-semibold uppercase tracking-[0.08em] transition-colors ${isActive ? 'text-fg' : 'text-muted hover:text-fg'}`
+
+/** Solid background once the page has scrolled; hidden while scrolling down, back on any scroll up. */
+function useScrollState() {
+  const [state, setState] = useState({ hidden: false, scrolled: false })
   useEffect(() => {
     let last = window.scrollY
     const onScroll = () => {
       const y = window.scrollY
-      setScrolled(y > 8)
-      if (Math.abs(y - last) < 6) return
-      setHidden(y > last && y > 160)
+      if (Math.abs(y - last) < 6 && y > 8) return
+      setState({ hidden: y > last && y > 200, scrolled: y > 8 })
       last = y
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
-  return { hidden, scrolled }
+  return state
 }
 
 export function Navbar() {
   const { pathname } = useLocation()
-  // Menu belongs to the page it was opened on, so it closes itself on navigation.
-  const [openOn, setOpenOn] = useState<string | null>(null)
-  const open = openOn === pathname
-  const setOpen = (v: boolean) => setOpenOn(v ? pathname : null)
-  const { hidden, scrolled } = useHideOnScroll()
+  const { hidden, scrolled } = useScrollState()
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [open, setOpen] = useState(false)
+  const [hover, setHover] = useState<string | null>(null)
+  const current = navLinks.find((l) => l.to === pathname)?.to ?? '/'
+  const preview = menuImages[hover ?? current]
 
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpenOn(null)
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open])
+  // Navigating closes the menu.
+  useEffect(() => { dialog.current?.close() }, [pathname])
+  const show = () => { dialog.current?.showModal(); setOpen(true) }
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b bg-bg transition-[translate,border-color] duration-300 ease-[var(--ease)] focus-within:translate-y-0 ${
+      className={`sticky top-0 z-40 border-b transition-[translate,background-color,border-color] duration-500 ease-[var(--ease)] focus-within:translate-y-0 ${
         hidden && !open ? '-translate-y-full' : ''
-      } ${scrolled ? 'border-line' : 'border-transparent'}`}
+      } ${scrolled ? 'border-line bg-bg' : 'border-transparent bg-bg/0'}`}
     >
-      <div className="container-page flex h-16 items-center justify-between md:h-20">
+      <div className="container-page flex h-16 items-center justify-between gap-6 md:h-20">
         <Logo />
-        <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-5 xl:gap-8">
-            {/* The logo is the home link on wide screens. */}
-            {navLinks.filter((l) => l.to !== '/').map((l) => (
+        <nav aria-label="Main" className="hidden xl:block">
+          <ul className="flex items-center gap-8">
+            {navLinks.filter((l) => barLinks.includes(l.to)).map((l) => (
               <li key={l.to}>
-                <NavLink to={l.to} className={linkClass}>
-                  {l.label}
+                <NavLink to={l.to} className={barLink}>
+                  {({ isActive }) => (
+                    <>
+                      <span aria-hidden className={`size-1 bg-accent transition-[opacity,scale] duration-300 ${isActive ? 'opacity-100' : 'scale-0 opacity-0'}`} />
+                      {'short' in l ? l.short : l.label}
+                    </>
+                  )}
                 </NavLink>
               </li>
             ))}
           </ul>
         </nav>
-        <Link to={bookVisit} className="btn btn-primary hidden lg:inline-flex">Book a visit</Link>
-        <button
-          type="button"
-          className="-mr-2 inline-flex size-11 items-center justify-center text-fg lg:hidden"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          onClick={() => setOpen(!open)}
-        >
-          <span className="relative size-6">
-            <Menu aria-hidden className={`absolute inset-0 transition-[opacity,rotate] duration-300 ${open ? 'rotate-90 opacity-0' : 'opacity-100'}`} />
-            <X aria-hidden className={`absolute inset-0 transition-[opacity,rotate] duration-300 ${open ? 'opacity-100' : '-rotate-90 opacity-0'}`} />
-          </span>
-        </button>
+        <div className="flex items-center gap-3">
+          <Link to={bookVisit} className="btn btn-primary hidden md:inline-flex">Book a visit</Link>
+          <button type="button" onClick={show} aria-haspopup="dialog" aria-expanded={open} aria-label="Open menu"
+            className="group -mr-2 inline-flex min-h-11 items-center gap-3 px-2 font-display text-[0.9375rem] font-semibold uppercase tracking-[0.1em] text-fg">
+            <span className="max-sm:sr-only">Menu</span>
+            <span aria-hidden className="grid w-7 gap-[5px]">
+              <span className="h-px bg-fg transition-[width] duration-300 ease-[var(--ease)] group-hover:w-5" />
+              <span className="ml-auto h-px w-5 bg-fg transition-[width] duration-300 ease-[var(--ease)] group-hover:w-7" />
+            </span>
+          </button>
+        </div>
       </div>
-      {/* Height animates via grid rows; inert keeps the closed menu out of tab order. */}
-      <div
-        id="mobile-menu"
-        inert={!open}
-        className={`grid transition-[grid-template-rows] duration-300 ease-[var(--ease)] lg:hidden ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
-      >
-        <nav aria-label="Mobile" className="max-h-[calc(100dvh-4rem)] overflow-y-auto">
-          <ul className="container-page flex flex-col border-t border-line py-4">
-            {navLinks.map((l, i) => (
-              <li
-                key={l.to}
-                style={{ transitionDelay: open ? `${i * 25}ms` : '0ms' } as CSSProperties}
-                className={`transition-[opacity,translate] duration-300 ease-[var(--ease)] ${open ? 'opacity-100' : '-translate-y-2 opacity-0'}`}
-              >
-                <NavLink
-                  to={l.to}
-                  end={l.to === '/'}
-                  className={({ isActive }) =>
-                    `flex min-h-12 items-center border-l-2 pl-4 font-display text-xl font-medium uppercase tracking-[0.06em] transition-colors ${
-                      isActive ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'
-                    }`
-                  }
-                >
-                  {l.label}
-                </NavLink>
-              </li>
-            ))}
-            <li>
-              <Link to={bookVisit} className="btn btn-primary mt-4 w-full">Book a visit</Link>
-            </li>
-          </ul>
-        </nav>
-      </div>
+
+      {/* Full-screen menu. A modal <dialog> keeps focus inside, closes on Escape and returns focus to the button. */}
+      <dialog ref={dialog} aria-label="Site menu" onClose={() => { setOpen(false); setHover(null) }}
+        className="menu-dialog m-0 h-dvh max-h-none w-screen max-w-none bg-bg p-0 text-fg backdrop:bg-transparent">
+        <div className="flex min-h-full flex-col">
+          <div className="container-page flex h-16 shrink-0 items-center justify-between md:h-20">
+            <Logo onClick={() => dialog.current?.close()} />
+            <button type="button" onClick={() => dialog.current?.close()} aria-label="Close menu" autoFocus
+              className="-mr-2 inline-flex min-h-11 items-center gap-3 px-2 font-display text-[0.9375rem] font-semibold uppercase tracking-[0.1em]">
+              <span className="max-sm:sr-only">Close</span>
+              <span aria-hidden className="relative block size-6 before:absolute before:inset-x-0 before:top-1/2 before:h-px before:rotate-45 before:bg-fg after:absolute after:inset-x-0 after:top-1/2 after:h-px after:-rotate-45 after:bg-fg" />
+            </button>
+          </div>
+          <div className="container-page grid flex-1 gap-10 border-t border-line pb-8 pt-6 lg:grid-cols-[1.25fr_1fr] lg:gap-16 lg:pt-10">
+            <nav aria-label="Mobile">
+              <ul>
+                {navLinks.map((l, i) => (
+                  <li key={l.to} className="menu-item border-b border-line" style={{ '--i': i } as React.CSSProperties}>
+                    <NavLink to={l.to} end={l.to === '/'} onMouseEnter={() => setHover(l.to)} onFocus={() => setHover(l.to)}
+                      className={({ isActive }) => `group flex min-h-12 items-baseline gap-4 py-1.5 transition-colors md:gap-6 ${isActive ? 'text-fg' : 'text-fg/55 hover:text-fg focus-visible:text-fg'}`}>
+                      {({ isActive }) => (
+                        <>
+                          <span className={`label w-6 shrink-0 ${isActive ? 'text-accent' : 'text-muted'}`}>{String(i + 1).padStart(2, '0')}</span>
+                          <span className="display text-[2.6rem] transition-transform duration-500 ease-[var(--ease)] group-hover:translate-x-2 sm:text-6xl lg:text-[4.5rem]">{l.label}</span>
+                        </>
+                      )}
+                    </NavLink>
+                  </li>
+                ))}
+                <li className="menu-item pt-6" style={{ '--i': navLinks.length } as React.CSSProperties}>
+                  <Link to={bookVisit} className="btn btn-primary w-full sm:w-auto">Book a visit</Link>
+                </li>
+              </ul>
+            </nav>
+            <div className="flex flex-col gap-8 max-lg:order-first max-lg:hidden">
+              <div className="relative aspect-[4/3] overflow-hidden border border-line bg-surface">
+                {/* Re-keyed per destination so each photo fades in; images inside the closed dialog are not downloaded. */}
+                <img key={preview.src} src={preview.src} alt="" width={preview.width} height={preview.height} loading="lazy" decoding="async"
+                  className={`swap-in absolute inset-0 size-full ${preview === images.heroCar ? 'object-contain p-8' : 'object-cover'}`} />
+              </div>
+              <MenuContact />
+            </div>
+            <div className="lg:hidden"><MenuContact /></div>
+          </div>
+        </div>
+      </dialog>
     </header>
+  )
+}
+
+function MenuContact() {
+  const { contact } = siteConfig
+  return (
+    <div className="grid grid-cols-2 gap-6 text-sm text-muted">
+      <div>
+        <p className="label text-fg">Visit</p>
+        <p className="mt-2">{contact.addressLine1}<br />{contact.addressLine2}</p>
+        <p className="mt-1 text-xs">Concept location</p>
+      </div>
+      <div>
+        <p className="label text-fg">Talk to us</p>
+        <p className="mt-2">{contact.phone}<br /><span className="break-all">{contact.email}</span></p>
+        <Link to="/custom-build" className="mt-2 inline-flex min-h-11 items-center gap-1 text-fg link-line">Start a build <ArrowUpRight className="size-4" aria-hidden /></Link>
+      </div>
+    </div>
   )
 }

@@ -58,7 +58,7 @@ export const companyStats = [
 export const navLinks = [
   { to: '/', label: 'Home' },
   { to: '/showroom', label: 'Showroom' },
-  { to: '/configurator', label: 'Configurator' },
+  { to: '/configurator', label: 'Customization Studio', short: 'Studio' },
   { to: '/services', label: 'Services' },
   { to: '/workshop', label: 'Workshop' },
   { to: '/about', label: 'About' },
