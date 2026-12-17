@@ -56,6 +56,13 @@ export default function Showroom() {
           </div>
           <p className="max-w-md leading-relaxed text-muted md:text-lg lg:col-span-4">Sports cars, performance SUVs, sedans and superbikes. Every vehicle passes our 120-point inspection before it is listed.</p>
         </div>
+        {/* Holds the spotlight's space while featured vehicles load, so the filters and grid do not jump down. */}
+        {featured.loading && !filtered && (
+          <div aria-hidden className="container-page grid gap-6 pb-12 lg:grid-cols-12 lg:gap-10">
+            <div className="aspect-[16/9] bg-surface lg:col-span-8" />
+            <div className="h-[16.8rem] md:h-[14.5rem] lg:hidden" />
+          </div>
+        )}
         {spotlight && !filtered && (
           <div className="container-page grid gap-6 pb-12 lg:grid-cols-12 lg:items-end lg:gap-10">
             <Link to={`/showroom/${spotlight.id}`} className="group block overflow-hidden bg-surface lg:col-span-8" tabIndex={-1} aria-hidden>
