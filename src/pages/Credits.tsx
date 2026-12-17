@@ -54,8 +54,9 @@ export default function Credits() {
         <ul className="mt-6 space-y-3 text-sm leading-relaxed text-muted">
           <li><span className="text-fg">Facility, team and area photos:</span> generated images supplied by the site owner for this concept. The people shown are not real staff.</li>
           <li><span className="text-fg">3D model:</span> {carModel.name}, {carModel.credit}. Its license could not be confirmed; replace it before any commercial use. Not affiliated with Ferrari S.p.A.</li>
+          <li><span className="text-fg">Studio renders:</span> the homepage car and paint swatches are rendered from that same model in the site's own 3D studio, so the same license note applies.</li>
           <li><span className="text-fg">3D textures:</span> leather grain from <a href="https://polyhaven.com/a/leather_white" target="_blank" rel="noopener noreferrer" className="text-link">Leather White</a> by Rob Tuytel, Poly Haven, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer license" className="text-link">CC0</a>. Carbon-fiber weave, paint flakes, studio lighting and brake calipers are generated in code.</li>
-          <li><span className="text-fg">Fonts:</span> Barlow Condensed and Inter, SIL Open Font License, self-hosted.</li>
+          <li><span className="text-fg">Fonts:</span> Barlow Condensed, Inter and IBM Plex Mono, SIL Open Font License, self-hosted.</li>
           <li><span className="text-fg">Icons:</span> Lucide (ISC license); social network logos from Simple Icons (CC0). Trademarks belong to their owners.</li>
           <li><span className="text-fg">Map:</span> Google Maps embed, shown on the <Link to="/contact" className="text-link">contact page</Link>.</li>
         </ul>

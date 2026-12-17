@@ -15,14 +15,7 @@ export function Footer() {
   const hours = useAsync(getSiteContent, []).data?.hours ?? siteConfig.hours
   return (
     <footer className="overflow-clip border-t border-line bg-surface">
-      <div className="container-page grid gap-x-8 gap-y-14 pb-12 pt-20 md:grid-cols-12 md:pt-28">
-        <div className="flex flex-col gap-8 border-b border-line pb-14 md:col-span-12 lg:flex-row lg:items-end lg:justify-between">
-          <p className="display text-5xl md:text-6xl">Bring the car.<br /><span className="text-muted">We'll talk.</span></p>
-          <div className="flex flex-wrap gap-3">
-            <Link to="/custom-build" className="btn btn-primary">Start your build <ArrowRight className="size-4" aria-hidden /></Link>
-            <Link to="/book" className="btn btn-secondary">Book a service</Link>
-          </div>
-        </div>
+      <div className="container-page grid gap-x-8 gap-y-14 pb-12 pt-16 md:grid-cols-12 md:pt-20">
         <FooterCol title="Explore" className="md:col-span-3">
           {navLinks.map((l) => (
             <li key={l.to}><Link className="link-line hover:text-fg" to={l.to}>{l.label}</Link></li>
@@ -57,6 +50,10 @@ export function Footer() {
             ))}
           </ul>
           <p className="mt-2 text-xs">Concept profiles, not live accounts.</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link to="/custom-build" className="btn btn-primary">Start your build <ArrowRight className="size-4" aria-hidden /></Link>
+            <Link to="/book" className="btn btn-secondary">Book a service</Link>
+          </div>
         </div>
       </div>
 

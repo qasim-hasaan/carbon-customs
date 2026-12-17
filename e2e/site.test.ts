@@ -34,9 +34,20 @@ async function waitForCount(locator: Locator, n: number) {
   assert.equal(await locator.count(), n)
 }
 
-/** Resizes the viewport and waits for a rendered frame: right after the resize, Chrome can still apply the previous width's media queries. */
+/**
+ * Resizes the viewport and waits for a rendered frame: right after the resize, Chrome can still apply the previous
+ * width's media queries, and for up to a few hundred ms keeps vw-based font sizes at the old width. A probe sized in
+ * vw says when viewport units have caught up.
+ */
 async function resize(page: Page, width: number, height = 900) {
+  await page.evaluate(() => {
+    if (document.getElementById('vw-probe')) return
+    const probe = Object.assign(document.createElement('i'), { id: 'vw-probe' })
+    probe.style.cssText = 'position:fixed;font-size:10vw;visibility:hidden'
+    document.body.append(probe)
+  })
   await page.setViewportSize({ width, height })
+  await page.waitForFunction((w) => parseFloat(getComputedStyle(document.getElementById('vw-probe')!).fontSize) === w / 10, width)
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
 }
 
