@@ -33,7 +33,7 @@ Layout: never put text over photos; photos run at full brightness beside or abov
 Motion: GSAP + ScrollTrigger + Lenis in `src/hooks/useMotion.ts` (mounted once in Layout); CSS keeps only pre-reveal states under `html.motion`, so no JS or reduced motion shows everything still. Hooks: `data-reveal="up|image|wipe|mask"` + `--i` stagger (inside: `.line > span`, `.settle-in`, `.draw`, `.marker`), `data-parallax="0.1"` (put it on a wrapper, never on an element with its own reveal), entrances `.swap-in`, `.page-enter`, `.intro-settle`, `.reel-in`. Animate transforms only above the fold (LCP), never opacity on the h1 or hero image. Elements that handle their own wheel (3D canvas, dialogs) get `data-lenis-prevent`. The e2e suite runs with reduced motion except the "with motion" test.
 
 ## Content rules
-- The owner asked for a fictional concept site: company history, team, stats, policies and contact details are invented, and the site says so (banner in Layout, footer notice, /terms, policy notices). Keep those labels.
+- The owner asked for a fictional concept site: company history, team, stats, policies and contact details are invented, and the site says so (footer notice, /terms, policy notices; the owner had the top banner removed). Keep those labels.
 - Fictional contact details must not reach real people: phone in the reserved 555-01xx range, email on the reserved `.example` domain, social profiles shown as handles but never linked, map captioned as a concept location.
 - Don't invent certifications or awards from real bodies, and no testimonials attributed to people.
 - Vehicle data is SAMPLE and must stay labelled as such; photos are representative of the model, not the listed vehicle.

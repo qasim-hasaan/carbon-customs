@@ -87,7 +87,7 @@ function Hero() {
   const ref = useHeroMotion<HTMLElement>()
   const car = images.heroCar
   return (
-    <section ref={ref} aria-labelledby="hero-title" style={{ '--gutter': 'max(1.25rem, calc((100vw - 90rem) / 2 + 2.5rem))' } as CSSProperties} className="relative isolate flex min-h-[calc(100svh-6.25rem)] flex-col overflow-clip md:min-h-[calc(100svh-7.25rem)]">
+    <section ref={ref} aria-labelledby="hero-title" style={{ '--gutter': 'max(1.25rem, calc((100vw - 90rem) / 2 + 2.5rem))' } as CSSProperties} className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-clip md:min-h-[calc(100svh-5rem)]">
       {/* Studio: a dark room with a pool of light on the floor and a horizon line. */}
       <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_45%_at_50%_78%,#1f2022_0%,#0d0d0e_55%,#080808_100%)]" />
       <div aria-hidden className="absolute inset-x-0 top-[71%] -z-10 h-px bg-gradient-to-r from-transparent via-line-strong to-transparent md:top-[73%]" />

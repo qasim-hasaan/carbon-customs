@@ -68,10 +68,6 @@ export function Layout() {
       <a href="#main" className="sr-only z-50 bg-accent px-4 py-2 text-bg focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
       </a>
-      {/* One quiet line so the concept business is never mistaken for a real one. */}
-      <aside aria-label="Site notice" className="border-b border-line bg-surface px-5 py-2 text-center text-xs text-muted">
-        Concept website: Carbon Customs is a fictional business for demonstration. <Link to="/terms" className="text-link">About this site</Link>
-      </aside>
       {announcement && (
         <aside aria-label="Announcement" className="border-b border-line px-5 py-2.5 text-center text-sm">
           {announcement.text}{announcement.linkTo && announcement.linkLabel && <> <Link to={announcement.linkTo} className="text-link">{announcement.linkLabel}</Link></>}

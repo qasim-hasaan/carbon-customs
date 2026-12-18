@@ -55,7 +55,7 @@ export default function Configurator() {
   const groups: readonly ConfigGroup[] = step === 'summary' ? [] : configSteps.find((c) => c.id === step)!.groups
 
   return (
-    <div className="lg:grid lg:h-[calc(100dvh-7rem)] lg:grid-cols-[1fr_26rem]">
+    <div className="lg:grid lg:h-[calc(100dvh-5rem)] lg:grid-cols-[1fr_26rem]">
       <Seo title="3D Vehicle Configurator" description="Customize a 3D supercar: paint, carbon-fiber parts, wheel color and finish, brake calipers and interior leather. Rotate, zoom, then share the build with the Carbon Customs studio." image={images.configuratorPoster.src} />
       {/* Sticky on phones and tablets, so the car stays in view while its options are changed.
           Text and controls sit in their own strip below the model, never on top of it. */}
