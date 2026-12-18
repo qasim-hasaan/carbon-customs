@@ -110,10 +110,11 @@ See [CLAUDE.md](CLAUDE.md): keep the concept-site labels, fictional contact deta
 
 ## Known limitations
 
-- The business is fictional. Inventory and services are sample data seeded from `src/data`; facility photos are illustrative and labelled so.
-- The Ferrari 458 3D model's license could not be confirmed (the `/credits` page says so). Replace it before any commercial use. Not affiliated with Ferrari S.p.A.
+- The business is fictional. Inventory and services are sample data seeded from `src/data`.
 - Email is optional: without `RESEND_API_KEY` and a verified sending domain, messages wait in the admin outbox and nothing is sent.
 
 ## Credits and licensing
 
-Every external asset is listed with its source and license on the site's [credits page](https://carbon-customs-iota.vercel.app/credits) and, for photos, in [docs/image-manifest.json](docs/image-manifest.json): vehicle, service and facility photos from Wikimedia Commons (CC BY, CC BY-SA, CC0 and public domain), a CC0 leather texture from Poly Haven, Barlow Condensed, Inter and IBM Plex Mono (SIL Open Font License), Lucide icons (ISC) and Simple Icons (CC0). Carbon-fiber weave, paint flakes, studio lighting and brake calipers are generated in code.
+The site's [credits page](https://carbon-customs-iota.vercel.app/credits) lists the sources and licenses of its photos, 3D model and video. Fonts: Barlow Condensed, Inter and IBM Plex Mono (SIL Open Font License). Icons: Lucide (ISC) and Simple Icons (CC0).
+
+The site's own [Terms](https://carbon-customs-iota.vercel.app/terms), [Privacy](https://carbon-customs-iota.vercel.app/privacy) and [Policies](https://carbon-customs-iota.vercel.app/policies) pages cover visitors and customers.
