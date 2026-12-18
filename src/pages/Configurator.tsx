@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Link2 } from 'lucide-react'
+import { ArrowRight, Check, Link2, RotateCcw } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { CarStage } from '../components/CarStage'
@@ -87,53 +87,46 @@ export default function Configurator() {
       </section>
 
       <aside className="flex min-h-0 flex-col bg-surface/40" aria-label="Build options">
-        <header className="border-b border-line p-5 md:px-8 md:py-6">
+        <header className="border-b border-line px-5 py-4 md:px-8">
           <p className="label flex items-center gap-3 text-muted"><span className="size-1.5 bg-accent" aria-hidden />Customization studio</p>
-          <h1 className="display mt-3 text-5xl">{carModel.name}</h1>
-          <p className="mt-3 text-sm leading-relaxed text-muted">{describeBuild(build)}</p>
-          <p className="mt-3 text-xs leading-relaxed text-muted">A visual concept: screen colors are approximate, and finishes, fitment and pricing for your own car are confirmed in a written quote. {carModel.credit}. Not affiliated with Ferrari S.p.A.</p>
+          <h1 className="display mt-2 text-4xl">{carModel.name}</h1>
         </header>
         <nav className="grid grid-cols-4 border-b border-line" aria-label="Configurator steps">
-          {steps.map((s, i) => (
+          {steps.map((s) => (
             <button key={s} type="button" onClick={() => goStep(s)} aria-current={step === s ? 'step' : undefined}
-              className={`label min-h-14 border-b-2 px-1 transition-colors ${step === s ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'}`}>
-              <span className="mr-1 text-accent">{String(i + 1).padStart(2, '0')}</span> {label(s)}
+              className={`label min-h-12 border-b-2 px-1 transition-colors ${step === s ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'}`}>
+              {label(s)}
             </button>
           ))}
         </nav>
 
-        <div className="flex-1 space-y-10 overflow-y-auto p-5 md:p-8">
+        {/* Swatches only, the chosen name beside each title, so a whole step fits on a laptop screen. */}
+        <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5 md:px-8">
           {step === 'summary' ? (
-            <div>
-              <h2 className="text-3xl">Your build</h2>
-              <dl className="mt-6 divide-y divide-line border-y border-line">
-                {configGroups.map((g) => (
-                  <div key={g} className="flex items-center justify-between gap-4 py-4">
-                    <dt className="text-sm text-muted">{groupTitles[g]}</dt>
-                    <dd className="flex items-center gap-3 text-sm">
-                      {build[g].label}
-                      <Swatch color={build[g].color} paint={build.paint.color} small />
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="mt-6 text-sm leading-relaxed text-muted">Send us this build and the studio will talk you through fitment, finishes and pricing for your own car. Nothing is ordered online.</p>
-            </div>
+            <dl className="divide-y divide-line border-y border-line">
+              {configGroups.map((g) => (
+                <div key={g} className="flex items-center justify-between gap-4 py-2.5">
+                  <dt className="text-sm text-muted">{groupTitles[g]}</dt>
+                  <dd className="flex items-center gap-3 text-sm">
+                    {build[g].label}
+                    <Swatch color={build[g].color} paint={build.paint.color} small />
+                  </dd>
+                </div>
+              ))}
+            </dl>
           ) : groups.map((g) => (
             <fieldset key={g}>
-              <legend className="w-full">
-                <span className="block font-display text-2xl font-semibold uppercase">{groupTitles[g]}</span>
-                <span className="label mt-1 block text-muted">{build[g].label}</span>
+              <legend className="flex w-full items-baseline justify-between gap-3">
+                <span className="font-display text-xl font-semibold uppercase">{groupTitles[g]}</span>
+                <span className="label text-muted">{build[g].label}</span>
               </legend>
-              <div className="mt-4 grid grid-cols-2 gap-2">
+              <div className="mt-3 flex flex-wrap gap-1.5">
                 {configOptions[g].map((o) => {
                   const on = build[g].id === o.id
                   return (
-                    <label key={o.id} className={`flex min-h-13 cursor-pointer items-center gap-3 border px-3 py-2 transition-[border-color,background-color] duration-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${on ? 'border-fg bg-surface-2' : 'border-line-strong hover:border-muted'}`}>
-                      <input type="radio" name={g} value={o.id} checked={on} onChange={() => choose(g, o.id)} className="sr-only" />
+                    <label key={o.id} title={o.label} className={`cursor-pointer border p-0.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${on ? 'border-fg' : 'border-transparent hover:border-line-strong'}`}>
+                      <input type="radio" name={g} value={o.id} checked={on} onChange={() => choose(g, o.id)} aria-label={o.label} className="sr-only" />
                       <Swatch color={o.color} paint={build.paint.color} />
-                      <span className="flex-1 text-sm leading-tight">{o.label}</span>
-                      {on && <Check className="size-4 shrink-0 text-accent" aria-hidden />}
                     </label>
                   )
                 })}
@@ -142,23 +135,23 @@ export default function Configurator() {
           ))}
         </div>
 
-        <div className="grid gap-3 border-t border-line p-5 md:p-8">
+        <div className="flex gap-2 border-t border-line px-5 py-4 md:px-8">
           {nextStep ? (
-            <button type="button" onClick={() => goStep(nextStep)} className="btn btn-primary">
-              Next: {label(nextStep)} <ArrowRight className="size-4" aria-hidden />
+            <button type="button" onClick={() => goStep(nextStep)} className="btn btn-primary flex-1">
+              {label(nextStep)} <ArrowRight className="size-4" aria-hidden />
             </button>
           ) : (
-            <Link to={`/custom-build?${new URLSearchParams([['subject', `Custom build: ${carModel.name}, ${describeBuild(build)}`], ['category', 'exterior'], ['category', 'wheels'], ['category', 'interior']])}`} className="btn btn-primary">
+            <Link to={`/custom-build?${new URLSearchParams([['subject', `Custom build: ${carModel.name}, ${describeBuild(build)}`], ['category', 'exterior'], ['category', 'wheels'], ['category', 'interior']])}`} className="btn btn-primary flex-1">
               Ask about this build <ArrowRight className="size-4" aria-hidden />
             </Link>
           )}
-          <div className="grid grid-cols-[1fr_auto] gap-3">
-            <button type="button" onClick={copyLink} className="btn btn-secondary">
-              <Link2 className="size-4" aria-hidden /> <span aria-live="polite">{copied === 'done' ? 'Link copied' : copied === 'failed' ? 'Copy it from the address bar' : 'Copy build link'}</span>
-            </button>
-            <button type="button" onClick={resetBuild} className="btn btn-secondary px-4">Reset</button>
-          </div>
-          <p className="label text-center text-muted">Your build is saved on this device</p>
+          <button type="button" onClick={copyLink} title="Copy build link" className="btn btn-secondary px-4">
+            {copied === 'done' ? <Check className="size-4" aria-hidden /> : <Link2 className="size-4" aria-hidden />}
+            <span className="sr-only" aria-live="polite">{copied === 'done' ? 'Link copied' : copied === 'failed' ? 'Copy it from the address bar' : 'Copy build link'}</span>
+          </button>
+          <button type="button" onClick={resetBuild} title="Reset build" className="btn btn-secondary px-4">
+            <RotateCcw className="size-4" aria-hidden /><span className="sr-only">Reset build</span>
+          </button>
         </div>
       </aside>
     </div>
@@ -170,5 +163,5 @@ function Swatch({ color, paint, small }: { color: string; paint: string; small?:
   const background = color === 'body' ? paint : color === '#1d1f22' ? 'repeating-linear-gradient(45deg,#0c0d0f 0 3px,#2c2f34 3px 6px)' : color
   // A soft highlight across glossy chips, so the swatch reads as a painted surface.
   const sheen = color.startsWith('#') && color !== '#1d1f22' ? 'linear-gradient(150deg,rgb(255 255 255 / 0.35),transparent 40%),' : ''
-  return <span className={`${small ? 'size-5' : 'size-8'} shrink-0 border border-line-strong`} style={{ background: sheen + background }} aria-hidden />
+  return <span className={`block ${small ? 'size-5' : 'size-9'} shrink-0 border border-line-strong`} style={{ background: sheen + background }} aria-hidden />
 }

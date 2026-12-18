@@ -201,7 +201,7 @@ test('contact form: validation, prefill and a stored inquiry', async () => {
 
 test('configurator: options update the URL, the 3D model loads and the build reaches the request form', async () => {
   const { page, problems } = await open('/configurator', 390)
-  await page.getByText('Deep Blue').click()
+  await page.getByTitle('Deep Blue').click()
   await page.waitForFunction(() => location.search.includes('paint=blue'))
   await page.getByRole('button', { name: 'Reset view' }).waitFor({ timeout: 30000 })
   // The car stays in view while options are changed.
