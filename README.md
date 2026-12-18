@@ -1,8 +1,30 @@
 # Carbon Customs
 
+<a href="https://carbon-customs-iota.vercel.app"><img src="docs/screenshots/home.webp" alt="Carbon Customs homepage: a real-time 3D render of a red Ferrari 458 behind the headline Engineered Obsession" width="100%"></a>
+
 Website and staff platform for Carbon Customs, a **fictional concept** vehicle showroom and automotive workshop for cars and motorcycles. The business, people, prices and policies are invented and the site says so; the platform itself is real: inquiries, booking requests and custom build requests are stored, and staff manage them in a protected admin.
 
-Live: https://carbon-customs-iota.vercel.app · Admin: `/admin`
+**Live: [carbon-customs-iota.vercel.app](https://carbon-customs-iota.vercel.app)** · Admin: `/admin` · Status: active, deployed from `master`
+
+## Screens
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/configurator.webp" alt="Customization studio: 3D Ferrari 458 with exterior color, paint finish and carbon-fiber part options"><br><sub><b>Studio</b> · real-time 3D configurator with paint, finish, wheels and interior</sub></td>
+    <td width="50%"><img src="docs/screenshots/showroom.webp" alt="Showroom page headed The Collection, with a spotlighted Lamborghini Huracán"><br><sub><b>Showroom</b> · server-side filters, search, sort and paging</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/book.webp" alt="Book a service: checklist of workshop services with descriptions"><br><sub><b>Booking</b> · services, free times per day, held until staff confirm</sub></td>
+    <td><img src="docs/screenshots/workshop.webp" alt="Workshop page with a large headline over a photo of service bays"><br><sub><b>Workshop</b> · editorial layout, credited photography</sub></td>
+  </tr>
+</table>
+
+<p>
+  <img src="docs/screenshots/home-m.webp" alt="Homepage on a phone" width="32%">
+  <img src="docs/screenshots/showroom-m.webp" alt="Showroom on a phone" width="32%">
+</p>
+
+Screenshots are from the live site (December 2026).
 
 ## Run locally
 
@@ -85,3 +107,14 @@ Pushes to `master` deploy to production through the Vercel Git integration; othe
 ## Content rules
 
 See [CLAUDE.md](CLAUDE.md): keep the concept-site labels, fictional contact details on reserved ranges, sample inventory labelled as such, and every external photo credited on `/credits`.
+
+## Known limitations
+
+- The business is fictional. Inventory and services are sample data seeded from `src/data`.
+- Email is optional: without `RESEND_API_KEY` and a verified sending domain, messages wait in the admin outbox and nothing is sent.
+
+## Credits and licensing
+
+The site's [credits page](https://carbon-customs-iota.vercel.app/credits) lists the sources and licenses of its photos, 3D model and video. Fonts: Barlow Condensed, Inter and IBM Plex Mono (SIL Open Font License). Icons: Lucide (ISC) and Simple Icons (CC0).
+
+The site's own [Terms](https://carbon-customs-iota.vercel.app/terms), [Privacy](https://carbon-customs-iota.vercel.app/privacy) and [Policies](https://carbon-customs-iota.vercel.app/policies) pages cover visitors and customers.
