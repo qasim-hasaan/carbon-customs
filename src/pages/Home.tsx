@@ -117,8 +117,7 @@ function Hero() {
 
       <div className="container-page relative z-30 grid gap-6 pb-6 pt-4 md:grid-cols-12 md:items-end md:pb-10">
         <div className="md:col-span-6 md:col-start-7 lg:col-span-5 lg:col-start-8">
-          <p className="max-w-md text-base leading-relaxed text-fg/85 md:text-lg">Automotive craftsmanship beyond factory specification. Sold, engineered and finished under one roof.</p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-3">
             <Link to="/showroom" className="btn btn-primary">Explore the showroom <ArrowRight className="size-4" aria-hidden /></Link>
             <Link to="/configurator" className="btn btn-secondary">Build your vision</Link>
           </div>
