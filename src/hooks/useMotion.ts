@@ -86,6 +86,20 @@ export function useMotion() {
     const drifts = new Map<Element, gsap.core.Tween>()
     let frame = 0
     let refresh = 0
+    let height = 0
+    // Lazy pages and API data change the layout: re-measure scroll positions once things settle.
+    // A refresh resets the scroll position, which stops a phone's momentum scroll and cancels smooth
+    // jumps, so it waits until the visitor stops scrolling and is skipped if the page height is unchanged.
+    const settle = () => {
+      clearTimeout(refresh)
+      refresh = window.setTimeout(() => {
+        refresh = 0
+        const h = document.documentElement.scrollHeight
+        if (h !== height) { height = h; ScrollTrigger.refresh() }
+      }, 250)
+    }
+    const onScroll = () => { if (refresh) settle() }
+    addEventListener('scroll', onScroll, { passive: true })
     const scan = () => {
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
@@ -93,9 +107,7 @@ export function useMotion() {
         for (const [selector, run] of entrances) document.querySelectorAll<HTMLElement>(selector).forEach((el) => { if (!seen.has(el)) { seen.add(el); run(el) } })
         for (const [el, tween] of drifts) if (!el.isConnected) { tween.scrollTrigger?.kill(); tween.kill(); drifts.delete(el) }
         document.querySelectorAll<HTMLElement>('[data-parallax]').forEach((el) => { if (!drifts.has(el)) drifts.set(el, parallax(el)) })
-        // Lazy pages and API data change the layout: re-measure scroll positions once things settle.
-        clearTimeout(refresh)
-        refresh = window.setTimeout(() => ScrollTrigger.refresh(), 250)
+        settle()
       })
     }
     scan()
@@ -118,6 +130,7 @@ export function useMotion() {
     return () => {
       cancelAnimationFrame(frame)
       clearTimeout(refresh)
+      removeEventListener('scroll', onScroll)
       mo.disconnect()
       menu.disconnect()
       io.disconnect()
