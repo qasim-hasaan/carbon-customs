@@ -96,6 +96,9 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
   controls.maxDistance = 10
   controls.maxPolarAngle = Math.PI / 2 - 0.04
   controls.enabled = !scripted
+  // OrbitControls sets touch-action: none on the canvas even when disabled, so a scroll-driven
+  // scene would swallow every swipe on phones: detach its listeners and give the canvas back.
+  if (scripted) controls.disconnect()
   controls.autoRotate = !reducedMotion() && !scripted
   controls.autoRotateSpeed = 0.5
   controls.addEventListener('start', () => { controls.autoRotate = false; flight = null })
