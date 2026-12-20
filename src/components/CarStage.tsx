@@ -8,13 +8,13 @@ import { ErrorBoundary } from './ErrorBoundary'
 const CarViewer = lazy(() => import('./CarViewer').then((m) => ({ default: m.CarViewer })))
 
 /** Shows a still render first; the interactive 3D model loads only when `live` is true. */
-export function CarStage({ live, onStart, build, view, onReset, backdrop, car }: { live: boolean; onStart: () => void; build: Build; view: CameraView | null; onReset?: () => void; backdrop?: Backdrop; car?: CarState }) {
+export function CarStage({ live, onStart, build, view, onReset, backdrop, car, onCar }: { live: boolean; onStart: () => void; build: Build; view: CameraView; onReset?: () => void; backdrop?: Backdrop; car?: CarState; onCar?: (c: CarState) => void }) {
   const poster = images.configuratorPoster
   if (live) {
     return (
       <ErrorBoundary className="flex size-full flex-col items-center justify-center gap-5 p-6 text-center">
         <Suspense fallback={<p role="status" className="grid size-full place-items-center text-sm text-muted">Loading 3D viewer…</p>}>
-          <CarViewer build={build} view={view} onReset={onReset} backdrop={backdrop} car={car} />
+          <CarViewer build={build} view={view} onReset={onReset} backdrop={backdrop} car={car} onCar={onCar} />
         </Suspense>
       </ErrorBoundary>
     )

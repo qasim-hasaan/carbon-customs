@@ -165,6 +165,30 @@ export function floorFade(bg: string, pool: readonly [string, string] = ['rgb(30
 }
 
 /**
+ * Emissive map for a projector lens, seen face on: a hot white centre, a warm falloff and a faint cool rim, as a lit
+ * projector reads from the front (rather than a flat white disc).
+ */
+export function lensGlow() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const g = c.getContext('2d')!
+  g.fillStyle = '#000'
+  g.fillRect(0, 0, 128, 128)
+  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64)
+  grad.addColorStop(0, '#ffffff')
+  grad.addColorStop(0.3, '#fffaf2')
+  grad.addColorStop(0.55, '#b9b2a8')
+  grad.addColorStop(0.8, '#3a4352')
+  grad.addColorStop(0.92, '#56708f')
+  grad.addColorStop(1, '#101215')
+  g.fillStyle = grad
+  g.fillRect(0, 0, 128, 128)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
+
+/**
  * Soft pool of headlight on the floor ahead of a lamp: an ellipse twice as long as it is wide, fading to nothing at
  * every edge. The floor is unlit, so light has to be painted onto it.
  */

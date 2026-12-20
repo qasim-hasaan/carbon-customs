@@ -1,11 +1,10 @@
-import { ArrowRight, CarFront, Check, DoorClosed, DoorOpen, Link2, RotateCcw, Volume2 } from 'lucide-react'
-import { useEffect, useMemo, useState, type KeyboardEvent } from 'react'
+import { ArrowRight, Check, Link2, RotateCcw } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { CarStage } from '../components/CarStage'
-import { press as hornOn, release as hornOff } from '../components/horn'
 import { Seo } from '../components/Seo'
 import { carModel, images } from '../config/images'
-import { backdrops, cameraLabels, cameraViews, carParts, carStateDefault, configGroups, configOptions, configSteps, describeBuild, groupTitles, parseBuild, stepViews, type Backdrop, type CameraView, type CarPart, type CarState, type ConfigGroup, type ConfigStep } from '../lib/configurator'
+import { backdrops, cameraLabels, cameraViews, carStateDefault, configGroups, configOptions, configSteps, describeBuild, groupTitles, parseBuild, stepViews, type Backdrop, type CameraView, type CarState, type ConfigGroup, type ConfigStep } from '../lib/configurator'
 
 const SAVED = 'cc-build'
 
@@ -14,19 +13,14 @@ type Step = ConfigStep | 'summary'
 export default function Configurator() {
   const [params, setParams] = useSearchParams()
   const build = useMemo(() => parseBuild(params), [params])
-  // null once the camera has gone to a door or the hood, so any view button brings it back.
-  const [view, setView] = useState<CameraView | null>('front')
+  const [view, setView] = useState<CameraView>('front')
   const [step, setStep] = useState<Step>('exterior')
   const [copied, setCopied] = useState<'done' | 'failed'>()
   // The 3D model loads on the first interaction, so the page itself stays light.
   const [live, setLive] = useState(false)
   const [backdrop, setBackdrop] = useState<Backdrop>(backdrops[0])
-  // Lights, doors and hood: play only, never part of the build or its link.
+  // Lights, doors and bonnet: play only, never part of the build or its link.
   const [car, setCar] = useState<CarState>(carStateDefault)
-  const toggle = (k: keyof CarState) => {
-    if (k !== 'headlights' && !car[k]) setView(null)
-    setCar((c) => ({ ...c, [k]: !c[k] }))
-  }
   // The last build is kept on this device: a visit without a build link picks up where it left off.
   useEffect(() => {
     try {
@@ -66,10 +60,11 @@ export default function Configurator() {
     <div className="lg:grid lg:h-[calc(100dvh-5rem)] lg:grid-cols-[1fr_26rem]">
       <Seo title="3D Vehicle Configurator" description="Customize a 3D supercar: paint, carbon-fiber parts, wheel color and finish, brake calipers and interior leather. Rotate, zoom, then share the build with the Carbon Customs studio." image={images.configuratorPoster.src} />
       {/* Sticky on phones and tablets, so the car stays in view while its options are changed.
-          Text and controls sit in their own strip below the model, never on top of it. */}
+          Camera and backdrop buttons sit in a strip below the model; the vehicle controls are a slim column of icons on
+          the viewer's side (the owner asked for them there), and text never goes on top of the car. */}
       <section className="sticky top-0 z-20 flex h-[46svh] flex-col border-b border-line bg-bg lg:relative lg:h-auto lg:border-b-0 lg:border-r" aria-label="3D preview">
         <div className="relative min-h-0 flex-1">
-          <CarStage live={live} onStart={() => setLive(true)} build={build} view={view} onReset={() => setView('front')} backdrop={backdrop} car={car} />
+          <CarStage live={live} onStart={() => setLive(true)} build={build} view={view} onReset={() => setView('front')} backdrop={backdrop} car={car} onCar={setCar} />
         </div>
         {live && (
           <div className="swap-in flex shrink-0 items-stretch justify-between border-t border-line">
@@ -90,28 +85,6 @@ export default function Configurator() {
                 </button>
               ))}
             </div>
-          </div>
-        )}
-        {live && (
-          <div className="swap-in flex shrink-0 items-stretch justify-between border-t border-line">
-            <div className="flex overflow-x-auto [scrollbar-width:none]" role="group" aria-label="Vehicle controls">
-              <button type="button" onClick={() => toggle('headlights')} aria-pressed={car.headlights} title="Headlights" className={carBtn(car.headlights)}>
-                <HeadlightIcon /><span className="max-sm:sr-only">Headlights</span>
-              </button>
-              {(Object.keys(carParts) as CarPart[]).map((p) => {
-                const Icon = p === 'hood' ? CarFront : car[p] ? DoorOpen : DoorClosed
-                return (
-                  <button key={p} type="button" onClick={() => toggle(p)} aria-pressed={car[p]} title={`${carParts[p].label}: ${car[p] ? 'open' : 'closed'}`} className={carBtn(car[p])}>
-                    <Icon className="size-4" aria-hidden /><span className="max-sm:sr-only">{carParts[p].label}</span>
-                  </button>
-                )
-              })}
-              <HornButton />
-            </div>
-            <button type="button" onClick={() => setCar(carStateDefault)} title="Reset lights, doors and hood (keeps the build)"
-              className="label inline-flex min-h-11 shrink-0 items-center gap-2 border-l border-line px-3 text-muted transition-colors hover:text-fg md:min-h-13 md:px-4">
-              <RotateCcw className="size-4" aria-hidden /><span className="max-md:sr-only">Reset</span><span className="sr-only"> vehicle controls</span>
-            </button>
           </div>
         )}
       </section>
@@ -185,41 +158,6 @@ export default function Configurator() {
         </div>
       </aside>
     </div>
-  )
-}
-
-const carBtn = (on: boolean) =>
-  `label inline-flex min-h-11 shrink-0 items-center gap-2 border-r border-line px-3 transition-colors md:min-h-13 md:px-4 ${on ? 'bg-surface-2 text-fg' : 'text-muted hover:text-fg'}`
-
-/** The dipped-beam symbol from the dashboard. */
-function HeadlightIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M14 5c4 0 7 3 7 7s-3 7-7 7c-1.5 0-2-3-2-7s.5-7 2-7z" />
-      <path d="M9 7 3 9M9 12l-6 2M9 17l-6 2" />
-    </svg>
-  )
-}
-
-/** Sounds for as long as it is held (pointer, Space or Enter); a tap gives a short beep. */
-function HornButton() {
-  const [on, setOn] = useState(false)
-  const start = () => { hornOn(); setOn(true) }
-  const stop = () => { hornOff(); setOn(false) }
-  useEffect(() => hornOff, [])
-  const key = (e: KeyboardEvent, down: boolean) => {
-    if (e.key !== ' ' && e.key !== 'Enter') return
-    e.preventDefault()
-    if (!down) stop()
-    else if (!e.repeat) start()
-  }
-  return (
-    <button type="button" title="Horn: hold to sound" className={`${carBtn(on)} touch-none select-none`}
-      onPointerDown={(e) => { if (e.button !== 0) return; e.currentTarget.setPointerCapture(e.pointerId); start() }}
-      onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop} onBlur={stop}
-      onKeyDown={(e) => key(e, true)} onKeyUp={(e) => key(e, false)} onContextMenu={(e) => e.preventDefault()}>
-      <Volume2 className="size-4" aria-hidden /><span className="max-sm:sr-only">Horn</span><span className="sr-only">, hold to sound</span>
-    </button>
   )
 }
 

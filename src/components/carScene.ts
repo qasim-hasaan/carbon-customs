@@ -5,8 +5,9 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { Reflector } from 'three/addons/objects/Reflector.js'
 import { carModel } from '../config/images'
-import { backdrops, cameraViews, carParts, paintFinishes, type Backdrop, type Build, type CameraView, type CarPart } from '../lib/configurator'
-import { carbonWeave, floorFade, lightPool, makeCalipers, studioEnvironment, triplanar } from './carMaterials'
+import { backdrops, cameraViews, paintFinishes, type Backdrop, type Build, type CameraView, type CarPart } from '../lib/configurator'
+import { carbonWeave, floorFade, lensGlow, lightPool, makeCalipers, studioEnvironment, triplanar } from './carMaterials'
+import { paintBadges } from './carBadges'
 import { carRig, cutOut } from './carRig'
 
 export interface Scene {
@@ -19,7 +20,7 @@ export interface Scene {
   spin: (angle: number) => void
   /** Headlights and daytime running lights on or off, with a short electronic fade. */
   setLights: (on: boolean) => void
-  /** Opens or closes a door or the hood (with `parts`); the camera comes round only if that side is out of view. */
+  /** Opens or closes the doors or the bonnet (with `parts`). The camera stays where the visitor left it. */
   setPart: (part: CarPart, open: boolean) => void
 }
 
@@ -30,7 +31,7 @@ export interface SceneOptions {
   scripted?: boolean
   /** The built studio set: dial rings on the floor, light blades and an overhead softbox. */
   stage?: boolean
-  /** Cut out the doors and hood so they can open (the configurator; the homepage chapter has no use for them). */
+  /** Cut out the doors and bonnet so they can open (the configurator; the homepage chapter has no use for them). */
   parts?: boolean
 }
 
@@ -165,14 +166,20 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
     poolMat.opacity = peak.pool * smooth(lamp.v)
   }
   const settleLights = () => { day.v = day.target; lamp.v = lamp.target; day.delay = lamp.delay = 0; showLights() }
-  // Doors and hood: each turns on its hinge toward its target, eased, and can reverse midway.
-  const hinged: Partial<Record<CarPart, { pivot: THREE.Group; window: THREE.Mesh[]; axis: THREE.Vector3; angle: number; open: number; close: number; t: number; target: number }>> = {}
+  // Doors and bonnet: each part turns on its hinge toward its target, eased, and can reverse midway.
+  interface Hinge { pivot: THREE.Group; window: THREE.Mesh[]; axis: THREE.Vector3; angle: number; open: number; close: number; t: number; target: number }
+  const hinged: Partial<Record<CarPart, Hinge[]>> = {}
   const wanted: Partial<Record<CarPart, boolean>> = {}
   const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
-  const turn = (p: NonNullable<(typeof hinged)[CarPart]>) => {
+  const turn = (p: Hinge) => {
     p.pivot.quaternion.setFromAxisAngle(p.axis, p.angle * ease(p.t))
     for (const m of p.window) m.visible = p.t < 0.02
   }
+  // Clear glass over the headlights (the rest of the glass is tinted), glossy enamel for the badges.
+  const coverGlass = new THREE.MeshPhysicalMaterial({ color: '#ffffff', metalness: 0, roughness: 0, transmission: 1, ior: 1.5 })
+  const badge = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.04 })
+  const lensTex = lensGlow()
+  let badgeTex: THREE.Texture | null = null
 
   const draco = new DRACOLoader().setDecoderPath(carModel.dracoPath)
   const loader = new GLTFLoader().setDRACOLoader(draco)
@@ -192,8 +199,14 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
       else if (n === 'leather' || n === 'steering_leather') o.material = leather
     })
     const main = car.getObjectByName(carRig.root)!
+    // Before any cutting, so the bonnet badge keeps its UVs when it moves with the bonnet.
+    badgeTex = paintBadges(car, main, badge)
     const names = parts ? (Object.keys(carRig.parts) as CarPart[]) : []
-    const [lens, drl, housing, ...moving] = cutOut(main, [[carRig.lights.lens], [carRig.lights.drl], [carRig.lights.housing], ...names.flatMap((p) => [carRig.parts[p].pick, carRig.parts[p].window ?? []])])
+    const rigs = names.flatMap((name) => carRig.parts[name].map((rig) => ({ name, rig })))
+    const { lens: lensPick, drl: drlPick, housing: housingPick, cover: coverPick } = carRig.lights
+    const [lens, drl, housing, cover, ...moving] = cutOut(main, [[lensPick], [drlPick], [housingPick], [coverPick], ...rigs.flatMap(({ rig }) => [rig.pick, rig.window ?? []])])
+    main.add(...cover)
+    for (const m of cover) m.material = coverGlass
     // Own material instances, so the lights never touch the same material elsewhere on the car.
     const lit = (meshes: THREE.Mesh[], color: string, look: Partial<THREE.MeshStandardMaterial>) => {
       const m = (meshes[0].material as THREE.MeshStandardMaterial).clone()
@@ -204,11 +217,25 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
       for (const x of meshes) x.material = m
       return m
     }
-    glow.lens = lit(lens, '#fff3e4', { color: new THREE.Color('#2b2d30'), roughness: 0.18, metalness: 0.1 })
+    // Flat UVs across each lens as seen from ahead, so its glow falls off from a hot centre to a cooler rim.
+    for (const m of lens) {
+      const pos = m.geometry.attributes.position, idx = m.geometry.index!
+      const uv = new Float32Array(pos.count * 2)
+      for (const s of [-1, 1]) {
+        const used = Array.from(idx.array).filter((i) => Math.sign(pos.getY(i)) === s)
+        if (!used.length) continue
+        const ys = used.map((i) => pos.getY(i)), zs = used.map((i) => pos.getZ(i))
+        const [y0, y1, z0, z1] = [Math.min(...ys), Math.max(...ys), Math.min(...zs), Math.max(...zs)]
+        const r = Math.max(y1 - y0, z1 - z0) / 2
+        for (const i of used) { uv[i * 2] = 0.5 + (pos.getY(i) - (y0 + y1) / 2) / (2 * r); uv[i * 2 + 1] = 0.5 + (pos.getZ(i) - (z0 + z1) / 2) / (2 * r) }
+      }
+      m.geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
+    }
+    glow.lens = lit(lens, '#fff6ec', { color: new THREE.Color('#1c1e21'), roughness: 0.08, metalness: 0, emissiveMap: lensTex })
     glow.drl = lit(drl, '#f7f9ff', { color: new THREE.Color('#9a9da2'), roughness: 0.3 })
-    glow.housing = lit(housing, '#fff0dd', {})
-    names.forEach((name, i) => {
-      const rig = carRig.parts[name]
+    // The reflector bowl around the lens: polished metal that picks up the studio and, faintly, the lamp.
+    glow.housing = lit(housing, '#fff0dd', { color: new THREE.Color('#b8bcc2'), metalness: 1, roughness: 0.2 })
+    rigs.forEach(({ name, rig }, i) => {
       const pivot = new THREE.Group()
       pivot.position.set(...rig.hinge)
       const seal = moving[i * 2 + 1]
@@ -218,8 +245,9 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
         pivot.add(m)
       }
       main.add(pivot)
-      hinged[name] = { pivot, window: seal, axis: new THREE.Vector3(...rig.axis).normalize(), angle: THREE.MathUtils.degToRad(rig.angle), open: rig.open, close: rig.close, t: 0, target: wanted[name] ? 1 : 0 }
+      ;(hinged[name] ??= []).push({ pivot, window: seal, axis: new THREE.Vector3(...rig.axis).normalize(), angle: THREE.MathUtils.degToRad(rig.angle), open: rig.open, close: rig.close, t: wanted[name] ? 1 : 0, target: wanted[name] ? 1 : 0 })
     })
+    for (const p of Object.values(hinged).flat()) turn(p)
     if (!alpha) {
       for (const [x, y] of carRig.lights.lamps) {
         // Model frame to car frame: x→z, y→x, z→y (the main node's rotation).
@@ -287,7 +315,7 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
       lightsMoved = true
     }
     if (lightsMoved) showLights()
-    for (const p of Object.values(hinged)) {
+    for (const p of Object.values(hinged).flat()) {
       if (p.t === p.target) continue
       const step = dt / (p.target > p.t ? p.open : p.close)
       p.t = p.target > p.t ? Math.min(p.target, p.t + step) : Math.max(p.target, p.t - step)
@@ -362,18 +390,10 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
     },
     setPart: (part, open) => {
       wanted[part] = open
-      const p = hinged[part]
-      if (!p) return
-      p.target = open ? 1 : 0
-      if (reducedMotion()) { p.t = p.target; turn(p) }
-      if (!open || scripted) return
-      // Bring the camera round only when the part faces away from it; otherwise the visitor keeps their view.
-      const { pos, target } = carParts[part].view
-      const seen = part === 'hood' ? camera.position.z < -1 && camera.position.y > 0.7 : Math.sign(camera.position.x) === Math.sign(pos[0]) && Math.abs(camera.position.x) > 1.2
-      if (seen) return
-      controls.autoRotate = false
-      if (reducedMotion()) { camera.position.set(...pos); controls.target.set(...target) }
-      else flight = { pos: new THREE.Vector3(...pos), target: new THREE.Vector3(...target), speed: 1.1 }
+      for (const p of hinged[part] ?? []) {
+        p.target = open ? 1 : 0
+        if (reducedMotion()) { p.t = p.target; turn(p) }
+      }
     },
     dispose: () => {
       renderer.setAnimationLoop(null)
@@ -382,7 +402,7 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
       controls.dispose()
       draco.dispose()
       scene.environment?.dispose()
-      for (const t of [weave.map, weave.height, leatherGrain, fade, poolTex]) t.dispose()
+      for (const t of [weave.map, weave.height, leatherGrain, fade, poolTex, lensTex, badgeTex]) t?.dispose()
       mirror.dispose()
       scene.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose() })
       renderer.dispose()

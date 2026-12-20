@@ -276,17 +276,24 @@ test('configurator: options update the URL, the 3D model loads and the build rea
   await page.getByTitle('Deep Blue').click()
   await page.waitForFunction(() => location.search.includes('paint=blue'))
   await page.getByRole('button', { name: 'Reset view' }).waitFor({ timeout: 30000 })
-  // Vehicle controls: toggles report their state, the horn sounds while held, and reset leaves the build alone.
+  // Vehicle controls: toggles report their state, the horn sounds while held, reset leaves the build alone, and none
+  // of them moves the camera.
   const controls = page.getByRole('group', { name: 'Vehicle controls' })
   const pressed = (name: string) => controls.getByRole('button', { name, exact: true }).getAttribute('aria-pressed')
-  assert.equal(await pressed('Headlights'), 'true')
-  for (const name of ['Headlights', 'Driver door', 'Hood']) await controls.getByRole('button', { name, exact: true }).click()
-  assert.deepEqual([await pressed('Headlights'), await pressed('Driver door'), await pressed('Hood')], ['false', 'true', 'true'])
+  const states = async () => [await pressed('Headlights'), await pressed('Doors'), await pressed('Bonnet')]
+  assert.deepEqual(await states(), ['true', 'false', 'false'])
+  // The canvas alone: the buttons over it change look on hover and focus.
+  const view = () => page.locator('canvas').screenshot({ mask: [page.locator('canvas ~ *')] })
+  const before = await view()
+  for (const name of ['Headlights', 'Doors', 'Bonnet']) await controls.getByRole('button', { name, exact: true }).click()
+  assert.deepEqual(await states(), ['false', 'true', 'true'])
   await controls.getByRole('button', { name: /^Horn/ }).focus()
   await page.keyboard.down(' ')
   await page.keyboard.up(' ')
   await page.getByRole('button', { name: 'Reset vehicle controls' }).click()
-  assert.deepEqual([await pressed('Headlights'), await pressed('Driver door'), await pressed('Hood')], ['true', 'false', 'false'])
+  assert.deepEqual(await states(), ['true', 'false', 'false'])
+  // Reduced motion: parts snap and the camera never moved, so the view is back to exactly where it started.
+  assert.ok(before.equals(await view()))
   assert.ok(new URL(page.url()).searchParams.get('paint') === 'blue')
   // The car stays in view while options are changed.
   await page.evaluate(() => scrollTo(0, 400))

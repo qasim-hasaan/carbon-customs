@@ -30,16 +30,23 @@ const door = (sign: 1 | -1): PartRig => ({
   close: 0.85,
 })
 
-interface Rig { root: string; parts: Record<CarPart, PartRig>; lights: { lens: Pick; drl: Pick; housing: Pick; lamps: readonly THREE.Vector3Tuple[] } }
+interface Rig {
+  root: string
+  /** Each control can move several parts (the doors open together). */
+  parts: Record<CarPart, readonly PartRig[]>
+  lights: { lens: Pick; drl: Pick; housing: Pick; cover: Pick; lamps: readonly THREE.Vector3Tuple[] }
+  /** The chrome horse on the tail: its outline is the artwork for the yellow badges. */
+  horse: Pick
+  badges: { bonnet: Box; shields: readonly [Box, Box] }
+}
 
 /** Ferrari 458 Italia (the three.js example model). */
 export const carRig: Rig = {
   root: 'main',
   parts: {
-    driverDoor: door(-1),
-    passengerDoor: door(1),
+    doors: [door(-1), door(1)],
     // Front lid over the luggage space (the engine sits behind the seats), hinged at the windshield; the badge rides on it.
-    hood: {
+    bonnet: [{
       pick: [
         { meshes: ['body'], box: { x: [-2.2, -0.8], y: [-0.9, 0.9], z: [-0.2, 0.25] } },
         { meshes: ['yellow_trim', 'chrome'], box: { x: [-2.16, -2.0], y: [-0.05, 0.05], z: [-0.15, -0.05] } },
@@ -49,9 +56,11 @@ export const carRig: Rig = {
       angle: 48,
       open: 1.1,
       close: 1.0,
-    },
+    }],
   },
   lights: {
+    /** The clear covers over the headlights, part of the model's single (tinted) glass mesh. */
+    cover: { meshes: ['glass'], box: { x: [-2.15, -1.35], y: [-0.98, 0.98], z: [-0.35, 0.25] } },
     /** Projector lenses: the main beam. */
     lens: { meshes: ['lights'], box: { x: [-2.2, -1.4], y: [-0.9, 0.9], z: [-0.3, 0.2] } },
     /** The row of LED dots along each headlight: daytime running lights. The amber side markers stay as they are. */
@@ -61,12 +70,17 @@ export const carRig: Rig = {
     /** Lamp centres (for the pools of light on the floor ahead of the car). */
     lamps: [[-1.86, -0.67, -0.07], [-1.86, 0.67, -0.07]],
   },
+  horse: { meshes: ['chrome'], box: { x: [2.1, 2.3], y: [-0.06, 0.06], z: [0.05, 0.25] } },
+  badges: {
+    bonnet: { x: [-2.14, -2.05], y: [-0.04, 0.03], z: [-0.12, -0.06] },
+    shields: [{ x: [-0.86, -0.74], y: [-0.97, -0.87], z: [0, 0.12] }, { x: [-0.86, -0.74], y: [0.87, 0.97], z: [0, 0.12] }],
+  },
 }
 
-const inside = (b: THREE.Box3, r: Box) => b.min.x >= r.x[0] && b.max.x <= r.x[1] && b.min.y >= r.y[0] && b.max.y <= r.y[1] && b.min.z >= r.z[0] && b.max.z <= r.z[1]
+export const inside = (b: THREE.Box3, r: Box) => b.min.x >= r.x[0] && b.max.x <= r.x[1] && b.min.y >= r.y[0] && b.max.y <= r.y[1] && b.min.z >= r.z[0] && b.max.z <= r.z[1]
 
 /** Connected pieces of an indexed geometry (vertices welded by position): each face's piece, and each piece's box. */
-function pieces(geo: THREE.BufferGeometry) {
+export function pieces(geo: THREE.BufferGeometry) {
   const pos = geo.attributes.position
   const index = geo.index!
   const ids = new Map<string, number>()

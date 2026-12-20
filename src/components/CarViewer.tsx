@@ -3,14 +3,16 @@ import { useEffect, useRef, useState } from 'react'
 import { carModel } from '../config/images'
 import { backdrops, carParts, describeBuild, type Backdrop, type Build, type CameraView, type CarPart, type CarState } from '../lib/configurator'
 import { buildScene, type Scene } from './carScene'
+import { VehicleControls } from './VehicleControls'
 
 const toolBtn = 'inline-flex min-h-11 items-center gap-2 border border-line-strong bg-bg/80 px-3 text-xs font-medium text-fg transition-colors hover:border-accent hover:text-accent'
 
 /**
  * Interactive 3D car. Drag or swipe to orbit, scroll or pinch to zoom; reset and full-screen buttons included.
- * With `car`, the headlights, doors and hood follow it (the studio's vehicle controls).
+ * With `car` and `onCar`, the headlights, doors and bonnet follow it, and a column of vehicle controls sits on its side
+ * (inside the viewer, so they stay in full screen). They never move the camera.
  */
-export function CarViewer({ build, view, onReset, backdrop = backdrops[0], car }: { build: Build; view: CameraView | null; onReset?: () => void; backdrop?: Backdrop; car?: CarState }) {
+export function CarViewer({ build, view, onReset, backdrop = backdrops[0], car, onCar }: { build: Build; view: CameraView; onReset?: () => void; backdrop?: Backdrop; car?: CarState; onCar?: (c: CarState) => void }) {
   const host = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const scene = useRef<Scene | null>(null)
@@ -31,7 +33,7 @@ export function CarViewer({ build, view, onReset, backdrop = backdrops[0], car }
 
   useEffect(() => { scene.current?.apply(build) }, [build])
   useEffect(() => { scene.current?.setBackdrop(backdrop) }, [backdrop, noWebgl])
-  // Only what changed is passed on: opening a part may bring the camera round, so other controls must not.
+  // Only what changed is passed on, so each part moves only when its own control changes.
   const was = useRef<CarState | null>(null)
   useEffect(() => {
     const s = scene.current
@@ -45,7 +47,7 @@ export function CarViewer({ build, view, onReset, backdrop = backdrops[0], car }
   useEffect(() => {
     // The scene opens on the front view, so the first run only moves the camera if a step asked for another one.
     if (first.current) { first.current = false; if (view === 'front') return }
-    if (view) scene.current?.goTo(view)
+    scene.current?.goTo(view)
   }, [view])
 
   useEffect(() => {
@@ -70,6 +72,7 @@ export function CarViewer({ build, view, onReset, backdrop = backdrops[0], car }
           </div>
         </div>
       )}
+      {status === 'ready' && car && onCar && <VehicleControls car={car} onChange={onCar} />}
       {status === 'ready' && (
         <div className="absolute right-3 top-3 flex gap-2 md:right-5 md:top-5">
           <button type="button" onClick={reset} className={toolBtn}><RotateCcw className="size-4" aria-hidden /> <span className="max-sm:sr-only">Reset view</span></button>
