@@ -22,6 +22,8 @@ export interface Scene {
   setLights: (on: boolean) => void
   /** Opens or closes the doors or the bonnet (with `parts`). The camera stays where the visitor left it. */
   setPart: (part: CarPart, open: boolean) => void
+  /** Stops the idle turn, so the view stays exactly where it is until the visitor moves it. */
+  holdCamera: () => void
 }
 
 export interface SceneOptions {
@@ -395,6 +397,7 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
         if (reducedMotion()) { p.t = p.target; turn(p) }
       }
     },
+    holdCamera: () => { controls.autoRotate = false },
     dispose: () => {
       renderer.setAnimationLoop(null)
       ro.disconnect()

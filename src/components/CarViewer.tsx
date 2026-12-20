@@ -38,6 +38,8 @@ export function CarViewer({ build, view, onReset, backdrop = backdrops[0], car, 
   useEffect(() => {
     const s = scene.current
     if (!s || !car) return
+    // After the first sync, every change is the visitor pressing a control: the camera holds still from then on.
+    if (was.current) s.holdCamera()
     if (was.current?.headlights !== car.headlights) s.setLights(car.headlights)
     for (const p of Object.keys(carParts) as CarPart[]) if ((was.current?.[p] ?? false) !== car[p]) s.setPart(p, car[p])
     was.current = car
