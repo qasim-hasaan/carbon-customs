@@ -79,7 +79,7 @@ describe('platform', () => {
   test('migrations are idempotent and the seed runs once', async () => {
     await migrate(db, () => {})
     const [{ n }] = await db.query<{ n: number }>(sql`select count(*)::int as n from vehicles`)
-    assert.equal(n, 13)
+    assert.equal(n, sampleVehicles.length)
     const [{ c }] = await db.query<{ c: number }>(sql`select count(*)::int as c from customers`)
     assert.equal(c, 0, 'no customer data is seeded')
   })
@@ -104,6 +104,21 @@ describe('platform', () => {
     assert.deepEqual([car.description, car.features], [now.car.description, now.car.features])
     const [faq] = await db.query<{ value: unknown }>(sql`select value from site_content where key = 'faq'`)
     assert.deepEqual(faq.value, faqGroups)
+  })
+
+  test('vehicles-v3 adds the newer sample vehicles to a database seeded before them', async () => {
+    const old = JSON.parse(readFileSync(new URL('../server/copy-v1.json', import.meta.url), 'utf8'))
+    const added = sampleVehicles.filter((v) => !old.vehicles[v.id]).map((v) => v.id)
+    assert.ok(added.length > 0, 'the sample inventory has vehicles newer than the first seed')
+    await db.query(sql`delete from vehicles where id = any(${added}::text[])`)
+    await db.query(sql`delete from schema_migrations where name = 'vehicles-v3'`)
+
+    await migrate(db, () => {})
+
+    const rows = await db.query<{ id: string }>(sql`select id from vehicles where id = any(${added}::text[]) order by id`)
+    assert.deepEqual(rows.map((r) => r.id), [...added].sort())
+    assert.equal((await call('GET', '/vehicles?type=truck')).json.meta.total, 1)
+    assert.equal((await call('GET', '/vehicles?type=hatchback')).json.meta.total, 2)
   })
 
   test('health, unknown routes and wrong methods answer in JSON', async () => {
@@ -131,7 +146,7 @@ describe('platform', () => {
 describe('vehicles', () => {
   test('lists, filters, searches, sorts and paginates on the server', async () => {
     const all = await call('GET', '/vehicles')
-    assert.equal(all.json.meta.total, 13)
+    assert.equal(all.json.meta.total, sampleVehicles.length)
     assert.equal(all.json.data.at(-1).availability, 'sold', 'recommended order puts sold last')
     assert.equal(all.json.data[0].description, undefined, 'list payload leaves out long text')
     const porsche = await call('GET', '/vehicles?type=suv&make=Porsche')
@@ -141,15 +156,15 @@ describe('vehicles', () => {
     assert.equal((await call('GET', '/vehicles?q=evo%20orange')).json.meta.total, 0)
     assert.equal((await call('GET', '/vehicles?q=2021%20lamborghini')).json.meta.total, 1)
     const cheap = await call('GET', '/vehicles?sort=price-asc&pageSize=3')
-    assert.deepEqual(cheap.json.data.map((v: any) => v.pricing.price), [26900, 36900, 82500])
-    const page = await call('GET', '/vehicles?pageSize=5&page=3')
-    assert.equal(page.json.data.length, 3)
-    assert.equal((await call('GET', '/vehicles?available=1')).json.meta.total, 12)
+    assert.deepEqual(cheap.json.data.map((v: any) => v.pricing.price), [8900, 26900, 27900])
+    const page = await call('GET', '/vehicles?pageSize=5&page=5')
+    assert.equal(page.json.data.length, 1)
+    assert.equal((await call('GET', '/vehicles?available=1')).json.meta.total, sampleVehicles.length - 1)
     assert.equal((await call('GET', '/vehicles?q=100%25')).json.meta.total, 0, 'LIKE wildcards are escaped')
     const porsches = await call('GET', '/vehicles?make=Porsche&sort=price-desc')
     assert.deepEqual(porsches.json.data.map((v: any) => v.model), ['Cayenne', '911'])
     const suvs = (await call('GET', '/vehicles?type=suv&sort=mileage-asc')).json.data
-    assert.equal(suvs.length, 4)
+    assert.equal(suvs.length, 5)
     assert.ok(suvs.every((v: any, i: number) => i === 0 || suvs[i - 1].mileageKm <= v.mileageKm))
     assert.equal((await call('GET', '/vehicles?type=motorcycle&q=urus')).json.meta.total, 0)
     assert.ok((await call('GET', '/vehicles?available=1')).json.data.every((v: any) => v.availability !== 'sold'))

@@ -304,5 +304,137 @@
   ],
   "width": 2560,
   "height": 1600
+ },
+ "vehicles/ford-f-150-raptor-r-2023-1": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/honda-civic-type-r-2023-1": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/honda-civic-type-r-2023-2": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/hyundai-ioniq-5-n-2025-1": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/hyundai-ioniq-5-n-2025-2": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/mazda-mx-5-miata-rf-2022-1": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/mazda-mx-5-miata-rf-2022-2": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/ford-mustang-gt-2024-1": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/jeep-wrangler-rubicon-4xe-2022-1": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/jeep-wrangler-rubicon-4xe-2022-2": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/harley-davidson-cvo-road-glide-2019-1": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
+ },
+ "vehicles/triumph-bonneville-t100-2019-1": {
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "width": 2560,
+  "height": 1600
  }
 }

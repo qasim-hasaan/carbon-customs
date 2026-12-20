@@ -2,12 +2,20 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { sampleVehicles } from '../src/data/vehicles.ts'
-import { parseVehicleQuery, similarVehicles } from '../src/lib/vehicleQuery.ts'
+import { parseVehicleQuery, segmentOptions, similarVehicles } from '../src/lib/vehicleQuery.ts'
 import { validateInquiry } from '../src/lib/validation.ts'
 import { describeBuild, parseBuild } from '../src/lib/configurator.ts'
 
 test('parseVehicleQuery falls back on bad params', () => {
   assert.deepEqual(parseVehicleQuery(new URLSearchParams('type=boat&sort=nope&q=bmw')), { segment: 'all', make: '', search: 'bmw', availableOnly: false, sort: 'recommended' })
+})
+
+test('every sample vehicle is a different model, and every showroom section has one', () => {
+  assert.equal(new Set(sampleVehicles.map((v) => v.id)).size, sampleVehicles.length)
+  const models = sampleVehicles.map((v) => `${v.make} ${v.model}`)
+  assert.equal(new Set(models).size, models.length, 'no model is listed twice')
+  for (const o of segmentOptions.filter((o) => o.value !== 'all')) assert.ok(sampleVehicles.some((v) => v.segment === o.value), `${o.label} has a vehicle`)
+  assert.ok(['hatchback', 'truck'].every((s) => segmentOptions.some((o) => o.value === s)), 'hatchbacks and trucks have their own section')
 })
 
 test('similarVehicles prefers the same segment and skips the vehicle itself', () => {

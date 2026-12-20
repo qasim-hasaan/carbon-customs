@@ -167,6 +167,34 @@ export const vehiclePhotos: Record<string, VehiclePhoto[] | undefined> = {
   'bmw-s1000rr-2023': [
     photo('bmw-s1000rr-2023-1', 'front three-quarter', credit('BMW S 1000 RR - BMW M 1000 RR 50 Years M (22121615413)', '先従隗始', 'CC0', 'http://creativecommons.org/publicdomain/zero/1.0/deed.en', 'https://commons.wikimedia.org/wiki/File:BMW_S_1000_RR_-_BMW_M_1000_RR_50_Years_M_(22121615413).jpg')),
   ],
+  'ford-f-150-raptor-r-2023': [
+    photo('ford-f-150-raptor-r-2023-1', 'front three-quarter', credit('23 Ford F-150 Raptor R (cropped)', 'HJUdall', 'CC0', 'http://creativecommons.org/publicdomain/zero/1.0/deed.en', 'https://commons.wikimedia.org/wiki/File:23_Ford_F-150_Raptor_R_(cropped).jpg')),
+  ],
+  'honda-civic-type-r-2023': [
+    photo('honda-civic-type-r-2023-1', 'front three-quarter', credit('HONDA CIVIC TYPE R FL5 China', 'Dinkun Chen', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:HONDA_CIVIC_TYPE_R_FL5_China.jpg')),
+    photo('honda-civic-type-r-2023-2', 'rear three-quarter', credit('HONDA CIVIC TYPE R FL5 China (10)', 'Dinkun Chen', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:HONDA_CIVIC_TYPE_R_FL5_China_(10).jpg')),
+  ],
+  'hyundai-ioniq-5-n-2025': [
+    photo('hyundai-ioniq-5-n-2025-1', 'front three-quarter', credit('Hyundai Ioniq 5 N Autofrühling Ulm IMG 9332', 'Alexander-93', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Hyundai_Ioniq_5_N_Autofr%C3%BChling_Ulm_IMG_9332.jpg')),
+    photo('hyundai-ioniq-5-n-2025-2', 'rear three-quarter', credit('Hyundai Ioniq 5 N Autofrühling Ulm IMG 9351', 'Alexander-93', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Hyundai_Ioniq_5_N_Autofr%C3%BChling_Ulm_IMG_9351.jpg')),
+  ],
+  'mazda-mx-5-miata-rf-2022': [
+    photo('mazda-mx-5-miata-rf-2022-1', 'front three-quarter', credit('Mazda MX-5 RF IMG 7340', 'Alexander-93', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Mazda_MX-5_RF_IMG_7340.jpg')),
+    photo('mazda-mx-5-miata-rf-2022-2', 'rear three-quarter', credit('Mazda MX-5 RF IMG 7344', 'Alexander-93', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Mazda_MX-5_RF_IMG_7344.jpg')),
+  ],
+  'ford-mustang-gt-2024': [
+    photo('ford-mustang-gt-2024-1', 'front three-quarter', credit('2024 Ford Mustang GT 5.0 v8', 'Fercavanha', 'CC0', 'http://creativecommons.org/publicdomain/zero/1.0/deed.en', 'https://commons.wikimedia.org/wiki/File:2024_Ford_Mustang_GT_5.0_v8.jpg')),
+  ],
+  'jeep-wrangler-rubicon-4xe-2022': [
+    photo('jeep-wrangler-rubicon-4xe-2022-1', 'front three-quarter', credit('Jeep Wrangler Rubicon (JL) 4xe 1X7A0285', 'Alexander Migl', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Jeep_Wrangler_Rubicon_(JL)_4xe_1X7A0285.jpg')),
+    photo('jeep-wrangler-rubicon-4xe-2022-2', 'rear three-quarter', credit('Jeep Wrangler Rubicon (JL) 4xe 1X7A0287', 'Alexander Migl', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Jeep_Wrangler_Rubicon_(JL)_4xe_1X7A0287.jpg')),
+  ],
+  'harley-davidson-cvo-road-glide-2019': [
+    photo('harley-davidson-cvo-road-glide-2019-1', 'side', credit('2019 Harley-Davidson CVO Road Glide in Red Pepper & Magnetic Grey With Black Hole', 'Lightburst', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:2019_Harley-Davidson_CVO_Road_Glide_in_Red_Pepper_%26_Magnetic_Grey_With_Black_Hole.jpg')),
+  ],
+  'triumph-bonneville-t100-2019': [
+    photo('triumph-bonneville-t100-2019-1', 'side', credit('Triumph Bonneville T100 in Munich', 'AuHaidhausen', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0', 'https://commons.wikimedia.org/wiki/File:Triumph_Bonneville_T100_in_Munich.jpg')),
+  ],
 }
 
 // </generated-photos>

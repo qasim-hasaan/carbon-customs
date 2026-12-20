@@ -5,6 +5,7 @@ import { faqGroups } from '../src/content/faq.ts'
 import { workshopServices } from '../src/data/services.ts'
 import { sampleVehicles } from '../src/data/vehicles.ts'
 import { defaultWorkshop } from '../src/lib/booking.ts'
+import type { Vehicle } from '../src/types/index.ts'
 import { db, dbSchema, pgCode, type Db } from './db.ts'
 import { jsonb, Sql, sql } from './sql.ts'
 
@@ -22,7 +23,7 @@ export async function migrate(d: Db = db(), say: (msg: string) => void = console
 
   const steps = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort()
     .map((name) => ({ name, run: () => statements(readFileSync(new URL(name, dir), 'utf8')) }))
-  steps.push({ name: 'seed-v1', run: seedStatements }, { name: 'copy-v2', run: copyStatements })
+  steps.push({ name: 'seed-v1', run: seedStatements }, { name: 'copy-v2', run: copyStatements }, { name: 'vehicles-v3', run: addedVehicleStatements })
 
   for (const step of steps) {
     if (applied.has(step.name)) continue
@@ -43,16 +44,7 @@ export async function migrate(d: Db = db(), say: (msg: string) => void = console
  * FAQ and opening hours. No customer data is ever seeded.
  */
 function seedStatements(): Sql[] {
-  const vehicles = sampleVehicles.map((v, i) => sql`
-    insert into vehicles (id, make, model, trim, year, category, segment, mileage_km, price, negotiable, availability, featured,
-      engine, power_hp, torque_nm, transmission, drivetrain, fuel, body_style, exterior_color, interior_color, acceleration,
-      description, features, created_at)
-    values (${v.id}, ${v.make}, ${v.model}, ${v.trim ?? null}, ${v.year}, ${v.category}, ${v.segment}, ${v.mileageKm}, ${v.pricing.price},
-      ${v.pricing.negotiable}, ${v.availability}, ${v.featured}, ${v.specs.engine}, ${v.specs.powerHp}, ${v.specs.torqueNm},
-      ${v.specs.transmission}, ${v.specs.drivetrain}, ${v.specs.fuel}, ${v.specs.bodyStyle}, ${v.specs.exteriorColor},
-      ${v.specs.interiorColor ?? null}, ${v.specs.acceleration ?? null}, ${v.description}, ${v.features}::text[],
-      now() - make_interval(mins => ${i}::int))
-    on conflict (id) do nothing`)
+  const vehicles = sampleVehicles.map(insertVehicle)
   const services = workshopServices.map((s, i) => sql`
     insert into services (id, name, category, summary, benefits, includes, applies_to, position)
     values (${s.id}, ${s.name}, ${s.category}, ${s.summary}, ${s.benefits}::text[], ${s.includes}::text[], ${s.appliesTo}::text[], ${i})
@@ -65,6 +57,28 @@ function seedStatements(): Sql[] {
   return [...vehicles, ...services, ...content]
 }
 
+/** One sample vehicle; the index staggers created_at so the seed keeps its order. Existing rows are left alone. */
+function insertVehicle(v: Vehicle, i: number): Sql {
+  return sql`
+    insert into vehicles (id, make, model, trim, year, category, segment, mileage_km, price, negotiable, availability, featured,
+      engine, power_hp, torque_nm, transmission, drivetrain, fuel, body_style, exterior_color, interior_color, acceleration,
+      description, features, created_at)
+    values (${v.id}, ${v.make}, ${v.model}, ${v.trim ?? null}, ${v.year}, ${v.category}, ${v.segment}, ${v.mileageKm}, ${v.pricing.price},
+      ${v.pricing.negotiable}, ${v.availability}, ${v.featured}, ${v.specs.engine}, ${v.specs.powerHp}, ${v.specs.torqueNm},
+      ${v.specs.transmission}, ${v.specs.drivetrain}, ${v.specs.fuel}, ${v.specs.bodyStyle}, ${v.specs.exteriorColor},
+      ${v.specs.interiorColor ?? null}, ${v.specs.acceleration ?? null}, ${v.description}, ${v.features}::text[],
+      now() - make_interval(mins => ${i}::int))
+    on conflict (id) do nothing`
+}
+
+/** Sample vehicles added after seed-v1, which are the ones its snapshot (server/copy-v1.json) does not list. */
+function addedVehicleStatements(): Sql[] {
+  const old = readCopyV1()
+  return sampleVehicles.flatMap((v, i) => (old.vehicles[v.id] ? [] : [insertVehicle(v, i)]))
+}
+
+const readCopyV1 = () => JSON.parse(readFileSync(new URL('copy-v1.json', import.meta.url), 'utf8')) as CopyV1
+
 interface CopyV1 {
   services: Record<string, { name: string; summary: string; benefits: string[]; includes: string[] }>
   vehicles: Record<string, { description: string; features: string[] }>
@@ -76,7 +90,7 @@ interface CopyV1 {
  * seed-v1 wrote (server/copy-v1.json), so anything staff have edited since stays as they left it.
  */
 function copyStatements(): Sql[] {
-  const old = JSON.parse(readFileSync(new URL('copy-v1.json', import.meta.url), 'utf8')) as CopyV1
+  const old = readCopyV1()
   const services = workshopServices.filter((s) => old.services[s.id]).map((s) => {
     const o = old.services[s.id]
     return sql`update services set name = ${s.name}, summary = ${s.summary}, benefits = ${s.benefits}::text[], includes = ${s.includes}::text[]

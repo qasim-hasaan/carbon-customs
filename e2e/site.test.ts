@@ -220,7 +220,10 @@ test('mobile menu opens, closes with Escape and stays reachable on short screens
 test('showroom filters, empty state and reset', async () => {
   const { page } = await open('/showroom')
   const cards = page.locator('main article')
-  await waitForCount(cards, sampleVehicles.length)
+  // The spotlight car sits above the grid, so the grid leaves it out instead of showing it twice.
+  await waitForCount(cards, sampleVehicles.length - 1)
+  const spotlight = await page.locator('main h2 a').first().getAttribute('href')
+  assert.equal(await cards.locator(`a[href="${spotlight}"]`).count(), 0, 'spotlight car is not repeated in the grid')
   await page.getByRole('button', { name: 'SUVs' }).click()
   await page.getByLabel('Make').selectOption('Porsche')
   await waitForCount(cards, 1)
@@ -228,7 +231,7 @@ test('showroom filters, empty state and reset', async () => {
   await page.getByLabel('Search').fill('tractor')
   await page.getByRole('heading', { name: 'No vehicles match' }).waitFor()
   await page.getByRole('button', { name: 'Reset filters' }).click()
-  await waitForCount(cards, sampleVehicles.length)
+  await waitForCount(cards, sampleVehicles.length - 1)
   await cards.first().click()
   await page.getByRole('link', { name: 'Book a viewing' }).waitFor()
   await page.context().close()
@@ -244,6 +247,9 @@ test('gallery: next, keyboard and full screen', async () => {
   await page.getByRole('dialog').waitFor()
   await page.keyboard.press('Escape')
   await page.getByRole('dialog').waitFor({ state: 'hidden' })
+  // The breadcrumb names the showroom tab it links to.
+  await page.goto(`${page.url().replace(/\/showroom\/.*/, '')}/showroom/hyundai-ioniq-5-n-2025`)
+  await page.getByRole('link', { name: 'Hatchbacks', exact: true }).waitFor()
   await page.context().close()
 })
 

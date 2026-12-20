@@ -1,5 +1,5 @@
 export type VehicleCategory = 'car' | 'motorcycle'
-export type VehicleSegment = 'sports' | 'suv' | 'sedan' | 'motorcycle'
+export type VehicleSegment = 'sports' | 'hatchback' | 'sedan' | 'suv' | 'truck' | 'motorcycle'
 export type Availability = 'available' | 'reserved' | 'sold' | 'incoming'
 
 export interface VehicleSpecifications {

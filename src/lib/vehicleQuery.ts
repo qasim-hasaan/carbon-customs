@@ -12,8 +12,10 @@ export const sortOptions = [
 export const segmentOptions = [
   { value: 'all', label: 'All' },
   { value: 'sports', label: 'Sports cars' },
-  { value: 'suv', label: 'SUVs' },
+  { value: 'hatchback', label: 'Hatchbacks' },
   { value: 'sedan', label: 'Sedans' },
+  { value: 'suv', label: 'SUVs' },
+  { value: 'truck', label: 'Trucks' },
   { value: 'motorcycle', label: 'Motorcycles' },
 ] as const
 

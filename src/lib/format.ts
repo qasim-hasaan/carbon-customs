@@ -23,8 +23,10 @@ export const availabilityLabel = {
 
 export const segmentLabel = {
   sports: 'Sports car',
-  suv: 'SUV',
+  hatchback: 'Hot hatch',
   sedan: 'Performance sedan',
+  suv: 'SUV',
+  truck: 'Pickup truck',
   motorcycle: 'Motorcycle',
 } as const
 

@@ -177,6 +177,80 @@
    "out": "vehicles/bmw-s1000rr-2023-1",
    "source": "File:BMW S 1000 RR - BMW M 1000 RR 50 Years M (22121615413).jpg",
    "usage": "vehicle card, gallery and lightbox (front three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/ford-f-150-raptor-r-2023-1",
+   "source": "File:23 Ford F-150 Raptor R (cropped).jpg",
+   "usage": "vehicle card, gallery and lightbox (front three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/honda-civic-type-r-2023-1",
+   "source": "File:HONDA CIVIC TYPE R FL5 China.jpg",
+   "usage": "vehicle card, gallery and lightbox (front three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/honda-civic-type-r-2023-2",
+   "source": "File:HONDA CIVIC TYPE R FL5 China (10).jpg",
+   "usage": "vehicle card, gallery and lightbox (rear three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/hyundai-ioniq-5-n-2025-1",
+   "source": "File:Hyundai Ioniq 5 N Autofrühling Ulm IMG 9332.jpg",
+   "focus": [0.85, 0.5 ],
+   "usage": "vehicle card, gallery and lightbox (front three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/hyundai-ioniq-5-n-2025-2",
+   "source": "File:Hyundai Ioniq 5 N Autofrühling Ulm IMG 9351.jpg",
+   "usage": "vehicle card, gallery and lightbox (rear three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/mazda-mx-5-miata-rf-2022-1",
+   "source": "File:Mazda MX-5 RF IMG 7340.jpg",
+   "usage": "vehicle card, gallery and lightbox (front three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/mazda-mx-5-miata-rf-2022-2",
+   "source": "File:Mazda MX-5 RF IMG 7344.jpg",
+   "usage": "vehicle card, gallery and lightbox (rear three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/ford-mustang-gt-2024-1",
+   "source": "File:2024 Ford Mustang GT 5.0 v8.jpg",
+   "usage": "vehicle card, gallery and lightbox (front three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/jeep-wrangler-rubicon-4xe-2022-1",
+   "source": "File:Jeep Wrangler Rubicon (JL) 4xe 1X7A0285.jpg",
+   "usage": "vehicle card, gallery and lightbox (front three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/jeep-wrangler-rubicon-4xe-2022-2",
+   "source": "File:Jeep Wrangler Rubicon (JL) 4xe 1X7A0287.jpg",
+   "usage": "vehicle card, gallery and lightbox (rear three-quarter)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/harley-davidson-cvo-road-glide-2019-1",
+   "source": "File:2019 Harley-Davidson CVO Road Glide in Red Pepper & Magnetic Grey With Black Hole.jpg",
+   "usage": "vehicle card, gallery and lightbox (side)"
+  },
+  {
+   "kind": "vehicle",
+   "out": "vehicles/triumph-bonneville-t100-2019-1",
+   "source": "File:Triumph Bonneville T100 in Munich.jpg",
+   "focus": [0.5, 0.8 ],
+   "usage": "vehicle card, gallery and lightbox (side)"
   }
  ]
 }

@@ -808,5 +808,353 @@
   "author": "先従隗始",
   "license": "CC0",
   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ {
+  "file": "/images/vehicles/ford-f-150-raptor-r-2023-1-{w}.webp",
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "aspect": "16:10",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "zoom": 1,
+  "usage": "vehicle card, gallery and lightbox (front three-quarter)",
+  "source": "https://commons.wikimedia.org/wiki/File:23_Ford_F-150_Raptor_R_(cropped).jpg",
+  "original": "3294x2035",
+  "downloaded": "3294x2035",
+  "crop": {
+   "left": 19,
+   "top": 0,
+   "width": 3256,
+   "height": 2035
+  },
+  "author": "HJUdall",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ {
+  "file": "/images/vehicles/honda-civic-type-r-2023-1-{w}.webp",
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "aspect": "16:10",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "zoom": 1,
+  "usage": "vehicle card, gallery and lightbox (front three-quarter)",
+  "source": "https://commons.wikimedia.org/wiki/File:HONDA_CIVIC_TYPE_R_FL5_China.jpg",
+  "original": "6792x4141",
+  "downloaded": "3840x2341",
+  "crop": {
+   "left": 47,
+   "top": 0,
+   "width": 3746,
+   "height": 2341
+  },
+  "author": "Dinkun Chen",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "file": "/images/vehicles/honda-civic-type-r-2023-2-{w}.webp",
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "aspect": "16:10",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "zoom": 1,
+  "usage": "vehicle card, gallery and lightbox (rear three-quarter)",
+  "source": "https://commons.wikimedia.org/wiki/File:HONDA_CIVIC_TYPE_R_FL5_China_(10).jpg",
+  "original": "7008x4222",
+  "downloaded": "3840x2313",
+  "crop": {
+   "left": 70,
+   "top": 0,
+   "width": 3701,
+   "height": 2313
+  },
+  "author": "Dinkun Chen",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "file": "/images/vehicles/hyundai-ioniq-5-n-2025-1-{w}.webp",
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "aspect": "16:10",
+  "focus": [
+   0.85,
+   0.5
+  ],
+  "zoom": 1,
+  "usage": "vehicle card, gallery and lightbox (front three-quarter)",
+  "source": "https://commons.wikimedia.org/wiki/File:Hyundai_Ioniq_5_N_Autofr%C3%BChling_Ulm_IMG_9332.jpg",
+  "original": "4718x2430",
+  "downloaded": "3840x1978",
+  "crop": {
+   "left": 675,
+   "top": 0,
+   "width": 3165,
+   "height": 1978
+  },
+  "author": "Alexander-93",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "file": "/images/vehicles/hyundai-ioniq-5-n-2025-2-{w}.webp",
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "aspect": "16:10",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "zoom": 1,
+  "usage": "vehicle card, gallery and lightbox (rear three-quarter)",
+  "source": "https://commons.wikimedia.org/wiki/File:Hyundai_Ioniq_5_N_Autofr%C3%BChling_Ulm_IMG_9351.jpg",
+  "original": "5258x2877",
+  "downloaded": "3840x2101",
+  "crop": {
+   "left": 239,
+   "top": 0,
+   "width": 3362,
+   "height": 2101
+  },
+  "author": "Alexander-93",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "file": "/images/vehicles/mazda-mx-5-miata-rf-2022-1-{w}.webp",
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "aspect": "16:10",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "zoom": 1,
+  "usage": "vehicle card, gallery and lightbox (front three-quarter)",
+  "source": "https://commons.wikimedia.org/wiki/File:Mazda_MX-5_RF_IMG_7340.jpg",
+  "original": "4561x2515",
+  "downloaded": "3840x2117",
+  "crop": {
+   "left": 226,
+   "top": 0,
+   "width": 3387,
+   "height": 2117
+  },
+  "author": "Alexander-93",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "file": "/images/vehicles/mazda-mx-5-miata-rf-2022-2-{w}.webp",
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "aspect": "16:10",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "zoom": 1,
+  "usage": "vehicle card, gallery and lightbox (rear three-quarter)",
+  "source": "https://commons.wikimedia.org/wiki/File:Mazda_MX-5_RF_IMG_7344.jpg",
+  "original": "4840x2764",
+  "downloaded": "3840x2193",
+  "crop": {
+   "left": 166,
+   "top": 0,
+   "width": 3509,
+   "height": 2193
+  },
+  "author": "Alexander-93",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "file": "/images/vehicles/ford-mustang-gt-2024-1-{w}.webp",
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "aspect": "16:10",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "zoom": 1,
+  "usage": "vehicle card, gallery and lightbox (front three-quarter)",
+  "source": "https://commons.wikimedia.org/wiki/File:2024_Ford_Mustang_GT_5.0_v8.jpg",
+  "original": "4032x3024",
+  "downloaded": "3840x2880",
+  "crop": {
+   "left": 0,
+   "top": 240,
+   "width": 3840,
+   "height": 2400
+  },
+  "author": "Fercavanha",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ {
+  "file": "/images/vehicles/jeep-wrangler-rubicon-4xe-2022-1-{w}.webp",
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "aspect": "16:10",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "zoom": 1,
+  "usage": "vehicle card, gallery and lightbox (front three-quarter)",
+  "source": "https://commons.wikimedia.org/wiki/File:Jeep_Wrangler_Rubicon_(JL)_4xe_1X7A0285.jpg",
+  "original": "5953x3367",
+  "downloaded": "3840x2172",
+  "crop": {
+   "left": 182,
+   "top": 0,
+   "width": 3475,
+   "height": 2172
+  },
+  "author": "Alexander Migl",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "file": "/images/vehicles/jeep-wrangler-rubicon-4xe-2022-2-{w}.webp",
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "aspect": "16:10",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "zoom": 1,
+  "usage": "vehicle card, gallery and lightbox (rear three-quarter)",
+  "source": "https://commons.wikimedia.org/wiki/File:Jeep_Wrangler_Rubicon_(JL)_4xe_1X7A0287.jpg",
+  "original": "5802x3044",
+  "downloaded": "3840x2015",
+  "crop": {
+   "left": 308,
+   "top": 0,
+   "width": 3224,
+   "height": 2015
+  },
+  "author": "Alexander Migl",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "file": "/images/vehicles/harley-davidson-cvo-road-glide-2019-1-{w}.webp",
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "aspect": "16:10",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "zoom": 1,
+  "usage": "vehicle card, gallery and lightbox (side)",
+  "source": "https://commons.wikimedia.org/wiki/File:2019_Harley-Davidson_CVO_Road_Glide_in_Red_Pepper_%26_Magnetic_Grey_With_Black_Hole.jpg",
+  "original": "3612x2294",
+  "downloaded": "3612x2294",
+  "crop": {
+   "left": 0,
+   "top": 18,
+   "width": 3612,
+   "height": 2258
+  },
+  "author": "User:Lightburst",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "file": "/images/vehicles/triumph-bonneville-t100-2019-1-{w}.webp",
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ],
+  "aspect": "16:10",
+  "focus": [
+   0.5,
+   0.8
+  ],
+  "zoom": 1,
+  "usage": "vehicle card, gallery and lightbox (side)",
+  "source": "https://commons.wikimedia.org/wiki/File:Triumph_Bonneville_T100_in_Munich.jpg",
+  "original": "7080x5472",
+  "downloaded": "3840x2968",
+  "crop": {
+   "left": 0,
+   "top": 568,
+   "width": 3840,
+   "height": 2400
+  },
+  "author": "AuHaidhausen",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
  }
 ]

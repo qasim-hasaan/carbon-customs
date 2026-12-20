@@ -65,7 +65,7 @@ export const vehicleInput = z.object({
   trim: optionalText(80),
   year: z.coerce.number().int().min(1900).max(2100),
   category: z.enum(['car', 'motorcycle']),
-  segment: z.enum(['sports', 'suv', 'sedan', 'motorcycle']),
+  segment: z.enum(['sports', 'hatchback', 'sedan', 'suv', 'truck', 'motorcycle']),
   condition: z.enum(['new', 'used']),
   mileageKm: z.coerce.number().int().min(0).max(2_000_000),
   price: z.coerce.number().int().min(0).max(100_000_000),

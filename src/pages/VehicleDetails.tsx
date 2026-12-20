@@ -10,7 +10,7 @@ import { VehicleGallery } from '../components/VehicleGallery'
 import { siteConfig } from '../config/site'
 import { useAsync } from '../hooks/useAsync'
 import { formatDistance, formatPrice, segmentLabel, vehicleTitle } from '../lib/format'
-import { similarVehicles } from '../lib/vehicleQuery'
+import { segmentOptions, similarVehicles } from '../lib/vehicleQuery'
 import { getVehicleById, getVehicles } from '../services/vehicleService'
 import type { Vehicle } from '../types'
 
@@ -57,7 +57,7 @@ export default function VehicleDetails() {
           <li aria-hidden><ChevronRight className="size-3.5" /></li>
           <li><Link to="/showroom" className="inline-flex min-h-11 items-center hover:text-fg">Showroom</Link></li>
           <li aria-hidden><ChevronRight className="size-3.5" /></li>
-          <li><Link to={`/showroom?type=${v.segment}`} className="inline-flex min-h-11 items-center hover:text-fg">{segmentLabel[v.segment]}s</Link></li>
+          <li><Link to={`/showroom?type=${v.segment}`} className="inline-flex min-h-11 items-center hover:text-fg">{segmentOptions.find((o) => o.value === v.segment)?.label}</Link></li>
           <li aria-hidden className="max-sm:hidden"><ChevronRight className="size-3.5" /></li>
           <li aria-current="page" className="text-fg max-sm:hidden">{title}</li>
         </ol>

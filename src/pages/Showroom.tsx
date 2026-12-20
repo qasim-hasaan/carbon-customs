@@ -25,7 +25,9 @@ export default function Showroom() {
   const spotlight = featured.data?.filter((v) => v.availability === 'available').sort((a, b) => b.pricing.price - a.pricing.price)[0]
   // On phones the filter fields fold away behind one button; the category tabs stay visible.
   const [filtersOpen, setFiltersOpen] = useState(false)
-  const results = data?.items ?? []
+  const filtered = params.size > 0
+  // The spotlight car already sits above the grid, so the grid leaves it out.
+  const results = (data?.items ?? []).filter((v) => filtered || v.id !== spotlight?.id)
   const total = data?.total ?? 0
   const pages = data ? Math.ceil(data.total / data.pageSize) : 1
   const page = data?.page ?? 1
@@ -42,19 +44,18 @@ export default function Showroom() {
   }
 
   const reset = () => setParams({}, { replace: true })
-  const filtered = params.size > 0
   const segmentName = segmentOptions.find((o) => o.value === query.segment)!.label.toLowerCase()
 
   return (
     <>
-      <Seo title="Vehicle Inventory" description="Browse sports cars, performance SUVs, sedans and superbikes at Carbon Customs: Porsche, Ferrari, Lamborghini, McLaren, Mercedes-AMG, BMW M, Audi RS and Ducati." image={images.areaShowroom.src} />
+      <Seo title="Vehicle Inventory" description="Browse sports cars, hot hatches, pickup trucks, SUVs, sedans and motorcycles at Carbon Customs, from a Mazda MX-5 to a McLaren 720S." image={images.areaShowroom.src} />
       <section className="border-b border-line">
         <div className="container-page grid gap-8 pb-10 pt-8 md:pt-12 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8">
             <p className="label mb-6 flex items-center gap-3 text-muted"><span className="size-1.5 bg-accent" aria-hidden />Showroom{data && <> · {data.total} {data.total === 1 ? 'vehicle' : 'vehicles'}</>}</p>
             <h1 className="display text-[clamp(4rem,13vw,13rem)]">The collection<span className="text-accent">.</span></h1>
           </div>
-          <p className="max-w-md leading-relaxed text-muted md:text-lg lg:col-span-4">Sports cars, fast SUVs, sedans and superbikes, each inspected on 120 points before it goes on sale.</p>
+          <p className="max-w-md leading-relaxed text-muted md:text-lg lg:col-span-4">Sports cars, hot hatches, trucks, SUVs, sedans and motorcycles, each inspected on 120 points before it goes on sale.</p>
         </div>
         {/* Holds the spotlight's space while featured vehicles load, so the filters and grid do not jump down. */}
         {featured.loading && !filtered && (
