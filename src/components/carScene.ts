@@ -407,7 +407,18 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
       scene.environment?.dispose()
       for (const t of [weave.map, weave.height, leatherGrain, fade, poolTex, lensTex, badgeTex]) t?.dispose()
       mirror.dispose()
-      scene.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose() })
+      // Every material drawn, plus the trim finishes not applied right now (apply swaps them in and out).
+      const materials = new Set<THREE.Material>([paint, carbon, blackGloss])
+      scene.traverse((o) => {
+        if (!(o instanceof THREE.Mesh)) return
+        o.geometry.dispose()
+        for (const m of [o.material].flat()) materials.add(m)
+      })
+      for (const m of materials) {
+        // Includes textures from the model file and the shadow image; disposing one twice is harmless.
+        for (const v of Object.values(m)) if (v instanceof THREE.Texture) v.dispose()
+        m.dispose()
+      }
       renderer.dispose()
     },
   }
