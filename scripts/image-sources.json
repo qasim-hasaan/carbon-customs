@@ -21,7 +21,7 @@
    "kind": "vehicle",
    "out": "vehicles/bmw-m5-competition-2021-1",
    "source": "File:BMW M5 F90 Competition BMW Individual Tanzanite Blue Metallic.jpg",
-   "usage": "vehicle card, gallery and lightbox (front three-quarter)"
+   "usage": "vehicle card, gallery and lightbox (in the showroom)"
   },
   {
    "kind": "vehicle",
@@ -147,7 +147,9 @@
   {
    "kind": "vehicle",
    "out": "vehicles/porsche-911-carrera-4-gts-cabriolet-2023-1",
-   "source": "File:Porsche 992 911 Carrera 4 GTS Convertible Crayon (3).jpg",
+   "source": "File:Innenansicht Porsche Zentrum.jpg",
+   "focus": [0.56, 0.72 ],
+   "zoom": 1.35,
    "usage": "vehicle card, gallery and lightbox (front three-quarter)"
   },
   {

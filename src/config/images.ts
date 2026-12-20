@@ -170,7 +170,7 @@ export const vehiclePhotos: Record<string, VehiclePhoto[] | undefined> = {
     photo('mercedes-amg-g63-2022-3', 'dashboard', credit('Mercedes-AMG G63 (W464) interior', 'Tokumeigakarinoaoshima', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Mercedes-AMG_G63_(W464)_interior.jpg')),
   ],
   'porsche-911-carrera-4-gts-cabriolet-2023': [
-    photo('porsche-911-carrera-4-gts-cabriolet-2023-1', 'front three-quarter', credit('Porsche 992 911 Carrera 4 GTS Convertible Crayon (3)', 'Damian B Oh', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Porsche_992_911_Carrera_4_GTS_Convertible_Crayon_(3).jpg')),
+    photo('porsche-911-carrera-4-gts-cabriolet-2023-1', 'in the showroom', credit('Innenansicht Porsche Zentrum', 'Porsche AG', 'CC BY-SA 3.0 de', 'https://creativecommons.org/licenses/by-sa/3.0/de/deed.en', 'https://commons.wikimedia.org/wiki/File:Innenansicht_Porsche_Zentrum.jpg')),
     photo('porsche-911-carrera-4-gts-cabriolet-2023-2', 'rear three-quarter', credit('Porsche 992 911 Carrera 4 GTS Convertible Crayon (16)', 'Damian B Oh', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Porsche_992_911_Carrera_4_GTS_Convertible_Crayon_(16).jpg')),
     photo('porsche-911-carrera-4-gts-cabriolet-2023-3', 'front', credit('Porsche 992 911 Carrera 4 GTS Convertible Crayon (10)', 'Damian B Oh', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Porsche_992_911_Carrera_4_GTS_Convertible_Crayon_(10).jpg')),
   ],

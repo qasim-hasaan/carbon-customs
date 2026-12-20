@@ -14,7 +14,7 @@
    0.5
   ],
   "zoom": 1,
-  "usage": "vehicle card, gallery and lightbox (front three-quarter)",
+  "usage": "vehicle card, gallery and lightbox (in the showroom)",
   "source": "https://commons.wikimedia.org/wiki/File:BMW_M5_F90_Competition_BMW_Individual_Tanzanite_Blue_Metallic.jpg",
   "original": "4820x3098",
   "downloaded": "4820x3098",
@@ -615,27 +615,27 @@
    960,
    1280,
    1920,
-   2560
+   2204
   ],
   "aspect": "16:10",
   "focus": [
-   0.5,
-   0.5
+   0.56,
+   0.72
   ],
-  "zoom": 1,
+  "zoom": 1.35,
   "usage": "vehicle card, gallery and lightbox (front three-quarter)",
-  "source": "https://commons.wikimedia.org/wiki/File:Porsche_992_911_Carrera_4_GTS_Convertible_Crayon_(3).jpg",
-  "original": "3981x2986",
-  "downloaded": "3840x2880",
+  "source": "https://commons.wikimedia.org/wiki/File:Innenansicht_Porsche_Zentrum.jpg",
+  "original": "3300x1860",
+  "downloaded": "3300x1860",
   "crop": {
-   "left": 0,
-   "top": 240,
-   "width": 3840,
-   "height": 2400
+   "left": 746,
+   "top": 482,
+   "width": 2204,
+   "height": 1378
   },
-  "author": "Damian B Oh",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  "author": "Porsche AG",
+  "license": "CC BY-SA 3.0 de",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
  },
  {
   "file": "/images/vehicles/porsche-911-carrera-4-gts-cabriolet-2023-2-{w}.webp",

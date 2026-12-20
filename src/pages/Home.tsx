@@ -169,61 +169,64 @@ function ShowroomReel() {
   const go = (d: number) => setIndex((i) => (i + d + list.length) % list.length)
 
   return (
-    <section aria-labelledby="reel-title" className="section overflow-clip">
+    // From lg up the whole chapter fits one window: the photo's height follows the window (keeping 16:10) and the rest is tight.
+    <section aria-labelledby="reel-title" className="section overflow-clip lg:py-12">
       <div className="container-page">
         <div className="flex flex-wrap items-end justify-between gap-6" data-reveal="mask">
           <div>
             <ChapterMark n="04">The collection</ChapterMark>
-            <h2 id="reel-title" className="display display-md mt-6"><MaskedLines lines={['On the floor', 'this week']} /></h2>
+            <h2 id="reel-title" className="display display-md mt-6 text-balance lg:mt-4"><MaskedLines lines={['On the floor this week']} /></h2>
           </div>
           <Link to="/showroom" className="btn btn-secondary">Full inventory <ArrowRight className="size-4" aria-hidden /></Link>
         </div>
 
         {featured.loading ? <Loading label="Loading vehicles" /> : featured.error ? <LoadError /> : v && (
-          <div className="mt-12 md:mt-16" role="region" aria-roledescription="carousel" aria-label="Featured vehicles">
-            <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
-              <div className="relative lg:col-span-8" data-reveal="image">
-                <Link to={`/showroom/${v.id}`} className="group block aspect-[16/10] overflow-hidden bg-surface" tabIndex={-1} aria-hidden>
+          <div className="mt-12 md:mt-16 lg:mt-8" role="region" aria-roledescription="carousel" aria-label="Featured vehicles">
+            <div className="grid gap-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-10">
+              <div className="relative" data-reveal="image">
+                <Link to={`/showroom/${v.id}`} className="group block aspect-[16/10] overflow-hidden bg-surface lg:h-[clamp(18rem,calc(100svh-24rem),34rem)]" tabIndex={-1} aria-hidden>
                   <div key={v.id} className="reel-in size-full">
-                    <VehicleImage vehicle={v} sizes="(min-width: 1024px) 64vw, 100vw" className="size-full transition-[scale] duration-[1.4s] ease-[var(--ease)] group-hover:scale-[1.03]" />
+                    <VehicleImage vehicle={v} sizes="(min-width: 1024px) 56vw, 100vw" className="size-full transition-[scale] duration-[1.4s] ease-[var(--ease)] group-hover:scale-[1.03]" />
                   </div>
                 </Link>
               </div>
-              <div key={v.id} aria-live="polite" className="swap-in flex flex-col lg:col-span-4">
+              <div key={v.id} aria-live="polite" className="swap-in flex flex-col">
                 <div className="flex items-center justify-between">
                   <p className="label text-muted">{pad(index + 1)} <span className="text-line-strong">/</span> {pad(list.length)}</p>
                   <p className="label text-muted">{segmentLabel[v.segment]} · {availabilityLabel[v.availability]}</p>
                 </div>
-                <p className="mt-8 text-sm text-muted">{v.year} {v.make}</p>
-                <h3 className="display mt-2 text-[clamp(2.75rem,5vw,4.75rem)]">
+                <p className="mt-8 text-sm text-muted lg:mt-auto">{v.year} {v.make}</p>
+                <h3 className="display mt-2 text-[clamp(2.75rem,4vw,4.25rem)]">
                   <Link to={`/showroom/${v.id}`} className="hover:text-accent focus-visible:text-accent">{v.model}</Link>
                 </h3>
-                {v.trim && <p className="mt-2 font-display text-2xl uppercase text-muted">{v.trim}</p>}
-                <dl className="mono mt-8 grid grid-cols-2 border-t border-line text-sm">
+                {v.trim && <p className="mt-1 font-display text-2xl uppercase text-muted">{v.trim}</p>}
+                <dl className="mono mt-8 grid grid-cols-2 border-t border-line text-sm lg:mt-5">
                   {[
                     ['Power', `${v.specs.powerHp} hp`],
                     ['0–62 mph', v.specs.acceleration ? `${v.specs.acceleration.toFixed(1)} s` : '—'],
                     ['Engine', v.specs.engine],
                     ['Mileage', formatDistance(v.mileageKm)],
                   ].map(([k, val]) => (
-                    <div key={k} className="border-b border-line py-3 odd:pr-4">
+                    <div key={k} className="border-b border-line py-3 odd:pr-4 lg:py-2">
                       <dt className="label text-muted">{k}</dt>
                       <dd className="mt-1 text-fg">{val}</dd>
                     </div>
                   ))}
                 </dl>
-                <p className="display mt-8 text-5xl tabular-nums">{formatPrice(v.pricing.price)}</p>
-                <div className="mt-auto flex items-center justify-between gap-4 pt-8">
-                  <Link to={`/showroom/${v.id}`} className="btn btn-primary">View vehicle <ArrowRight className="size-4" aria-hidden /></Link>
-                  <div className="flex">
-                    <button type="button" onClick={() => go(-1)} aria-label="Previous vehicle" className="grid size-12 place-items-center border border-line-strong transition-colors hover:border-fg"><ArrowLeft className="size-4" aria-hidden /></button>
-                    <button type="button" onClick={() => go(1)} aria-label="Next vehicle" className="-ml-px grid size-12 place-items-center border border-line-strong transition-colors hover:border-fg"><ArrowRight className="size-4" aria-hidden /></button>
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-6">
+                  <p className="display text-4xl tabular-nums">{formatPrice(v.pricing.price)}</p>
+                  <div className="flex items-center gap-4">
+                    <Link to={`/showroom/${v.id}`} className="btn btn-primary">View vehicle <ArrowRight className="size-4" aria-hidden /></Link>
+                    <div className="flex">
+                      <button type="button" onClick={() => go(-1)} aria-label="Previous vehicle" className="grid size-12 place-items-center border border-line-strong transition-colors hover:border-fg"><ArrowLeft className="size-4" aria-hidden /></button>
+                      <button type="button" onClick={() => go(1)} aria-label="Next vehicle" className="-ml-px grid size-12 place-items-center border border-line-strong transition-colors hover:border-fg"><ArrowRight className="size-4" aria-hidden /></button>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
             {/* Index rail: every featured vehicle, with a progress line under the current one. */}
-            <ol className="mt-16 grid grid-flow-col auto-cols-[minmax(9rem,1fr)] overflow-x-auto border-t border-line [scrollbar-width:none]" aria-label="Choose a featured vehicle">
+            <ol className="mt-16 lg:mt-8 grid grid-flow-col auto-cols-[minmax(9rem,1fr)] overflow-x-auto border-t border-line [scrollbar-width:none]" aria-label="Choose a featured vehicle">
               {list.map((x, i) => (
                 <li key={x.id}>
                   <button type="button" onClick={() => setIndex(i)} aria-current={i === index ? 'true' : undefined}
