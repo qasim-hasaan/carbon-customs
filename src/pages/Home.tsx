@@ -6,6 +6,7 @@ import { ChapterMark, MaskedLines } from '../components/Chapter'
 import { IntroCurtain } from '../components/IntroCurtain'
 import { MachineChapter } from '../components/MachineChapter'
 import { Seo } from '../components/Seo'
+import { SmartImage } from '../components/SmartImage'
 import { LoadError, Loading } from '../components/StatusMessage'
 import { VehicleImage } from '../components/VehicleImage'
 import { carModel, films, images, paintRenders, serviceImages, type SiteImage } from '../config/images'
@@ -128,16 +129,24 @@ function Hero() {
 
 /** Chapter 02. A light editorial spread: the philosophy in four ruled rows. */
 function Manifesto() {
+  const photo = images.showroomInterior
   return (
     <section aria-labelledby="manifesto-title" className="theme-paper section">
       <div className="container-page grid gap-x-10 gap-y-14 lg:grid-cols-12">
-        <div className="lg:col-span-7" data-reveal="mask">
+        <div className="lg:col-span-6" data-reveal="mask">
           <ChapterMark n="02">Manifesto</ChapterMark>
           <h2 id="manifesto-title" className="display display-lg mt-8">
             <MaskedLines lines={['Factory is', 'only the', <>beginning<span className="text-accent">.</span></>]} />
           </h2>
           <p className="mt-10 max-w-xl text-lg leading-relaxed text-muted md:text-xl" data-reveal="up" style={stagger(3)}>{companyIntro}</p>
         </div>
+        <figure className="lg:col-span-6 lg:self-end" data-reveal="image">
+          <div className="aspect-[4/3] overflow-hidden">
+            {/* Crop toward the right so the 4:3 frame keeps the whole sign. */}
+            <SmartImage src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 1024px) 46vw, 100vw" alt={photo.alt} width={photo.width} height={photo.height} className="settle-in size-full object-cover object-[75%_50%]" />
+          </div>
+          <figcaption className="label mt-3 flex justify-between gap-4 text-muted"><span>Showroom and workshop floor</span><span>Concept render</span></figcaption>
+        </figure>
         <ol className="grid border-t border-line-strong sm:grid-cols-2 lg:col-span-12 lg:grid-cols-4">
           {values.map((v, i) => (
             <li key={v.title} data-reveal="up" style={stagger(i)} className="border-b border-line py-8 sm:pr-8 lg:border-b-0 lg:border-r lg:px-8 lg:first:pl-0 lg:last:border-r-0">
