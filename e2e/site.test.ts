@@ -162,7 +162,7 @@ test('book: each service line ends in one period', async () => {
 
 test('credits: every external photo names its author, source and license', async () => {
   const { page } = await open('/credits')
-  for (const id of ['vehicles', 'services', 'facility']) {
+  for (const id of ['vehicles']) {
     const items = page.locator(`#${id} li`)
     await items.first().waitFor()
     for (const li of await items.all()) {

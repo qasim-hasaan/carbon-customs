@@ -129,7 +129,7 @@ function Hero() {
 
 /** Chapter 02. A light editorial spread: the philosophy in four ruled rows. */
 function Manifesto() {
-  const photo = images.showroomInterior
+  const photo = images.manifesto
   return (
     <section aria-labelledby="manifesto-title" className="theme-paper section">
       <div className="container-page grid gap-x-10 gap-y-14 lg:grid-cols-12">
@@ -142,8 +142,7 @@ function Manifesto() {
         </div>
         <figure className="lg:col-span-6 lg:self-end" data-reveal="image">
           <div className="aspect-[4/3] overflow-hidden">
-            {/* Crop toward the right so the 4:3 frame keeps the whole sign. */}
-            <SmartImage src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 1024px) 46vw, 100vw" alt={photo.alt} width={photo.width} height={photo.height} className="settle-in size-full object-cover object-[75%_50%]" />
+            <SmartImage src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 1024px) 46vw, 100vw" alt={photo.alt} width={photo.width} height={photo.height} className="settle-in size-full object-cover" />
           </div>
         </figure>
         <ol className="grid border-t border-line-strong sm:grid-cols-2 lg:col-span-12 lg:grid-cols-4">

@@ -2,7 +2,7 @@ import type { ServiceCategory } from '../types'
 
 /**
  * The three disciplines that group the workshop services; `anchor` is the section id on /services and must differ
- * from every service id. `photo` is the serviceImages key shown beside the discipline's list.
+ * from every service id. `photo` is the serviceImages key shown beside the discipline's list until a row is opened.
  */
 export const serviceTracks: { id: ServiceCategory; anchor: string; title: string; text: string; photo: string }[] = [
   { id: 'service', anchor: 'service-and-repair', title: 'Service and repair', photo: 'maintenance',

@@ -26,8 +26,8 @@ const stagger = (i: number) => ({ '--i': i }) as CSSProperties
 export default function Workshop() {
   return (
     <>
-      <Seo title="Workshop" description="Inside the Carbon Customs workshop: service bays, diagnostic stations and a detailing area for cars and motorcycles, next to the showroom floor." image={images.areaService.src} />
-      <PageHero index="The workshop" title="Where the work gets done" image={images.areaService}>
+      <Seo title="Workshop" description="Inside the Carbon Customs workshop: service bays, diagnostic stations and a detailing area for cars and motorcycles, next to the showroom floor." image={images.workshopHall.src} />
+      <PageHero index="The workshop" title="Where the work gets done" image={images.workshopHall}>
         <p>Right behind the showroom floor. It readies every car we sell, and services, repairs and upgrades the ones you bring in.</p>
       </PageHero>
 
@@ -41,7 +41,7 @@ export default function Workshop() {
             <Link to="/services" className="btn btn-secondary mt-8">See all services</Link>
           </div>
           <div>
-            <img src={images.workshopBays.src} srcSet={images.workshopBays.srcSet} sizes="(min-width: 1024px) 45vw, 100vw" alt={images.workshopBays.alt} width={images.workshopBays.width} height={images.workshopBays.height} loading="lazy" decoding="async" className="aspect-[4/3] w-full border border-line object-cover" />
+            <img src={images.workshopDaily.src} srcSet={images.workshopDaily.srcSet} sizes="(min-width: 1024px) 45vw, 100vw" alt={images.workshopDaily.alt} width={images.workshopDaily.width} height={images.workshopDaily.height} loading="lazy" decoding="async" className="aspect-[4/3] w-full border border-line object-cover" />
             <dl className="mt-8 grid gap-6 sm:grid-cols-2">
               {capabilities.map(({ title, text }) => (
                 <div key={title}>

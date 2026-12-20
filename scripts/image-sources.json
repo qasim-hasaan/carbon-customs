@@ -4,16 +4,6 @@
    "aspect": "16:10",
    "widths": [640, 960, 1280, 1920, 2560 ],
    "quality": 78
-  },
-  "service": {
-   "aspect": "16:10",
-   "widths": [640, 960, 1280, 1920, 2560 ],
-   "quality": 78
-  },
-  "facility": {
-   "aspect": "16:9",
-   "widths": [960, 1440, 1920, 2560, 3200 ],
-   "quality": 76
   }
  },
  "images": [
@@ -187,116 +177,6 @@
    "out": "vehicles/bmw-s1000rr-2023-1",
    "source": "File:BMW S 1000 RR - BMW M 1000 RR 50 Years M (22121615413).jpg",
    "usage": "vehicle card, gallery and lightbox (front three-quarter)"
-  },
-  {
-   "kind": "service",
-   "out": "services/maintenance",
-   "source": "File:Two on ramps (41411586832).jpg",
-   "usage": "service row, homepage service index, menu"
-  },
-  {
-   "kind": "service",
-   "out": "services/diagnostics",
-   "source": "File:Young mechanic with laptop doing car diagnostic at automobile repair shop close.jpg",
-   "usage": "service row, homepage service index, menu"
-  },
-  {
-   "kind": "service",
-   "out": "services/wheels-tires",
-   "source": "File:The tire wheel of Mercedes-AMG GT R (C190).jpg",
-   "usage": "service row, homepage service index, menu"
-  },
-  {
-   "kind": "service",
-   "out": "services/motorcycle",
-   "source": "File:BMW S1000RR NEC Birmingham 2009 (8).JPG",
-   "usage": "service row, homepage service index, menu"
-  },
-  {
-   "kind": "service",
-   "out": "services/performance",
-   "source": "File:1973 AMC Gremlin X highly modified dragstrip AMC powered race car at AMO 2024 show 10of12.jpg",
-   "usage": "service row, homepage service index, menu"
-  },
-  {
-   "kind": "service",
-   "out": "services/ecu-tuning",
-   "source": "File:005 Chassis dynamometer car testing in car factory - Opel Factory in Gliwice, Poland - Rollenprüfstand.jpg",
-   "usage": "service row, homepage service index, menu"
-  },
-  {
-   "kind": "service",
-   "out": "services/exhaust",
-   "source": "File:Diffuser on BMW M4.jpg",
-   "usage": "service row, homepage service index, menu"
-  },
-  {
-   "kind": "service",
-   "out": "services/suspension-brakes",
-   "source": "File:PCCB Wiki 9949.jpg",
-   "usage": "service row, homepage service index, menu"
-  },
-  {
-   "kind": "service",
-   "out": "services/exterior",
-   "source": "File:Porsche 911 Carrera 2 'RWB' (964, 1993) (55672142777).jpg",
-   "usage": "service row, homepage service index, menu"
-  },
-  {
-   "kind": "service",
-   "out": "services/carbon-fiber",
-   "source": "File:McLaren 720S GT3X.jpg",
-   "usage": "service row, homepage service index, menu"
-  },
-  {
-   "kind": "service",
-   "out": "services/wrap-ppf",
-   "source": "File:Установка антигравийной пленки на капот.jpg",
-   "usage": "service row, homepage service index, menu"
-  },
-  {
-   "kind": "service",
-   "out": "services/detailing",
-   "source": "File:Detailerzy przy Mustangu.jpg",
-   "usage": "service row, homepage service index, menu"
-  },
-  {
-   "kind": "facility",
-   "out": "facility/showroom-hall",
-   "source": "File:Böblingen 2024 - MOTORWORLD Region Stuttgart - by-RaBoe 027.jpg",
-   "usage": "areaShowroom: facility tour, homepage collage, menu"
-  },
-  {
-   "kind": "facility",
-   "out": "facility/service-bays",
-   "source": "File:Porsche (28314981829).jpg",
-   "usage": "areaService: /workshop hero, facility tour, homepage collage, menu"
-  },
-  {
-   "kind": "facility",
-   "out": "facility/workshop-floor",
-   "source": "File:Canepa workshop Scotts Valley Porsche 959s 911s Lamborghini Countach Jaguar XJ220 dllu.jpg",
-   "usage": "workshopBays: /workshop, homepage collage",
-   "aspect": "4:3",
-   "widths": [960, 1440, 1920, 2560 ]
-  },
-  {
-   "kind": "facility",
-   "out": "facility/wrap-studio",
-   "source": "File:Rebirth (Unsplash).jpg",
-   "usage": "areaCustomization: /services hero, facility tour, homepage collage"
-  },
-  {
-   "kind": "facility",
-   "out": "facility/wheel-store",
-   "source": "File:Alloy wheels at the Huawei Flagship Store in Wangfujing.jpg",
-   "usage": "areaParts: facility tour, homepage collage"
-  },
-  {
-   "kind": "facility",
-   "out": "facility/lounge",
-   "source": "File:HK SYP 西營盤 Sai Ying Pun 德輔道西 345 Des Voeux Road West FV Upton main lobby January 2016 DSC 03.jpg",
-   "usage": "areaLounge: facility tour, menu"
   }
  ]
 }

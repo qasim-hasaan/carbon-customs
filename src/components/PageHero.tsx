@@ -17,8 +17,12 @@ export function PageHero({ title, children, image, ruled = true, index }: { titl
       </div>
       {image && (
         <div className="container-page pb-10 md:pb-14">
-          <img src={image.src} srcSet={image.srcSet} sizes="(min-width: 1440px) 1360px, 100vw" alt={image.alt} width={image.width} height={image.height}
-            fetchPriority="high" style={{ objectPosition: image.position }} className="intro-settle aspect-[16/9] w-full object-cover md:aspect-[21/8]" />
+          {/* The frame clips the entrance motion; phones get the image's own 16:9 crop when it has one. */}
+          <picture className="block overflow-hidden">
+            {image.mobileSrcSet && <source media="(max-width: 767px)" srcSet={image.mobileSrcSet} sizes="100vw" />}
+            <img src={image.src} srcSet={image.srcSet} sizes="(min-width: 1440px) 1360px, 100vw" alt={image.alt} width={image.width} height={image.height}
+              fetchPriority="high" style={{ objectPosition: image.position }} className="intro-settle aspect-[16/9] w-full object-cover md:aspect-[21/8]" />
+          </picture>
         </div>
       )}
     </section>

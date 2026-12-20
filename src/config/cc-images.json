@@ -1,0 +1,238 @@
+{
+  "manifesto": {
+    "frame": "story",
+    "label": "Factory is only the beginning",
+    "alt": "A red Ferrari 458 in the showroom with a working service bay beyond the glass.",
+    "src": "/images/cc/home/manifesto-1440.webp",
+    "width": 1440,
+    "height": 1080,
+    "srcSet": "/images/cc/home/manifesto-640.webp 640w, /images/cc/home/manifesto-960.webp 960w, /images/cc/home/manifesto-1440.webp 1440w",
+    "sizes": "(min-width: 1440px) 680px, (min-width: 1024px) 50vw, 100vw"
+  },
+  "tempe": {
+    "frame": "banner",
+    "label": "Built by enthusiasts. Run by engineers.",
+    "alt": "The Carbon Customs entrance in Tempe with a red sports car behind the showroom glass.",
+    "src": "/images/cc/about/tempe-1280.webp",
+    "width": 1280,
+    "height": 720,
+    "srcSet": "/images/cc/about/tempe-640.webp 640w, /images/cc/about/tempe-1280.webp 1280w",
+    "sizes": "(min-width: 1440px) 1360px, 100vw",
+    "wideSrcSet": "/images/cc/about/tempe-wide-1008.webp 1008w, /images/cc/about/tempe-wide-1638.webp 1638w",
+    "media": "(min-width: 768px)"
+  },
+  "inspection": {
+    "frame": "story",
+    "label": "Why owners choose us",
+    "alt": "A technician checks the paint thickness on a red sports car’s front fender.",
+    "src": "/images/cc/about/inspection-1440.webp",
+    "width": 1440,
+    "height": 1080,
+    "srcSet": "/images/cc/about/inspection-640.webp 640w, /images/cc/about/inspection-960.webp 960w, /images/cc/about/inspection-1440.webp 1440w",
+    "sizes": "(min-width: 1440px) 680px, (min-width: 1024px) 50vw, 100vw"
+  },
+  "hall": {
+    "frame": "banner",
+    "label": "Where the work gets done",
+    "alt": "Technicians work on a silver coupe and a red 911 on opposite sides of the workshop.",
+    "src": "/images/cc/workshop/hall-1280.webp",
+    "width": 1280,
+    "height": 720,
+    "srcSet": "/images/cc/workshop/hall-640.webp 640w, /images/cc/workshop/hall-1280.webp 1280w",
+    "sizes": "(min-width: 1440px) 1360px, 100vw",
+    "wideSrcSet": "/images/cc/workshop/hall-wide-1008.webp 1008w, /images/cc/workshop/hall-wide-1638.webp 1638w",
+    "media": "(min-width: 768px)"
+  },
+  "daily": {
+    "frame": "story",
+    "label": "Day-to-day work",
+    "alt": "Overhead view of a technician inspecting a white coupe’s open engine bay.",
+    "src": "/images/cc/workshop/daily-1440.webp",
+    "width": 1440,
+    "height": 1080,
+    "srcSet": "/images/cc/workshop/daily-640.webp 640w, /images/cc/workshop/daily-960.webp 960w, /images/cc/workshop/daily-1440.webp 1440w",
+    "sizes": "(min-width: 1440px) 680px, (min-width: 1024px) 50vw, 100vw"
+  },
+  "showroom": {
+    "frame": "tour",
+    "label": "Showroom",
+    "alt": "A silver 911, red superbike and other vehicles on the sunlit showroom floor.",
+    "src": "/images/cc/workshop/showroom-1600.webp",
+    "width": 1600,
+    "height": 900,
+    "srcSet": "/images/cc/workshop/showroom-640.webp 640w, /images/cc/workshop/showroom-960.webp 960w, /images/cc/workshop/showroom-1600.webp 1600w",
+    "sizes": "(min-width: 1440px) 1100px, (min-width: 1024px) 75vw, 100vw"
+  },
+  "bays": {
+    "frame": "tour",
+    "label": "Service bays",
+    "alt": "A technician uses an inspection lamp beneath a raised sports car.",
+    "src": "/images/cc/workshop/bays-1600.webp",
+    "width": 1600,
+    "height": 900,
+    "srcSet": "/images/cc/workshop/bays-640.webp 640w, /images/cc/workshop/bays-960.webp 960w, /images/cc/workshop/bays-1600.webp 1600w",
+    "sizes": "(min-width: 1440px) 1100px, (min-width: 1024px) 75vw, 100vw"
+  },
+  "studio": {
+    "frame": "tour",
+    "label": "Studio",
+    "alt": "An installer fits clear protective film to a gray coupe in the finishing studio.",
+    "src": "/images/cc/workshop/studio-1600.webp",
+    "width": 1600,
+    "height": 900,
+    "srcSet": "/images/cc/workshop/studio-640.webp 640w, /images/cc/workshop/studio-960.webp 960w, /images/cc/workshop/studio-1600.webp 1600w",
+    "sizes": "(min-width: 1440px) 1100px, (min-width: 1024px) 75vw, 100vw"
+  },
+  "parts": {
+    "frame": "tour",
+    "label": "Parts warehouse",
+    "alt": "Forged wheels, tires and boxed parts on racks in the parts warehouse.",
+    "src": "/images/cc/workshop/parts-1600.webp",
+    "width": 1600,
+    "height": 900,
+    "srcSet": "/images/cc/workshop/parts-640.webp 640w, /images/cc/workshop/parts-960.webp 960w, /images/cc/workshop/parts-1600.webp 1600w",
+    "sizes": "(min-width: 1440px) 1100px, (min-width: 1024px) 75vw, 100vw"
+  },
+  "lounge": {
+    "frame": "tour",
+    "label": "Customer lounge",
+    "alt": "Leather seating beside a glass wall overlooking the service bays.",
+    "src": "/images/cc/workshop/lounge-1600.webp",
+    "width": 1600,
+    "height": 900,
+    "srcSet": "/images/cc/workshop/lounge-640.webp 640w, /images/cc/workshop/lounge-960.webp 960w, /images/cc/workshop/lounge-1600.webp 1600w",
+    "sizes": "(min-width: 1440px) 1100px, (min-width: 1024px) 75vw, 100vw"
+  },
+  "polishing": {
+    "frame": "banner",
+    "label": "Engineering, service and studio work",
+    "alt": "A technician guides an orbital polisher over red paint.",
+    "src": "/images/cc/services/polishing-1280.webp",
+    "width": 1280,
+    "height": 720,
+    "srcSet": "/images/cc/services/polishing-640.webp 640w, /images/cc/services/polishing-1280.webp 1280w",
+    "sizes": "(min-width: 1440px) 1360px, 100vw",
+    "wideSrcSet": "/images/cc/services/polishing-wide-1008.webp 1008w, /images/cc/services/polishing-wide-1638.webp 1638w",
+    "media": "(min-width: 768px)"
+  },
+  "maintenance": {
+    "frame": "service",
+    "label": "General Maintenance",
+    "alt": "Fresh oil flows through a red funnel into an engine.",
+    "src": "/images/cc/services/maintenance-1280.webp",
+    "width": 1280,
+    "height": 800,
+    "srcSet": "/images/cc/services/maintenance-640.webp 640w, /images/cc/services/maintenance-960.webp 960w, /images/cc/services/maintenance-1280.webp 1280w",
+    "sizes": "(min-width: 1440px) 544px, (min-width: 1024px) 40vw, 100vw"
+  },
+  "diagnostics": {
+    "frame": "service",
+    "label": "Engine Diagnostics & Repair",
+    "alt": "A technician checks a diagnostic waveform beside an open engine bay.",
+    "src": "/images/cc/services/diagnostics-1280.webp",
+    "width": 1280,
+    "height": 800,
+    "srcSet": "/images/cc/services/diagnostics-640.webp 640w, /images/cc/services/diagnostics-960.webp 960w, /images/cc/services/diagnostics-1280.webp 1280w",
+    "sizes": "(min-width: 1440px) 544px, (min-width: 1024px) 40vw, 100vw"
+  },
+  "wheels-tires": {
+    "frame": "service",
+    "label": "Wheel & Tire Services",
+    "alt": "A technician applies balancing weights inside an alloy wheel.",
+    "src": "/images/cc/services/wheels-tires-1280.webp",
+    "width": 1280,
+    "height": 800,
+    "srcSet": "/images/cc/services/wheels-tires-640.webp 640w, /images/cc/services/wheels-tires-960.webp 960w, /images/cc/services/wheels-tires-1280.webp 1280w",
+    "sizes": "(min-width: 1440px) 544px, (min-width: 1024px) 40vw, 100vw"
+  },
+  "motorcycle": {
+    "frame": "service",
+    "label": "Motorcycle Maintenance & Customization",
+    "alt": "A mechanic checks the rear sprocket of a red superbike on a service stand.",
+    "src": "/images/cc/services/motorcycle-1280.webp",
+    "width": 1280,
+    "height": 800,
+    "srcSet": "/images/cc/services/motorcycle-640.webp 640w, /images/cc/services/motorcycle-960.webp 960w, /images/cc/services/motorcycle-1280.webp 1280w",
+    "sizes": "(min-width: 1440px) 544px, (min-width: 1024px) 40vw, 100vw"
+  },
+  "performance": {
+    "frame": "service",
+    "label": "Performance Upgrades",
+    "alt": "An upgraded turbocharger on a steel workbench with its compressor blades visible.",
+    "src": "/images/cc/services/performance-1280.webp",
+    "width": 1280,
+    "height": 800,
+    "srcSet": "/images/cc/services/performance-640.webp 640w, /images/cc/services/performance-960.webp 960w, /images/cc/services/performance-1280.webp 1280w",
+    "sizes": "(min-width: 1440px) 544px, (min-width: 1024px) 40vw, 100vw"
+  },
+  "ecu-tuning": {
+    "frame": "service",
+    "label": "ECU Tuning",
+    "alt": "A technician monitors a gray coupe strapped to a chassis dynamometer.",
+    "src": "/images/cc/services/ecu-tuning-1280.webp",
+    "width": 1280,
+    "height": 800,
+    "srcSet": "/images/cc/services/ecu-tuning-640.webp 640w, /images/cc/services/ecu-tuning-960.webp 960w, /images/cc/services/ecu-tuning-1280.webp 1280w",
+    "sizes": "(min-width: 1440px) 544px, (min-width: 1024px) 40vw, 100vw"
+  },
+  "exhaust": {
+    "frame": "service",
+    "label": "Exhaust Systems",
+    "alt": "Welded stainless steel pipework and twin exhaust tips beneath a sports car.",
+    "src": "/images/cc/services/exhaust-1280.webp",
+    "width": 1280,
+    "height": 800,
+    "srcSet": "/images/cc/services/exhaust-640.webp 640w, /images/cc/services/exhaust-960.webp 960w, /images/cc/services/exhaust-1280.webp 1280w",
+    "sizes": "(min-width: 1440px) 544px, (min-width: 1024px) 40vw, 100vw"
+  },
+  "suspension-brakes": {
+    "frame": "service",
+    "label": "Suspension & Brake Upgrades",
+    "alt": "A drilled brake rotor, red caliper and coilover inside the wheel arch.",
+    "src": "/images/cc/services/suspension-brakes-1280.webp",
+    "width": 1280,
+    "height": 800,
+    "srcSet": "/images/cc/services/suspension-brakes-640.webp 640w, /images/cc/services/suspension-brakes-960.webp 960w, /images/cc/services/suspension-brakes-1280.webp 1280w",
+    "sizes": "(min-width: 1440px) 544px, (min-width: 1024px) 40vw, 100vw"
+  },
+  "exterior": {
+    "frame": "service",
+    "label": "Exterior Customization",
+    "alt": "A burgundy wide-body 911 with deep-dish wheels and a ducktail spoiler.",
+    "src": "/images/cc/services/exterior-1280.webp",
+    "width": 1280,
+    "height": 800,
+    "srcSet": "/images/cc/services/exterior-640.webp 640w, /images/cc/services/exterior-960.webp 960w, /images/cc/services/exterior-1280.webp 1280w",
+    "sizes": "(min-width: 1440px) 544px, (min-width: 1024px) 40vw, 100vw"
+  },
+  "carbon-fiber": {
+    "frame": "service",
+    "label": "Carbon-Fiber Components",
+    "alt": "The clear-coated weave of a carbon-fiber mirror cap on a red door.",
+    "src": "/images/cc/services/carbon-fiber-1280.webp",
+    "width": 1280,
+    "height": 800,
+    "srcSet": "/images/cc/services/carbon-fiber-640.webp 640w, /images/cc/services/carbon-fiber-960.webp 960w, /images/cc/services/carbon-fiber-1280.webp 1280w",
+    "sizes": "(min-width: 1440px) 544px, (min-width: 1024px) 40vw, 100vw"
+  },
+  "wrap-ppf": {
+    "frame": "service",
+    "label": "Wrapping & Paint Protection",
+    "alt": "A technician smooths wet protective film over a gray hood with a red squeegee.",
+    "src": "/images/cc/services/wrap-ppf-1280.webp",
+    "width": 1280,
+    "height": 800,
+    "srcSet": "/images/cc/services/wrap-ppf-640.webp 640w, /images/cc/services/wrap-ppf-960.webp 960w, /images/cc/services/wrap-ppf-1280.webp 1280w",
+    "sizes": "(min-width: 1440px) 544px, (min-width: 1024px) 40vw, 100vw"
+  },
+  "detailing": {
+    "frame": "service",
+    "label": "Ceramic Coating & Detailing",
+    "alt": "A gloved hand spreads a coating across red paint with a cloth-covered applicator.",
+    "src": "/images/cc/services/detailing-1280.webp",
+    "width": 1280,
+    "height": 800,
+    "srcSet": "/images/cc/services/detailing-640.webp 640w, /images/cc/services/detailing-960.webp 960w, /images/cc/services/detailing-1280.webp 1280w",
+    "sizes": "(min-width: 1440px) 544px, (min-width: 1024px) 40vw, 100vw"
+  }
+}

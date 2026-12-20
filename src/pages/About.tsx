@@ -65,7 +65,7 @@ export default function About() {
           </div>
           <div>
             <div data-reveal="image" className="overflow-hidden border border-line">
-              <img src={images.showroomInterior.src} srcSet={images.showroomInterior.srcSet} sizes="(min-width: 1024px) 50vw, 100vw" alt={images.showroomInterior.alt} width={images.showroomInterior.width} height={images.showroomInterior.height} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover" />
+              <img src={images.inspection.src} srcSet={images.inspection.srcSet} sizes="(min-width: 1024px) 50vw, 100vw" alt={images.inspection.alt} width={images.inspection.width} height={images.inspection.height} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover" />
             </div>
             <h3 className="mt-10 text-2xl">Experience and expertise</h3>
             <ul className="mt-5 space-y-3 text-sm">

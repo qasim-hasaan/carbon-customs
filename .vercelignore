@@ -9,3 +9,6 @@ e2e
 
 # README screenshots; not part of the site.
 docs/screenshots
+
+# Owner's image kit (originals); the site uses the copies in public/images/cc.
+/Carbon-Customs images
