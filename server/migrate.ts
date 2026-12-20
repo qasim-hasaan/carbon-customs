@@ -22,7 +22,7 @@ export async function migrate(d: Db = db(), say: (msg: string) => void = console
 
   const steps = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort()
     .map((name) => ({ name, run: () => statements(readFileSync(new URL(name, dir), 'utf8')) }))
-  steps.push({ name: 'seed-v1', run: seedStatements })
+  steps.push({ name: 'seed-v1', run: seedStatements }, { name: 'copy-v2', run: copyStatements })
 
   for (const step of steps) {
     if (applied.has(step.name)) continue
@@ -63,4 +63,30 @@ function seedStatements(): Sql[] {
     ['workshop', defaultWorkshop],
   ].map(([key, value]) => sql`insert into site_content (key, value) values (${key}, ${jsonb(value)}) on conflict (key) do nothing`)
   return [...vehicles, ...services, ...content]
+}
+
+interface CopyV1 {
+  services: Record<string, { name: string; summary: string; benefits: string[]; includes: string[] }>
+  vehicles: Record<string, { description: string; features: string[] }>
+  faq: unknown
+}
+
+/**
+ * Rewritten copy for the services, vehicle text and FAQ. A row is updated only while it still holds exactly what
+ * seed-v1 wrote (server/copy-v1.json), so anything staff have edited since stays as they left it.
+ */
+function copyStatements(): Sql[] {
+  const old = JSON.parse(readFileSync(new URL('copy-v1.json', import.meta.url), 'utf8')) as CopyV1
+  const services = workshopServices.filter((s) => old.services[s.id]).map((s) => {
+    const o = old.services[s.id]
+    return sql`update services set name = ${s.name}, summary = ${s.summary}, benefits = ${s.benefits}::text[], includes = ${s.includes}::text[]
+      where id = ${s.id} and name = ${o.name} and summary = ${o.summary} and benefits = ${o.benefits}::text[] and includes = ${o.includes}::text[]`
+  })
+  const vehicles = sampleVehicles.filter((v) => old.vehicles[v.id]).map((v) => {
+    const o = old.vehicles[v.id]
+    return sql`update vehicles set description = ${v.description}, features = ${v.features}::text[]
+      where id = ${v.id} and description = ${o.description} and features = ${o.features}::text[]`
+  })
+  const faq = sql`update site_content set value = ${jsonb(faqGroups)} where key = 'faq' and value = ${jsonb(old.faq)}`
+  return [...services, ...vehicles, faq]
 }

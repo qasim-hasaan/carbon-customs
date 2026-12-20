@@ -1,17 +1,20 @@
 // API integration tests: the real handler and SQL against an in-process Postgres (PGlite).
 // Run with: npm test
 import assert from 'node:assert/strict'
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { before, describe, test } from 'node:test'
+import { faqGroups } from '../src/content/faq.ts'
+import { workshopServices } from '../src/data/services.ts'
+import { sampleVehicles } from '../src/data/vehicles.ts'
 import { addDays, bookingWindow, defaultWorkshop, weekdayOf } from '../src/lib/booking.ts'
 import { handle } from '../server/app.ts'
 import { hashPassword } from '../server/auth.ts'
 import type { Db } from '../server/db.ts'
 import { devAdmin, startLocal } from '../server/local.ts'
 import { migrate } from '../server/migrate.ts'
-import { sql } from '../server/sql.ts'
+import { jsonb, sql } from '../server/sql.ts'
 
 process.env.QUIET_LOGS = '1'
 const ORIGIN = 'http://test.local'
@@ -79,6 +82,28 @@ describe('platform', () => {
     assert.equal(n, 13)
     const [{ c }] = await db.query<{ c: number }>(sql`select count(*)::int as c from customers`)
     assert.equal(c, 0, 'no customer data is seeded')
+  })
+
+  test('copy-v2 updates seeded copy and leaves edited rows alone', async () => {
+    const old = JSON.parse(readFileSync(new URL('../server/copy-v1.json', import.meta.url), 'utf8'))
+    const now = { service: workshopServices.find((s) => s.id === 'maintenance')!, car: sampleVehicles.find((v) => v.id === 'ferrari-488-gtb-2019')! }
+    assert.notEqual(now.service.summary, old.services.maintenance.summary, 'the service copy was rewritten')
+    // Put one database back to how seed-v1 left it, with one service edited by staff since.
+    const s = old.services.maintenance, v = old.vehicles[now.car.id]
+    await db.query(sql`update services set name = ${s.name}, summary = ${s.summary}, benefits = ${s.benefits}::text[], includes = ${s.includes}::text[] where id = 'maintenance'`)
+    await db.query(sql`update services set summary = 'Edited by staff' where id = 'diagnostics'`)
+    await db.query(sql`update vehicles set description = ${v.description}, features = ${v.features}::text[] where id = ${now.car.id}`)
+    await db.query(sql`update site_content set value = ${jsonb(old.faq)} where key = 'faq'`)
+    await db.query(sql`delete from schema_migrations where name = 'copy-v2'`)
+
+    await migrate(db, () => {})
+
+    const services = await db.query<{ id: string; summary: string }>(sql`select id, summary from services where id in ('maintenance', 'diagnostics') order by id`)
+    assert.deepEqual(services.map((r) => r.summary), ['Edited by staff', now.service.summary])
+    const [car] = await db.query<{ description: string; features: string[] }>(sql`select description, features from vehicles where id = ${now.car.id}`)
+    assert.deepEqual([car.description, car.features], [now.car.description, now.car.features])
+    const [faq] = await db.query<{ value: unknown }>(sql`select value from site_content where key = 'faq'`)
+    assert.deepEqual(faq.value, faqGroups)
   })
 
   test('health, unknown routes and wrong methods answer in JSON', async () => {
