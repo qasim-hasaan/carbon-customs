@@ -120,6 +120,19 @@ test('deep links scroll to their section on lazy pages', async () => {
   }
 })
 
+test('services: a #service link opens its row', async () => {
+  const { page } = await open('/services#ecu-tuning')
+  await page.locator('details#ecu-tuning[open]').waitFor({ timeout: 5000 })
+  // Same page, new hash: the footer links services too.
+  await page.locator('footer a[href="/services#wrap-ppf"]').click()
+  await page.locator('details#wrap-ppf[open]').waitFor({ timeout: 5000 })
+  await page.waitForFunction(() => {
+    const top = document.getElementById('wrap-ppf')!.getBoundingClientRect().top
+    return top > -5 && top < innerHeight / 2
+  }, undefined, { timeout: 5000 })
+  await page.context().close()
+})
+
 test('pages carry no photo captions or credit lines', async () => {
   // Credits live on /credits; the legal pages may name photos when they explain the site.
   const banned = [/Representative photo/i, /Illustrative/i, /Photo: /, /Concept render/i, /Concept profiles/i, /not the concept facility/i]

@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Plus } from 'lucide-react'
 import { useEffect, type CSSProperties } from 'react'
 import { Link, useLocation } from 'react-router'
 import { ChapterMark } from '../components/Chapter'
@@ -29,9 +29,12 @@ export default function Services() {
   const { data, loading, error } = useAsync(getWorkshopServices, [])
   const { hash } = useLocation()
 
-  // Data loads asynchronously, so scroll to #service anchors once cards exist.
+  // Data loads asynchronously, so act on #anchors once rows exist; a #service-id opens that service's row.
   useEffect(() => {
-    if (data && hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+    if (!data || !hash) return
+    const el = document.getElementById(hash.slice(1))
+    if (el instanceof HTMLDetailsElement) el.open = true
+    el?.scrollIntoView()
   }, [data, hash])
 
   return (
@@ -51,22 +54,34 @@ export default function Services() {
         </ul>
       </nav>
 
-      {loading ? <Loading label="Loading services" /> : error ? <LoadError /> : serviceTracks.map((t, ti) => (
-        <section key={t.id} id={t.anchor} className={`section scroll-mt-12 ${ti > 0 ? 'border-t border-line' : ''}`}>
-          <div className="container-page">
-            <div className="grid gap-6 lg:grid-cols-12 lg:items-end" data-reveal="up">
-              <div className="lg:col-span-8">
-                <ChapterMark n={String(ti + 1).padStart(2, '0')}>Discipline</ChapterMark>
-                <h2 className="display mt-5 text-[clamp(3rem,7vw,7rem)]">{t.title}</h2>
+      {loading ? <Loading label="Loading services" /> : error ? <LoadError /> : serviceTracks.map((t, ti) => {
+        const photo = serviceImages[t.photo]
+        return (
+          <section key={t.id} id={t.anchor} className={`section scroll-mt-12 ${ti > 0 ? 'border-t border-line' : ''}`}>
+            <div className="container-page">
+              <div className="grid gap-6 lg:grid-cols-12 lg:items-end" data-reveal="up">
+                <div className="lg:col-span-8">
+                  <ChapterMark n={String(ti + 1).padStart(2, '0')}>Discipline</ChapterMark>
+                  <h2 className="display mt-5 text-[clamp(3rem,7vw,7rem)]">{t.title}</h2>
+                </div>
+                <p className="max-w-md leading-relaxed text-muted md:text-lg lg:col-span-4">{t.text}</p>
               </div>
-              <p className="max-w-md leading-relaxed text-muted md:text-lg lg:col-span-4">{t.text}</p>
+              <div className="mt-14 grid gap-10 lg:grid-cols-12 lg:gap-12">
+                {photo && (
+                  <div className="lg:col-span-5">
+                    <div data-reveal="image" className="overflow-hidden lg:sticky lg:top-28">
+                      <SmartImage src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 1024px) 38vw, 100vw" alt={photo.alt} width={photo.width} height={photo.height} style={{ objectPosition: photo.position }} className="settle-in aspect-[16/10] w-full object-cover" />
+                    </div>
+                  </div>
+                )}
+                <ul className="border-t border-line-strong lg:col-span-7">
+                  {data!.filter((s) => s.category === t.id).map((s) => <ServiceRow key={s.id} s={s} n={data!.indexOf(s) + 1} />)}
+                </ul>
+              </div>
             </div>
-            <ul className="mt-14 border-t border-line-strong">
-              {data!.filter((s) => s.category === t.id).map((s) => <ServiceCard key={s.id} s={s} n={data!.indexOf(s) + 1} />)}
-            </ul>
-          </div>
-        </section>
-      ))}
+          </section>
+        )
+      })}
 
       <section id="how-it-works" className="section scroll-mt-16 border-t border-line">
         <div className="container-page">
@@ -97,45 +112,32 @@ export default function Services() {
   )
 }
 
-/** One service as an editorial row: photo on alternating sides, index, name, what it is for and what it includes. */
-function ServiceCard({ s, n }: { s: WorkshopService; n: number }) {
-  const photo = serviceImages[s.id]
-  const flip = n % 2 === 0
+/** One service as a disclosure row: index and name; opening it shows what it is, what is included and the booking link. */
+function ServiceRow({ s, n }: { s: WorkshopService; n: number }) {
   return (
-    <li id={s.id} className="scroll-mt-20 border-b border-line py-12 md:py-16">
-      <article className="grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
-        {photo && (
-          <div data-reveal="image" className={`overflow-hidden lg:col-span-6 ${flip ? 'lg:order-last lg:col-start-7' : ''}`}>
-            <SmartImage src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 1024px) 45vw, 100vw" alt={photo.alt} width={photo.width} height={photo.height} className="settle-in aspect-[16/10] w-full object-cover" />
-          </div>
-        )}
-        <div className={flip ? 'lg:col-span-5 lg:row-start-1' : 'lg:col-span-5 lg:col-start-8'} data-reveal="up">
-          <p className="label text-accent">{String(n).padStart(2, '0')}</p>
-          <h3 className="display mt-3 text-[clamp(2.5rem,4vw,3.75rem)]">{s.name}</h3>
-          <p className="mt-4 leading-relaxed text-muted">{s.summary}</p>
-          <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-6 text-sm leading-snug">
-            <ServiceList title="Why it matters" items={s.benefits} />
-            <ServiceList title="What is included" items={s.includes} />
+    <li className="border-b border-line">
+      <details id={s.id} className="group scroll-mt-20">
+        <summary className="flex min-h-20 cursor-pointer list-none items-center gap-5 py-4 transition-colors hover:text-accent [&::-webkit-details-marker]:hidden">
+          <span className="label w-6 shrink-0 text-accent">{String(n).padStart(2, '0')}</span>
+          <h3 className="flex-1 font-display text-3xl font-semibold uppercase leading-none md:text-[2.5rem]">{s.name}</h3>
+          <Plus className="size-5 shrink-0 transition-transform duration-300 group-open:rotate-45" aria-hidden />
+        </summary>
+        <div className="grid gap-x-10 gap-y-6 pb-10 sm:pl-11 md:grid-cols-2">
+          <p className="leading-relaxed text-muted">{s.summary}</p>
+          <div>
+            <h4 className="label text-muted">What's included</h4>
+            <ul className="mt-3 space-y-2 border-t border-line pt-3 text-sm">
+              {s.includes.map((item) => <li key={item}>{item}</li>)}
+            </ul>
           </div>
           <Link
             to={`/book?${new URLSearchParams({ service: s.id })}`}
-            className="group mt-8 inline-flex min-h-11 items-center gap-2 font-display text-lg font-semibold uppercase tracking-[0.06em] text-fg hover:text-accent"
+            className="group/book inline-flex min-h-11 items-center gap-2 font-display text-lg font-semibold uppercase tracking-[0.06em] text-fg hover:text-accent md:col-span-2"
           >
-            Book this service<span className="sr-only">: {s.name}</span> <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
+            Book {s.name.toLowerCase()} <ArrowRight className="size-4 transition-transform duration-300 group-hover/book:translate-x-1" aria-hidden />
           </Link>
         </div>
-      </article>
+      </details>
     </li>
-  )
-}
-
-function ServiceList({ title, items }: { title: string; items: string[] }) {
-  return (
-    <div>
-      <h4 className="label text-muted">{title}</h4>
-      <ul className="mt-3 space-y-2.5 border-t border-line pt-3">
-        {items.map((item) => <li key={item}>{item}</li>)}
-      </ul>
-    </div>
   )
 }

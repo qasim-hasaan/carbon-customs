@@ -7,13 +7,6 @@ import { Seo } from '../components/Seo'
 import { SectionHeading } from '../components/SectionHeading'
 import { images } from '../config/images'
 
-const facilities = [
-  { title: 'Service bays', text: 'Open, well-lit bays with vehicle lifts, organized tool storage and clear workspace around every car or motorcycle.' },
-  { title: 'Diagnostic stations', text: 'Computer diagnostic equipment for reading fault codes, monitoring live data and testing electrical systems.' },
-  { title: 'Detailing area', text: 'A separate space for washing, paint correction and protective coatings, away from mechanical work.' },
-  { title: 'Customer lounge', text: 'A comfortable space beside the showroom floor where you can wait or talk through your build.' },
-]
-
 const activities = [
   'Scheduled servicing and oil changes',
   'Brake, tire and suspension work',
@@ -39,22 +32,6 @@ export default function Workshop() {
       </PageHero>
 
       <section className="section">
-        <div className="container-page grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
-          <SectionHeading title="A clean, organized place to work">
-            <p>Each area has a defined purpose, so vehicles move from inspection to finished job without clutter or confusion.</p>
-          </SectionHeading>
-          <dl className="border-t border-line">
-            {facilities.map(({ title, text }, i) => (
-              <div key={title} data-reveal="up" style={stagger(i)} className="grid gap-x-8 gap-y-2 border-b border-line py-6 sm:grid-cols-[12rem_1fr]">
-                <dt className="font-display text-2xl font-semibold uppercase leading-tight">{title}</dt>
-                <dd className="leading-relaxed text-muted">{text}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
-      <section className="section border-t border-line bg-surface/40">
         <div className="container-page grid gap-12 lg:grid-cols-2 lg:gap-20">
           <div>
             <SectionHeading title="Day-to-day work" />

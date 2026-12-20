@@ -15,7 +15,7 @@ import { companyIntro, values } from '../content/company'
 import { serviceTracks } from '../content/serviceTracks'
 import { useAsync } from '../hooks/useAsync'
 import { EASE, reducedMotion } from '../hooks/useMotion'
-import { configOptions, paintFinishes } from '../lib/configurator'
+import { configOptions } from '../lib/configurator'
 import { availabilityLabel, formatDistance, formatPrice, segmentLabel } from '../lib/format'
 import { getFeaturedVehicles } from '../services/vehicleService'
 import { getWorkshopServices } from '../services/workshopService'
@@ -247,7 +247,6 @@ const optionLabel = (group: 'paint' | 'coat' | 'calipers', id: string) => config
 function PaintExplorer() {
   const [active, setActive] = useState(0)
   const { build } = paintRenders[active]
-  const finish = paintFinishes[build.coat as keyof typeof paintFinishes]
   const swatch = (id: string) => configOptions.paint.find((o) => o.id === id)!.color
 
   return (
@@ -258,9 +257,6 @@ function PaintExplorer() {
             <ChapterMark n="05">Customization studio</ChapterMark>
             <h2 id="studio-title" className="display display-md mt-6"><MaskedLines lines={['Choose the finish.', <>Watch it change<span className="text-accent">.</span></>]} /></h2>
           </div>
-          <p className="max-w-md self-end leading-relaxed text-muted lg:col-span-4 lg:col-start-9" data-reveal="up" style={stagger(2)}>
-            Every finish below is rendered from the same physically based materials as the 3D studio: clearcoat, metallic flake and surface roughness, not a color filter.
-          </p>
         </div>
 
         <div className="relative mt-10 md:mt-6" data-reveal="up">
@@ -276,8 +272,8 @@ function PaintExplorer() {
           </div>
         </div>
 
-        <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:items-end">
-          <fieldset className="min-w-0 lg:col-span-7">
+        <div className="mt-6">
+          <fieldset className="min-w-0">
             <legend className="label text-muted">Paint and finish</legend>
             <div className="mt-4 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]">
               {paintRenders.map((r, i) => (
@@ -294,19 +290,11 @@ function PaintExplorer() {
               {optionLabel('paint', build.paint)} <span className="text-muted">· {optionLabel('coat', build.coat)} · {optionLabel('calipers', build.calipers)} calipers</span>
             </p>
           </fieldset>
-          <dl className="mono grid grid-cols-3 border-t border-line text-sm lg:col-span-5">
-            {[['Clearcoat', finish.clearcoat], ['Roughness', finish.roughness], ['Flake', finish.flakes]].map(([k, val]) => (
-              <div key={k} className="border-r border-line py-3 pr-3 last:border-r-0 [&:not(:first-child)]:pl-4">
-                <dt className="label text-muted">{k}</dt>
-                <dd className="mt-1 text-fg">{Number(val).toFixed(2)}</dd>
-              </div>
-            ))}
-          </dl>
         </div>
 
         <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-line pt-8">
           <Link to={`/configurator?${new URLSearchParams(build)}`} className="btn btn-primary">Enter the customization studio <ArrowRight className="size-4" aria-hidden /></Link>
-          <p className="text-sm text-muted">Opens this finish in the live 3D studio: rotate it, change wheels, calipers and trim. On-screen colors are approximate.</p>
+          <p className="text-sm text-muted">Turn it in 3D, then change the wheels, calipers and trim.</p>
         </div>
       </div>
     </section>

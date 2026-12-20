@@ -7,7 +7,7 @@ import { StatsBand } from '../components/StatsBand'
 import { TeamSection } from '../components/TeamSection'
 import { images } from '../config/images'
 import { siteConfig, yearsInBusiness } from '../config/site'
-import { achievements, companyIntro, milestones, mission, reasons, values, vision } from '../content/company'
+import { achievements, companyIntro, milestones, mission, reasons, vision } from '../content/company'
 
 const stagger = (i: number) => ({ '--i': i }) as CSSProperties
 
@@ -48,20 +48,6 @@ export default function About() {
               <p className="mt-4 text-xl leading-relaxed md:text-2xl md:leading-relaxed">{text}</p>
             </div>
           ))}
-        </div>
-      </section>
-
-      <section className="section border-t border-line">
-        <div className="container-page">
-          <SectionHeading title="How we work" />
-          <ul className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-            {values.map((v, i) => (
-              <li key={v.title} data-reveal="up" style={stagger(i)} className="border-t border-line-strong pt-5">
-                <h3 className="text-2xl">{v.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted">{v.text}</p>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 
