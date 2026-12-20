@@ -239,3 +239,78 @@
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* ---------------------------------------------------------------------------
+   Wheel cursor (src/components/WheelCursor.tsx). The system cursor hides only while the wheel
+   is on screen (html.has-wheel-cursor); the component drops that class over fields, the 3D
+   viewer, disabled controls and embeds, and while text is being selected.
+--------------------------------------------------------------------------- */
+html.has-wheel-cursor, html.has-wheel-cursor *, html.has-wheel-cursor ::backdrop { cursor: none; }
+/* A manual popover, so it shares the top layer with open dialogs; the UA popover box is undone. */
+.wheel-cursor {
+  position: fixed; inset: 0 auto auto 0; width: 0; height: 0; margin: 0; padding: 0; border: 0;
+  background: none; overflow: visible; pointer-events: none;
+  opacity: 0; transition: opacity var(--dur-micro) linear;
+}
+.wheel-cursor[data-visible] { opacity: 1; }
+.wheel-cursor-body {
+  position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%;
+  /* A hairline ring keeps the black tire visible on dark pages; the shadow does it on paper. */
+  box-shadow: 0 0 0 1px rgb(233 231 226 / 0.2), 0 2px 6px rgb(0 0 0 / 0.45);
+  scale: calc(var(--grow, 1) * var(--press, 1));
+  transition: scale var(--dur-micro) var(--ease), box-shadow var(--dur-micro);
+}
+.wheel-cursor-body img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wheel-cursor-spin { rotate: var(--spin); }
+.wheel-cursor[data-hover] .wheel-cursor-body { --grow: 1.27; box-shadow: 0 0 0 1px var(--color-accent), 0 2px 6px rgb(0 0 0 / 0.45); }
+.wheel-cursor[data-press] .wheel-cursor-body { --press: 0.88; }
+
+/* ---------------------------------------------------------------------------
+   Scrollbar: a carbon channel with a hairline seam, and a brushed gunmetal slider with a red
+   index line at its middle. Chrome, Edge and Safari draw the ::-webkit-scrollbar parts but
+   ignore them wherever scrollbar-color is set, so that is given only to browsers without them
+   (Firefox: slider and channel colors). Forced-colors mode keeps the system scrollbar.
+--------------------------------------------------------------------------- */
+@media not (forced-colors: active) {
+  @supports not selector(::-webkit-scrollbar) {
+    html { scrollbar-color: #5d6166 #0c0c0d; }
+  }
+  /* Inner scroll areas: a slim slider, no channel. */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 2px; background: #3a3c40 padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background-color: #5d6166; }
+  /* The page. Chrome styles the page scrollbar from <body> first, then <html>: both are named. */
+  :is(html, body)::-webkit-scrollbar { width: 13px; }
+  :is(html, body)::-webkit-scrollbar-track {
+    background:
+      linear-gradient(90deg, var(--color-line) 0 1px, transparent 0),
+      repeating-linear-gradient(45deg, rgb(255 255 255 / 0.022) 0 2px, transparent 0 4px),
+      #0c0c0d;
+  }
+  :is(html, body)::-webkit-scrollbar-thumb {
+    min-height: 56px;
+    border: 3px solid transparent;
+    border-left-width: 4px;
+    background-image:
+      linear-gradient(var(--color-accent), var(--color-accent)),
+      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.045) 0 1px, transparent 0 3px),
+      linear-gradient(90deg, #3a3c40, #5d6166 45%, #45484d);
+    background-size: 100% 2px, auto, auto;
+    background-position: center;
+    background-repeat: no-repeat, repeat, no-repeat;
+    background-clip: padding-box;
+  }
+  :is(html, body)::-webkit-scrollbar-thumb:hover {
+    background-image:
+      linear-gradient(var(--color-accent), var(--color-accent)),
+      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.05) 0 1px, transparent 0 3px),
+      linear-gradient(90deg, #45484d, #7a7e84 45%, #55585d);
+  }
+  :is(html, body)::-webkit-scrollbar-thumb:active {
+    background-image:
+      linear-gradient(var(--color-accent-hover), var(--color-accent-hover)),
+      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.06) 0 1px, transparent 0 3px),
+      linear-gradient(90deg, #5d6166, #878b90 45%, #6b6f75);
+  }
+}

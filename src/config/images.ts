@@ -255,3 +255,10 @@ export const films = {
   ceramic: { src: '/videos/ceramic-coat.mp4', poster: '/videos/ceramic-coat.webp', alt: 'Technician wiping ceramic coating onto a gray panel with an applicator block', caption: 'Ceramic coating', credit: mixkit('Technician carefully shining a polished car', 47831) },
   engine: { src: '/videos/engine-bay.mp4', poster: '/videos/engine-bay.webp', alt: 'Slow pan across a red car’s engine bay, cam cover and coil packs', caption: 'Engine bay', credit: mixkit('Closeup of sports car engine', 65) },
 } satisfies Record<string, Film>
+
+/** Wheel cursor layers (WheelCursor), cut from the owner's wheel render by scripts/cursor-wheel.mjs: the caliper stays still between the spinning back and front. */
+export const wheelCursor = {
+  back: '/images/cursor/wheel-back.webp',
+  caliper: '/images/cursor/wheel-caliper.webp',
+  front: '/images/cursor/wheel-front.webp',
+}

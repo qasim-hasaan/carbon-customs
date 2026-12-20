@@ -45,7 +45,7 @@ export function CarViewer({ build, view, onReset, backdrop = backdrops[0] }: { b
   const message = { loading: `Loading 3D model… ${progress}%`, error: 'The 3D model could not be loaded. Please refresh the page.', 'no-webgl': '3D preview needs WebGL, which this browser has turned off.', ready: null }[status]
 
   return (
-    <div ref={host} data-lenis-prevent className="relative size-full transition-colors duration-700" style={{ background: backdrop.bg }}>
+    <div ref={host} data-lenis-prevent data-native-cursor className="relative size-full transition-colors duration-700" style={{ background: backdrop.bg }}>
       <canvas ref={canvas} className={`block size-full cursor-grab touch-none transition-opacity duration-700 active:cursor-grabbing ${status === 'ready' ? 'opacity-100' : 'opacity-0'}`} role="img"
         aria-label={`3D model of a ${carModel.name}: ${describeBuild(build)}. Drag to rotate, scroll or pinch to zoom.`} />
       {message && (

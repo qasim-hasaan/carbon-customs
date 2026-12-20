@@ -7,6 +7,7 @@ import { getSiteContent } from '../services/contentService'
 import { ErrorBoundary } from './ErrorBoundary'
 import { Footer } from './Footer'
 import { Navbar } from './Navbar'
+import { WheelCursor } from './WheelCursor'
 
 /**
  * Scrolls to top on page change (not on query-string changes like showroom filters), or to #hash
@@ -86,6 +87,7 @@ export function Layout() {
       </main>
       <Footer />
       <BackToTop />
+      <WheelCursor />
     </>
   )
 }

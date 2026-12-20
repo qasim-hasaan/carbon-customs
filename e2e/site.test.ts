@@ -313,6 +313,36 @@ test('with motion: smooth scroll reveals sections, the 3D chapter loads and film
   await page.context().close()
 })
 
+test('wheel cursor: follows the mouse, keeps turning, lets clicks through and gives way to fields', async () => {
+  const { page, problems } = await open('/contact')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const wheel = page.locator('.wheel-cursor')
+  const spin = () => wheel.evaluate((e) => parseFloat((e as HTMLElement).style.getPropertyValue('--spin')))
+  const heading = (await page.locator('h1').boundingBox())!
+  const [x, y] = [Math.round(heading.x + 20), Math.round(heading.y + 10)]
+  // The wheel mounts once motion is allowed; its listeners attach just after its images load.
+  await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('.wheel-cursor img')].filter((i) => i.complete).length === 3)
+  await page.waitForTimeout(100)
+  await page.mouse.move(x - 5, y)
+  await page.mouse.move(x, y)
+  await page.waitForFunction(() => document.documentElement.classList.contains('has-wheel-cursor'))
+  assert.equal(await wheel.evaluate((e) => (e as HTMLElement).style.transform), `translate3d(${x}px, ${y}px, 0px)`)
+  const a = await spin()
+  await page.waitForTimeout(400)
+  assert.notEqual(await spin(), a, 'turns while the mouse is still')
+  assert.equal(await wheel.locator('img').nth(1).evaluate((e) => getComputedStyle(e).rotate), 'none', 'the caliper stays still')
+  assert.equal(await page.evaluate(([px, py]) => !!document.elementFromPoint(px, py)?.closest('.wheel-cursor'), [x, y]), false, 'never the click target')
+  const field = (await page.locator('#contact-name').boundingBox())!
+  await page.mouse.move(field.x + 20, field.y + field.height / 2)
+  await page.waitForFunction(() => !document.documentElement.classList.contains('has-wheel-cursor'))
+  assert.equal(await wheel.evaluate((e) => e.hasAttribute('data-visible')), false)
+  const link = (await page.getByRole('navigation').getByRole('link', { name: 'Showroom' }).first().boundingBox())!
+  await page.mouse.move(link.x + link.width / 2, link.y + link.height / 2)
+  await page.waitForFunction(() => document.querySelector('.wheel-cursor')!.hasAttribute('data-hover'))
+  assert.deepEqual(problems, [])
+  await page.context().close()
+})
+
 test('booking: choose services and a free time; the result says it is not confirmed yet', async () => {
   const { page, problems } = await open('/book?service=maintenance', 390)
   assert.ok(await page.getByLabel(/General Maintenance/).isChecked(), 'service from the link is preselected')
