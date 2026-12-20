@@ -28,12 +28,19 @@ export async function notify(items: Outgoing[]) {
   }
 }
 
+/**
+ * The daily run sends only recent messages: if email is switched on long after launch, customers must not get
+ * old "we received your message" emails. Staff can still retry an older one by id from the outbox.
+ */
+const MAX_AGE_DAYS = 3
+
 /** Sends pending or failed notifications through Resend. Safe to call repeatedly. */
 export async function deliver(ids?: string[]) {
   if (!emailEnabled()) return { sent: 0, failed: 0 }
   const rows = await db().query<{ id: string; audience: string; recipient: string; subject: string; body_text: string; body_html: string }>(sql`
     select id, audience, recipient, subject, body_text, body_html from notifications
-    where status in ('pending', 'failed') and attempts < 5 ${ids ? sql`and id = any(${ids}::uuid[])` : sql``}
+    where status in ('pending', 'failed') and attempts < 5
+      ${ids ? sql`and id = any(${ids}::uuid[])` : sql`and created_at > now() - make_interval(days => ${MAX_AGE_DAYS}::int)`}
     order by created_at limit 50`)
   let sent = 0
   let failed = 0
@@ -71,9 +78,10 @@ export async function staffRecipients(): Promise<string[]> {
   return rows.map((r) => r.email)
 }
 
-export async function notifyStaff(kind: string, email: Email) {
+/** `customerId`: whose details the alert holds, so erasing that customer deletes it too. */
+export async function notifyStaff(kind: string, email: Email, customerId?: string | null) {
   const to = await staffRecipients()
-  await notify(to.map((t) => ({ kind, audience: 'staff' as const, to: t, email })))
+  await notify(to.map((t) => ({ kind, audience: 'staff' as const, to: t, email, customerId })))
 }
 
 // Templates ---------------------------------------------------------------------------------

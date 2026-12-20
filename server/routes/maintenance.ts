@@ -1,6 +1,5 @@
-import { timingSafeEqual } from 'node:crypto'
 import { db } from '../db.ts'
-import { HttpError, ok, sha256 } from '../http.ts'
+import { HttpError, ok, sameSecret } from '../http.ts'
 import { log } from '../log.ts'
 import { deliver } from '../notify.ts'
 import { sql } from '../sql.ts'
@@ -41,7 +40,7 @@ export async function dailyMaintenance() {
 const daily: RouteDef = ['GET', '/cron/daily', async ({ req }) => {
   const secret = process.env.CRON_SECRET
   const given = req.headers.get('authorization')?.replace(/^Bearer /, '') ?? ''
-  if (!secret || !timingSafeEqual(Buffer.from(sha256(given)), Buffer.from(sha256(secret)))) throw new HttpError(401, 'unauthenticated', 'Not allowed.')
+  if (!secret || !sameSecret(given, secret)) throw new HttpError(401, 'unauthenticated', 'Not allowed.')
   return ok(await dailyMaintenance())
 }]
 

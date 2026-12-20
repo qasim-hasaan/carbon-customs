@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
-import { activeStatuses, appointmentStatuses, canTransition, dateProblem, formatTime, isDate, slotsFor, type AppointmentStatus } from '../../src/lib/booking.ts'
+import { activeStatuses, appointmentStatuses, canTransition, dateProblem, formatTime, isDate, slotsFor, todayIn, type AppointmentStatus } from '../../src/lib/booking.ts'
+import { EMAIL } from '../../src/lib/validation.ts'
 import { customizationStatuses, inquiryStatuses, leadStatuses, values } from '../../src/lib/requests.ts'
 import { roles } from '../../src/lib/permissions.ts'
 import { audit, checkAssignee, isRestricted, requireUser, scope } from '../auth.ts'
@@ -48,6 +49,8 @@ const longDate = (date: string, time?: string) =>
 const overview: RouteDef = ['GET', '/admin/overview', async ({ req }) => {
   const user = await requireUser(req, 'overview')
   const canSee = (roles: Role[]) => roles.includes(user.role)
+  // The workshop's date, not the database's (UTC): in Arizona UTC is already tomorrow from 5 PM.
+  const today = todayIn((await getWorkshop()).timezone)
   const [[counts], upcoming, activity] = await Promise.all([
     db().query<Record<string, number>>(sql`select
       (select count(*)::int from vehicles where archived_at is null) as vehicles,
@@ -55,14 +58,14 @@ const overview: RouteDef = ['GET', '/admin/overview', async ({ req }) => {
       (select count(*)::int from vehicles where archived_at is null and availability = 'sold') as sold,
       (select count(*)::int from inquiries where status = 'new' and ${scope(user, sql`assigned_to`)}) as new_inquiries,
       (select count(*)::int from appointments where status = 'pending' and ${scope(user, sql`assigned_to`)}) as pending_bookings,
-      (select count(*)::int from appointments where status in ('pending', 'confirmed') and slot_date >= current_date and ${scope(user, sql`assigned_to`)}) as upcoming_bookings,
+      (select count(*)::int from appointments where status in ('pending', 'confirmed') and slot_date >= ${today}::date and ${scope(user, sql`assigned_to`)}) as upcoming_bookings,
       (select count(*)::int from customization_requests where status not in ('completed', 'cancelled') and ${scope(user, sql`assigned_to`)}) as active_builds,
       (select count(*)::int from customers where ${scope(user, sql`assigned_to`)}) as customers,
       (select count(*)::int from notifications where status in ('pending', 'failed')) as unsent_notifications`),
     canSee(['super_admin', 'admin', 'workshop'])
       ? db().query(sql`select a.id, a.reference, a.slot_date::text as date, to_char(a.slot_time, 'HH24:MI') as time, a.status, a.vehicle_make, a.vehicle_model, c.name as customer_name
           from appointments a join customers c on c.id = a.customer_id
-          where a.status in ('pending', 'confirmed') and a.slot_date >= current_date and ${scope(user, sql`a.assigned_to`)}
+          where a.status in ('pending', 'confirmed') and a.slot_date >= ${today}::date and ${scope(user, sql`a.assigned_to`)}
           order by a.slot_date, a.slot_time limit 8`)
       : Promise.resolve([]),
     canSee(['super_admin', 'admin'])
@@ -234,7 +237,8 @@ const adminAvailability: RouteDef = ['GET', '/admin/availability', async ({ req,
   await requireUser(req, 'appointments')
   const date = url.searchParams.get('date') ?? ''
   if (!isDate(date)) throw new HttpError(422, 'invalid', 'Choose a valid date.')
-  return ok(await availability(date, url.searchParams.get('exclude') ?? undefined))
+  const exclude = url.searchParams.get('exclude')
+  return ok(await availability(date, exclude ? parse(uuid, exclude) : undefined))
 }]
 
 const statusEmail: Partial<Record<AppointmentStatus, { subject: string; heading: string; text: string }>> = {
@@ -290,14 +294,16 @@ const updateAppointment: RouteDef = ['PATCH', '/admin/appointments/:id', async (
   }
 
   const sets = setFields({ ...body, status: statusChange }, { status: sql`status`, assignedTo: sql`assigned_to`, notes: sql`notes` })
-  await db().transaction([
-    ...(sets.length ? [sql`update appointments set ${join(sets)}, updated_at = now() where id = ${id}`] : []),
-    audit(user, 'appointment_updated', 'appointment', id, {
-      ...(statusChange && { status: [current.status, statusChange] }),
-      ...(reschedule && { from: `${current.date} ${current.time}`, to: `${body.date ?? current.date} ${body.time ?? current.time}` }),
-      ...(body.assignedTo !== undefined && { assignedTo: body.assignedTo }),
-    }),
-  ])
+  if (sets.length) {
+    // A status change applies only if nobody changed the status since we read it (one confirms while another declines).
+    const [row] = await db().query(sql`update appointments set ${join(sets)}, updated_at = now() where id = ${id} ${statusChange ? sql`and status = ${current.status}` : sql``} returning id`)
+    if (!row) throw conflict('Someone else just changed this booking. Reload it and try again.')
+  }
+  await db().query(audit(user, 'appointment_updated', 'appointment', id, {
+    ...(statusChange && { status: [current.status, statusChange] }),
+    ...(reschedule && { from: `${current.date} ${current.time}`, to: `${body.date ?? current.date} ${body.time ?? current.time}` }),
+    ...(body.assignedTo !== undefined && { assignedTo: body.assignedTo }),
+  }))
 
   const date = body.date ?? current.date
   const time = body.time ?? current.time
@@ -570,7 +576,7 @@ const inviteEmail = (name: string, link: string) => email({
 
 const createStaff: RouteDef = ['POST', '/admin/staff', async ({ req }) => {
   const user = await requireUser(req, 'staff')
-  const body = parse(z.object({ name: z.string().trim().min(1).max(100), email: z.string().trim().toLowerCase().max(254).regex(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, 'Enter a valid email.'), role: z.enum(roles) }), await readJson(req))
+  const body = parse(z.object({ name: z.string().trim().min(1).max(100), email: z.string().trim().toLowerCase().max(254).regex(EMAIL, 'Enter a valid email.'), role: z.enum(roles) }), await readJson(req))
   let created: { id: string } | undefined
   try {
     ;[created] = await db().query<{ id: string }>(sql`insert into staff (email, name, role) values (${body.email}, ${body.name}, ${body.role}) returning id`)

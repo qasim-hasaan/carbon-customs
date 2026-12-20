@@ -127,7 +127,7 @@ Workshop settings (Admin → Site content): time zone, bays per slot, slot lengt
 
 ## Email
 
-`server/notify.ts` writes every email to the `notifications` table first, then delivers it in the background through Resend with an idempotency key. Without `RESEND_API_KEY` and `EMAIL_FROM` nothing is sent and emails wait in the outbox. Outside production (`VERCEL_ENV` other than `production`) customer emails are marked skipped, so previews and tests never email customers. Failed sends are retried by the daily job (up to five attempts) or from Admin → Email outbox. `EMAIL_FROM` must be on a domain verified in Resend.
+`server/notify.ts` writes every email to the `notifications` table first, then delivers it in the background through Resend with an idempotency key. Without `RESEND_API_KEY` and `EMAIL_FROM` nothing is sent and emails wait in the outbox. Outside production (`VERCEL_ENV` other than `production`) customer emails are marked skipped, so previews and tests never email customers. Failed sends are retried by the daily job (up to five attempts, for messages under three days old, so switching email on late never mails customers about old requests) or from Admin → Email outbox. `EMAIL_FROM` must be on a domain verified in Resend.
 
 ## Operations
 

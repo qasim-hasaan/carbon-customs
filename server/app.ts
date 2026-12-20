@@ -31,7 +31,14 @@ function match(parts: string[], pattern: string[]): Record<string, string> | und
       return parts.length > i ? params : undefined
     }
     if (parts[i] === undefined) return undefined
-    if (p.startsWith(':')) params[p.slice(1)] = decodeURIComponent(parts[i])
+    if (p.startsWith(':')) {
+      // Broken percent-encoding (e.g. %E0) is no route: a 404, not a crash.
+      try {
+        params[p.slice(1)] = decodeURIComponent(parts[i])
+      } catch {
+        return undefined
+      }
+    }
     else if (p !== parts[i]) return undefined
   }
   return parts.length === pattern.length ? params : undefined
@@ -45,7 +52,8 @@ function checkOrigin(req: Request, url: URL) {
   if (req.method === 'GET' || req.method === 'HEAD') return
   const origin = req.headers.get('origin')
   const host = req.headers.get('x-forwarded-host') ?? url.host
-  if (!origin || new URL(origin).host !== host) throw new HttpError(403, 'bad_origin', 'Request blocked: it did not come from this site.')
+  // URL.parse returns null for an opaque Origin such as "null" (sandboxed frames), which is refused like any other.
+  if (!origin || URL.parse(origin)?.host !== host) throw new HttpError(403, 'bad_origin', 'Request blocked: it did not come from this site.')
 }
 
 /** Every /api request lands here (one Vercel Function, so one warm instance serves all routes). */

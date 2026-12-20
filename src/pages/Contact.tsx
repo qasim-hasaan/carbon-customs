@@ -45,11 +45,11 @@ export default function Contact() {
   const set = (name: FieldName | 'subject', value: string) => {
     const next = { ...values, [name]: value }
     setValues(next)
-    if (name !== 'subject' && touched[name]) setErrors(validateInquiry(next))
+    if (name !== 'subject' && touched[name]) setErrors(validateInquiry(next, undefined, content.data?.workshop))
   }
   const blur = (name: FieldName) => {
     setTouched((t) => ({ ...t, [name]: true }))
-    setErrors(validateInquiry(values))
+    setErrors(validateInquiry(values, undefined, content.data?.workshop))
   }
 
   const showVehicle = vehicleTopics.includes(values.topic)
@@ -60,7 +60,7 @@ export default function Contact() {
     const website = honeypotValue(e.currentTarget)
     // Fields hidden by the chosen category are not sent or validated.
     const payload = { ...values, vehicleId: showVehicle ? values.vehicleId : '', preferredDate: showDate ? values.preferredDate : '' }
-    const found = validateInquiry(payload)
+    const found = validateInquiry(payload, undefined, content.data?.workshop)
     setErrors(found)
     setTouched(Object.fromEntries(order.map((f) => [f, true])))
     const first = order.find((f) => found[f])

@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import { sampleVehicles } from '../src/data/vehicles.ts'
 import { parseVehicleQuery, segmentOptions, similarVehicles } from '../src/lib/vehicleQuery.ts'
 import { validateInquiry } from '../src/lib/validation.ts'
+import { defaultWorkshop } from '../src/lib/booking.ts'
 import { describeBuild, parseBuild } from '../src/lib/configurator.ts'
 
 test('parseVehicleQuery falls back on bad params', () => {
@@ -30,8 +31,13 @@ test('validateInquiry', () => {
   assert.deepEqual(validateInquiry(ok, '2030-01-01'), {})
   const bad = validateInquiry({ name: ' ', email: 'x@y', phone: 'abc', topic: 'Boats', subject: '', message: 'short', preferredDate: '2029-12-31' }, '2030-01-01')
   assert.deepEqual(Object.keys(bad).sort(), ['email', 'message', 'name', 'phone', 'preferredDate', 'topic'])
-  // 2030-01-06 is a Sunday
-  assert.match(validateInquiry({ ...ok, preferredDate: '2030-01-06' }, '2030-01-01').preferredDate!, /Sundays/)
+  // 2030-01-06 is a Sunday: closed by default, open once the workshop's hours say so.
+  assert.match(validateInquiry({ ...ok, preferredDate: '2030-01-06' }, '2030-01-01').preferredDate!, /closed/)
+  const sundays = { ...defaultWorkshop, hours: { ...defaultWorkshop.hours, sun: { open: '10:00', close: '14:00' } } }
+  assert.equal(validateInquiry({ ...ok, preferredDate: '2030-01-06' }, '2030-01-01', sundays).preferredDate, undefined)
+  assert.match(validateInquiry({ ...ok, preferredDate: '2030-01-08' }, '2030-01-01', { ...defaultWorkshop, closedDates: ['2030-01-08'] }).preferredDate!, /closed/)
+  // A day that does not exist is refused, not rolled into March.
+  assert.match(validateInquiry({ ...ok, preferredDate: '2030-02-30' }, '2030-01-01').preferredDate!, /valid date/)
 })
 
 test('parseBuild reads valid ids and falls back on bad ones', () => {

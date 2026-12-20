@@ -161,7 +161,7 @@ const inquiries: RouteDef = ['POST', '/inquiries', async ({ req }) => {
   const body = parse(inquirySchema, await readJson(req))
   if (body.website) return botResponse('INQ')
   const workshop = await getWorkshop()
-  const rules = validateInquiry({ ...body, phone: body.phone ?? '', vehicleId: body.vehicleId ?? '', preferredDate: body.preferredDate ?? '' }, todayIn(workshop.timezone))
+  const rules = validateInquiry({ ...body, phone: body.phone ?? '', vehicleId: body.vehicleId ?? '', preferredDate: body.preferredDate ?? '' }, todayIn(workshop.timezone), workshop)
   if (Object.keys(rules).length) throw new HttpError(422, 'invalid', 'Some details need attention.', rules as Record<string, string>)
   await rateLimit(req, 'inquiry', 5, 600)
   const key = idempotencyKey(req)
@@ -191,7 +191,7 @@ const inquiries: RouteDef = ['POST', '/inquiries', async ({ req }) => {
     subject: `New inquiry: ${body.topic} (${reference})`, heading: 'New website inquiry',
     intro: [`${body.name} sent a message through the website.`], rows: [['Email', body.email], ['Phone', body.phone ?? ''], ...rows],
     action: { label: 'Open in admin', url: siteUrl('/admin/inquiries') },
-  }))
+  }), customerId)
   log.info('inquiry received', { reference })
   return ok({ reference, status: 'received' }, { status: 201 })
 }]
@@ -263,7 +263,7 @@ const appointments: RouteDef = ['POST', '/appointments', async ({ req }) => {
     subject: `New booking request: ${when} (${reference})`, heading: 'New booking request',
     intro: [`${b.name} asked for a workshop slot. Confirm or decline it in the admin.`], rows: [['Email', b.email], ['Phone', b.phone ?? ''], ...details],
     action: { label: 'Review bookings', url: siteUrl('/admin/appointments') },
-  }))
+  }), customerId)
   log.info('booking requested', { reference })
   return ok({ reference, status: 'pending', date: b.date, time: b.time }, { status: 201 })
 }]
@@ -330,7 +330,7 @@ const customizations: RouteDef = ['POST', '/customizations', async ({ req }) => 
     subject: `New custom build request (${reference})`, heading: 'New custom build request',
     intro: [`${body.name} sent a build request.`], rows: [['Email', body.email], ['Phone', body.phone ?? ''], ...details],
     action: { label: 'Open in admin', url: siteUrl('/admin/custom-builds') },
-  }))
+  }), customerId)
   log.info('customization requested', { reference, images: images.length })
   return ok({ reference, status: 'received' }, { status: 201 })
 }]

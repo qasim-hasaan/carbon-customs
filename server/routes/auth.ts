@@ -1,8 +1,7 @@
-import { timingSafeEqual } from 'node:crypto'
 import { z } from 'zod'
 import { audit, createSession, currentUser, endSession, hashPassword, newToken, passwordRules, requireUser, timingDummy, validPassword, verifyPassword } from '../auth.ts'
 import { db } from '../db.ts'
-import { conflict, HttpError, notFound, ok, parse, rateLimit, readJson, sha256 } from '../http.ts'
+import { conflict, HttpError, notFound, ok, parse, rateLimit, readJson, sameSecret, sha256 } from '../http.ts'
 import { email, notify, siteUrl } from '../notify.ts'
 import { sql } from '../sql.ts'
 import type { RouteDef, StaffUser } from '../types.ts'
@@ -16,8 +15,6 @@ export async function passwordLink(staffId: string, purpose: 'invite' | 'reset',
   await db().query(sql`insert into password_tokens (token_hash, staff_id, purpose, expires_at) values (${sha256(token)}, ${staffId}, ${purpose}, now() + make_interval(hours => ${hours}::int))`)
   return `/admin/set-password#token=${token}`
 }
-
-const sameSecret = (a: string, b: string) => timingSafeEqual(Buffer.from(sha256(a)), Buffer.from(sha256(b)))
 
 /**
  * First super-administrator. Needs ADMIN_SETUP_TOKEN and works only while there are no staff

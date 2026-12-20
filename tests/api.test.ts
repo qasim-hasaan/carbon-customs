@@ -1,7 +1,7 @@
 // API integration tests: the real handler and SQL against an in-process Postgres (PGlite).
 // Run with: npm test
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { before, describe, test } from 'node:test'
@@ -69,9 +69,11 @@ const inquiry = (over: Record<string, unknown> = {}) => ({
 })
 
 let admin: string
+let filesDir: string
 
 before(async () => {
-  db = await startLocal({ filesDir: mkdtempSync(join(tmpdir(), 'cc-files-')), quiet: true })
+  filesDir = mkdtempSync(join(tmpdir(), 'cc-files-'))
+  db = await startLocal({ filesDir, quiet: true })
   admin = await login(devAdmin.email, devAdmin.password)
 })
 
@@ -132,6 +134,12 @@ describe('platform', () => {
   test('state-changing requests need a same-origin Origin header', async () => {
     assert.equal((await call('POST', '/inquiries', { body: inquiry(), origin: null })).status, 403)
     assert.equal((await call('POST', '/inquiries', { body: inquiry(), origin: 'https://evil.example' })).status, 403)
+  })
+
+  test('malformed requests are refused with a 4xx, never a server error', async () => {
+    assert.equal((await call('POST', '/inquiries', { body: inquiry(), origin: 'null', ip: freshIp() })).status, 403, 'opaque Origin from a sandboxed frame')
+    assert.equal((await call('GET', '/vehicles/%E0')).status, 404, 'broken percent-encoding')
+    assert.equal((await call('GET', `/admin/availability?date=${nextWeekday()}&exclude=abc`, { cookie: admin })).status, 422, 'exclude must be a booking id')
   })
 
   test('responses are not cached unless public, and never sniffed', async () => {
@@ -217,6 +225,19 @@ describe('inquiries', () => {
     assert.ok(ghost.json.error.fields.vehicleId)
     const notJson = await handle(new Request(`${ORIGIN}/api/inquiries`, { method: 'POST', headers: { origin: ORIGIN, 'content-type': 'text/plain' }, body: 'hi' }))
     assert.equal(notJson.status, 415)
+  })
+
+  test('preferred dates follow the real calendar and the workshop hours', async () => {
+    const ask = (preferredDate: string) => call('POST', '/inquiries', { body: inquiry({ topic: 'Book a service', preferredDate }), ip: freshIp() })
+    const impossible = await ask(`${Number(nextWeekday().slice(0, 4)) + 1}-02-30`)
+    assert.equal(impossible.status, 422, 'a day that does not exist is a field error, not a crash')
+    assert.ok(impossible.json.error.fields.preferredDate)
+    let sunday = nextWeekday()
+    while (weekdayOf(sunday) !== 'sun') sunday = addDays(sunday, 1)
+    assert.equal((await ask(sunday)).status, 422, 'closed on Sundays by default')
+    await call('PUT', '/admin/content/workshop', { cookie: admin, body: { ...defaultWorkshop, hours: { ...defaultWorkshop.hours, sun: { open: '10:00', close: '14:00' } } } })
+    assert.equal((await ask(sunday)).status, 201, 'open once the hours say so')
+    await call('PUT', '/admin/content/workshop', { cookie: admin, body: defaultWorkshop })
   })
 
   test('the honeypot field drops bot submissions quietly', async () => {
@@ -509,6 +530,8 @@ describe('admin operations', () => {
     assert.equal(erased.status, 204)
     assert.equal((await db.query(sql`select 1 from customers where id = ${c.id}`)).length, 0)
     assert.equal((await db.query(sql`select 1 from quotes where customer_id = ${c.id}`)).length, 0)
+    // Staff alerts quote the customer's details, so they go too.
+    assert.equal((await db.query(sql`select 1 from notifications where body_text like '%quote@example.com%'`)).length, 0)
   })
 
   test('content: the banner only links inside the site; hours feed the public content', async () => {
@@ -533,5 +556,50 @@ describe('admin operations', () => {
     const r = await call('GET', '/cron/daily', { headers: { authorization: 'Bearer cron-test-secret' } })
     assert.equal(r.status, 200)
     assert.ok(r.json.data.rateLimits >= 1)
+  })
+
+  test('the daily sweep deletes only old files that nothing points to', async () => {
+    const [v] = await db.query<{ id: string }>(sql`select id from vehicles limit 1`)
+    const kept = `vehicles/${v.id}/${crypto.randomUUID()}.webp`
+    const orphan = `customer/${crypto.randomUUID()}/${crypto.randomUUID()}.jpg`
+    const fresh = `customer/${crypto.randomUUID()}/${crypto.randomUUID()}.jpg`
+    const preview = `preview/customer/${crypto.randomUUID()}/${crypto.randomUUID()}.jpg`
+    await db.query(sql`insert into vehicle_photos (vehicle_id, pathname, alt, position) values (${v.id}, ${kept}, '', 99)`)
+    const twoDaysAgo = new Date(Date.now() - 2 * 86400_000)
+    for (const p of [kept, orphan, fresh, preview]) {
+      mkdirSync(join(filesDir, p, '..'), { recursive: true })
+      writeFileSync(join(filesDir, p), 'x')
+      if (p !== fresh) utimesSync(join(filesDir, p), twoDaysAgo, twoDaysAgo)
+    }
+    const r = await call('GET', '/cron/daily', { headers: { authorization: 'Bearer cron-test-secret' } })
+    assert.equal(r.status, 200)
+    assert.ok(existsSync(join(filesDir, kept)), 'a file a row points to stays')
+    assert.ok(!existsSync(join(filesDir, orphan)), 'an old unreferenced file goes')
+    assert.ok(existsSync(join(filesDir, fresh)), 'a file from an upload still in progress stays')
+    assert.ok(existsSync(join(filesDir, preview)), 'preview deployments\' files are left to them')
+  })
+
+  test('the daily email run skips messages older than a few days', async () => {
+    const sent: string[] = []
+    const realFetch = globalThis.fetch
+    globalThis.fetch = (async (_url: string, init: RequestInit) => {
+      sent.push(JSON.parse(String(init.body)).subject)
+      return new Response('{}', { status: 200 })
+    }) as typeof fetch
+    Object.assign(process.env, { RESEND_API_KEY: 'test', EMAIL_FROM: 'site@example.com' })
+    try {
+      await db.query(sql`insert into notifications (kind, audience, recipient, subject, body_text, body_html, created_at)
+        values ('test', 'staff', 'staff@example.com', 'old message', '', '', now() - interval '10 days'),
+               ('test', 'staff', 'staff@example.com', 'new message', '', '', now())`)
+      await call('GET', '/cron/daily', { headers: { authorization: 'Bearer cron-test-secret' } })
+      assert.ok(sent.includes('new message'))
+      assert.ok(!sent.includes('old message'))
+      const [old] = await db.query<{ status: string }>(sql`select status from notifications where subject = 'old message'`)
+      assert.equal(old.status, 'pending', 'still in the outbox for a manual retry')
+    } finally {
+      globalThis.fetch = realFetch
+      delete process.env.RESEND_API_KEY
+      delete process.env.EMAIL_FROM
+    }
   })
 })

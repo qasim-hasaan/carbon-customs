@@ -1,4 +1,4 @@
-import { createHash, randomInt } from 'node:crypto'
+import { createHash, randomInt, timingSafeEqual } from 'node:crypto'
 import { dangerouslyDeleteByTag, waitUntil } from '@vercel/functions'
 import { z } from 'zod'
 import { db } from './db.ts'
@@ -91,6 +91,9 @@ export function clientIp(req: Request): string {
 }
 
 export const sha256 = (s: string) => createHash('sha256').update(s).digest('hex')
+
+/** Compares secrets in constant time; hashing first makes the lengths equal. */
+export const sameSecret = (a: string, b: string) => timingSafeEqual(Buffer.from(sha256(a)), Buffer.from(sha256(b)))
 
 export function readCookie(req: Request, name: string): string | undefined {
   for (const part of req.headers.get('cookie')?.split(';') ?? []) {
