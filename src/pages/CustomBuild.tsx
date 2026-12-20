@@ -1,11 +1,10 @@
 import { CircleCheck, ImagePlus, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { Choices, Field, FormFailure, Step, Summary } from '../components/Form'
+import { Choices, Field, FormFailure, FormNotice, Step, Summary } from '../components/Form'
 import { Honeypot } from '../components/Honeypot'
 import { PageHero } from '../components/PageHero'
 import { Seo } from '../components/Seo'
-import { siteConfig } from '../config/site'
 import { addDays, defaultWorkshop, todayIn } from '../lib/booking'
 import { budgetOptions, customizationCategories, labelOf } from '../lib/requests'
 import { fieldAria, focusFirst, honeypotValue } from '../lib/forms'
@@ -156,6 +155,7 @@ export default function CustomBuild() {
           ) : (
             <form noValidate onSubmit={onSubmit} className="relative grid gap-12">
               <Honeypot />
+              <FormNotice />
               {subject && (
                 <p className="flex items-center justify-between gap-4 border border-line-strong bg-bg px-4 py-2 text-sm">
                   <span><span className="text-muted">Regarding: </span>{subject}</span>
@@ -251,7 +251,6 @@ export default function CustomBuild() {
 
               <div>
                 <div className="flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="max-w-sm text-xs leading-relaxed text-muted">{siteConfig.formNotice} See the <Link to="/privacy" className="text-link">privacy policy</Link>.</p>
                   <button type="submit" disabled={status === 'submitting' || preparing} className="btn btn-primary disabled:opacity-60">
                     {status === 'submitting' ? 'Sending…' : 'Send request'}
                   </button>

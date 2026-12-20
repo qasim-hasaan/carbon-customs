@@ -1,7 +1,7 @@
 import { CircleCheck } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router'
-import { Choices, Field, FormFailure, Step, Summary } from '../components/Form'
+import { useSearchParams } from 'react-router'
+import { Choices, Field, FormFailure, FormNotice, Step, Summary } from '../components/Form'
 import { Honeypot } from '../components/Honeypot'
 import { PageHero } from '../components/PageHero'
 import { Seo } from '../components/Seo'
@@ -133,6 +133,7 @@ export default function Book() {
           ) : (
             <form noValidate onSubmit={onSubmit} className="relative grid gap-12">
               <Honeypot />
+              <FormNotice />
               <Step title="Services" first>
                 {services.error ? <LoadError /> : !services.data ? <Loading label="Loading services" /> : (
                   <Choices id="book-services" legend="What do you need? Choose one or more." error={errors['book-services']}>
@@ -208,7 +209,7 @@ export default function Book() {
 
               <div>
                 <div className="flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="max-w-sm text-xs leading-relaxed text-muted">A request, not a confirmed booking, and nothing is charged. {siteConfig.formNotice} See the <Link to="/privacy" className="text-link">privacy policy</Link>.</p>
+                  <p className="max-w-sm text-xs leading-relaxed text-muted">A request, not a confirmed booking, and nothing is charged.</p>
                   <button type="submit" disabled={status === 'submitting'} className="btn btn-primary disabled:opacity-60">
                     {status === 'submitting' ? 'Sending…' : 'Request booking'}
                   </button>

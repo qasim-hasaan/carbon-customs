@@ -1,4 +1,15 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router'
+import { siteConfig } from '../config/site'
+
+/** What happens to what is sent, said before the first field (the business is a concept). */
+export function FormNotice() {
+  return (
+    <p className="border border-line-strong bg-bg px-4 py-3 text-sm leading-relaxed text-muted">
+      <span className="font-medium text-fg">Concept site. </span>{siteConfig.formNotice} See the <Link to="/privacy" className="text-link">privacy policy</Link> for how it is kept.
+    </p>
+  )
+}
 
 /** Label, control, hint and error for one form field. The control's id must be `id`; errors are announced through aria-describedby. */
 export function Field({ id, label, error, hint, wide, children }: { id: string; label: string; error?: string; hint?: string; wide?: boolean; children: ReactNode }) {

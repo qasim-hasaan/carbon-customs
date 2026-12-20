@@ -40,7 +40,7 @@ interface Rig {
   badges: { bonnet: Box; shields: readonly [Box, Box] }
 }
 
-/** Ferrari 458 Italia (the three.js example model). */
+/** Ferrari 458 Spider (the three.js example model, published as a 458 Italia; it has no roof). */
 export const carRig: Rig = {
   root: 'main',
   parts: {

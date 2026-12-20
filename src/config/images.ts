@@ -5,6 +5,7 @@
  * the project root (originals are kept untouched).
  */
 import type { PhotoCredit, VehiclePhoto } from '../types'
+import { paintChipNames, type PaintId } from '../lib/configurator'
 import kit from './cc-images.json'
 import generated from './image-sizes.json'
 
@@ -73,6 +74,14 @@ export const images = {
   workshopHall: cc('hall'),
   servicesBanner: cc('polishing'),
   manifesto: cc('manifesto'),
+  // Generated concept study of the studio's open-top 458 (owner-supplied kit, public/images/cc-v2); a dark studio, shown whole.
+  layersProfile: {
+    src: '/images/cc-v2/458-profile-1672.webp',
+    srcSet: '/images/cc-v2/458-profile-640.webp 640w, /images/cc-v2/458-profile-1080.webp 1080w, /images/cc-v2/458-profile-1672.webp 1672w',
+    alt: 'Side profile of a red Ferrari 458 Spider, top down, with silver five-spoke wheels and yellow brake calipers in a dark studio',
+    width: 1672,
+    height: 941,
+  },
   inspection: cc('inspection'),
   workshopDaily: cc('daily'),
   areaShowroom: cc('showroom'),
@@ -85,7 +94,7 @@ export const images = {
   // index.html preloads the same URLs: change them together, and the CSP hash of that script in vercel.json.
   heroCar: {
     ...renders('/images/studio/hero-car', [1000, 1600, 2400, 3200], 1600),
-    alt: 'Render of a red Ferrari 458 Italia Spider with yellow brake calipers, front three-quarter view',
+    alt: 'Render of a red Ferrari 458 Spider with yellow brake calipers, front three-quarter view',
     width: 3200,
     height: 1375,
   },
@@ -94,7 +103,7 @@ export const images = {
     ...renders('/images/configurator-poster', [960, 1600, 2560], 1600),
     // Phones get the viewer's own near-square frame instead of a crop of the wide one.
     mobileSrcSet: renders('/images/configurator-poster-mobile', [720, 1080], 1080).srcSet,
-    alt: 'Still render of the 3D Ferrari 458 Italia model in Racing Red with yellow calipers, reflected in a dark polished studio floor',
+    alt: 'Still render of the 3D Ferrari 458 Spider model in Racing Red with yellow calipers, reflected in a dark polished studio floor',
     width: 2560,
     height: 1703,
   },
@@ -235,9 +244,16 @@ export const carModel = {
   // Height map from Leather White by Rob Tuytel, Poly Haven (CC0), resized to 1024 px.
   leatherGrain: '/models/leather-grain.webp',
   dracoPath: '/draco/',
-  name: 'Ferrari 458 Italia',
+  // The model has no roof, so it is the open-top Spider; its author published it as a 458 Italia.
+  name: 'Ferrari 458 Spider',
   credit: '3D model by vicent091036, via the three.js examples',
 }
+
+/**
+ * Paint chip for a color in a finish: a 240×160 photo-like preview from the owner's studio kit, for the option button only.
+ * The 3D paint always comes from the option's own color, never from the chip.
+ */
+export const paintChip = (paint: PaintId, coat: string) => `/images/paint-chips/${paintChipNames[paint]}-${coat}.webp`
 
 /**
  * Profile renders of the configurator model in real paint and finish combinations

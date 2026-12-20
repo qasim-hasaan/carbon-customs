@@ -53,6 +53,10 @@ export const configOptions = {
   ],
 } satisfies Record<string, ConfigOption[]>
 
+export type PaintId = (typeof configOptions.paint)[number]['id']
+/** The owner's paint chip files are named with plain color words; this maps each paint id to its chip (see paintChip). */
+export const paintChipNames: Record<PaintId, string> = { red: 'red', obsidian: 'black', chalk: 'white', silver: 'silver', gunmetal: 'gray', bronze: 'bronze', yellow: 'yellow', orange: 'orange', blue: 'blue', green: 'green' }
+
 /** Paint finishes: metallic has flakes under the clearcoat, solid gloss a deep lacquer, satin and matte a diffused top layer. */
 export const paintFinishes = {
   metallic: { metalness: 0.45, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.02, flakes: 1 },

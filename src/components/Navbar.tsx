@@ -7,8 +7,8 @@ import { Logo } from './Logo'
 
 const bookVisit = `/contact?${new URLSearchParams({ topic: 'Book a viewing' })}`
 
-/** The few destinations shown in the bar on wide screens; the menu holds everything. */
-const barLinks = ['/showroom', '/configurator', '/services', '/workshop', '/about', '/contact']
+/** The two destinations in the bar, beside Book a visit; the menu holds everything, on every screen size. */
+const barLinks = ['/configurator', '/showroom']
 
 /** The photo the menu shows beside each destination. */
 const menuImages: Record<string, SiteImage> = {
@@ -63,9 +63,9 @@ export function Navbar() {
     >
       <div className="container-page flex h-16 items-center justify-between gap-6 md:h-20">
         <Logo />
-        <nav aria-label="Main" className="hidden xl:block">
+        <nav aria-label="Main" className="hidden md:block">
           <ul className="flex items-center gap-8">
-            {navLinks.filter((l) => barLinks.includes(l.to)).map((l) => (
+            {barLinks.map((to) => navLinks.find((l) => l.to === to)!).map((l) => (
               <li key={l.to}>
                 <NavLink to={l.to} className={barLink}>
                   {({ isActive }) => (

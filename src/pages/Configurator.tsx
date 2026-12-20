@@ -3,8 +3,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { CarStage } from '../components/CarStage'
 import { Seo } from '../components/Seo'
-import { carModel, images } from '../config/images'
-import { backdrops, cameraLabels, cameraViews, carStateDefault, configGroups, configOptions, configSteps, describeBuild, groupTitles, parseBuild, stepViews, type Backdrop, type CameraView, type CarState, type ConfigGroup, type ConfigStep } from '../lib/configurator'
+import { carModel, images, paintChip } from '../config/images'
+import { viewerFailed, type ViewerStatus } from '../lib/viewerState'
+import { backdrops, cameraLabels, cameraViews, carStateDefault, configGroups, configOptions, configSteps, describeBuild, groupTitles, parseBuild, stepViews, type Backdrop, type CameraView, type CarState, type ConfigGroup, type ConfigStep, type PaintId } from '../lib/configurator'
 
 const SAVED = 'cc-build'
 
@@ -21,6 +22,9 @@ export default function Configurator() {
   const [backdrop, setBackdrop] = useState<Backdrop>(backdrops[0])
   // Lights, doors and bonnet: play only, never part of the build or its link.
   const [car, setCar] = useState<CarState>(carStateDefault)
+  // When the 3D view fails, its camera and backdrop buttons are switched off; the stage says why.
+  const [viewer, setViewer] = useState<ViewerStatus>()
+  const off = !!viewer && viewerFailed(viewer)
   // The last build is kept on this device: a visit without a build link picks up where it left off.
   useEffect(() => {
     try {
@@ -64,13 +68,13 @@ export default function Configurator() {
           the viewer's side (the owner asked for them there), and text never goes on top of the car. */}
       <section className="sticky top-0 z-20 flex h-[46svh] flex-col border-b border-line bg-bg lg:relative lg:h-auto lg:border-b-0 lg:border-r" aria-label="3D preview">
         <div className="relative min-h-0 flex-1">
-          <CarStage live={live} onStart={() => setLive(true)} build={build} view={view} onReset={() => setView('front')} backdrop={backdrop} car={car} onCar={setCar} />
+          <CarStage live={live} onStart={() => setLive(true)} build={build} view={view} onReset={() => setView('front')} backdrop={backdrop} car={car} onCar={setCar} onStatus={setViewer} />
         </div>
         {live && (
-          <div className="swap-in flex shrink-0 items-stretch justify-between border-t border-line">
+          <div className="swap-in flex shrink-0 items-stretch justify-between border-t border-line [&_button:disabled]:pointer-events-none [&_button:disabled]:opacity-40">
             <div className="flex overflow-x-auto [scrollbar-width:none]" role="group" aria-label="Camera view">
               {(Object.keys(cameraViews) as CameraView[]).map((v) => (
-                <button key={v} type="button" onClick={() => setView(v)} aria-pressed={view === v}
+                <button key={v} type="button" onClick={() => setView(v)} aria-pressed={view === v} disabled={off}
                   className={`label min-h-11 shrink-0 border-r border-line px-3 transition-colors md:min-h-13 md:px-4 ${view === v ? 'bg-fg text-bg' : 'text-muted hover:text-fg'}`}>
                   {cameraLabels[v]}
                 </button>
@@ -78,7 +82,7 @@ export default function Configurator() {
             </div>
             <div className="flex shrink-0 border-l border-line" role="group" aria-label="Studio environment">
               {backdrops.map((b) => (
-                <button key={b.id} type="button" onClick={() => setBackdrop(b)} aria-pressed={backdrop.id === b.id} title={b.label}
+                <button key={b.id} type="button" onClick={() => setBackdrop(b)} aria-pressed={backdrop.id === b.id} title={b.label} disabled={off}
                   className={`grid min-h-11 w-11 place-items-center border-r border-line last:border-r-0 md:min-h-13 md:w-13 ${backdrop.id === b.id ? 'bg-surface-2' : 'hover:bg-surface'}`}>
                   <span aria-hidden className={`size-4 border ${backdrop.id === b.id ? 'border-accent' : 'border-line-strong'}`} style={{ background: b.bg }} />
                   <span className="sr-only">{b.label}</span>
@@ -129,7 +133,10 @@ export default function Configurator() {
                   return (
                     <label key={o.id} title={o.label} className={`cursor-pointer border p-0.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${on ? 'border-fg' : 'border-transparent hover:border-line-strong'}`}>
                       <input type="radio" name={g} value={o.id} checked={on} onChange={() => choose(g, o.id)} aria-label={o.label} className="sr-only" />
-                      <Swatch color={o.color} paint={build.paint.color} />
+                      {/* Paint: chips of the chosen finish only, so ten small files load at a time. */}
+                      {g === 'paint'
+                        ? <img src={paintChip(o.id as PaintId, build.coat.id)} alt="" width={240} height={160} decoding="async" className="block h-9 w-[3.375rem] border border-line-strong object-cover" />
+                        : <Swatch color={o.color} paint={build.paint.color} />}
                     </label>
                   )
                 })}

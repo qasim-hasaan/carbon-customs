@@ -86,7 +86,7 @@ const BG = backdrops[0].bg
 const finishes = { polished: { metalness: 1, roughness: 0.12 }, satin: { metalness: 0.9, roughness: 0.38 }, matte: { metalness: 0.6, roughness: 0.75 } }
 
 /** `alpha` renders the car alone on a transparent background (used to render the homepage hero cut-out). */
-export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatus: (s: 'ready' | 'error') => void, onProgress: (pct: number) => void, { alpha = false, scripted = false, stage = false, parts = false }: SceneOptions = {}): Scene & { dispose: () => void; render: () => void } {
+export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatus: (s: 'ready' | 'error' | 'lost') => void, onProgress: (pct: number | null) => void, { alpha = false, scripted = false, stage = false, parts = false }: SceneOptions = {}): Scene & { dispose: () => void; render: () => void } {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha, preserveDrawingBuffer: alpha })
   const dpr = Math.min(window.devicePixelRatio, 2)
   renderer.setPixelRatio(dpr)
@@ -183,9 +183,13 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
   const lensTex = lensGlow()
   let badgeTex: THREE.Texture | null = null
 
+  let announce = false
+  let disposed = false
   const draco = new DRACOLoader().setDecoderPath(carModel.dracoPath)
   const loader = new GLTFLoader().setDRACOLoader(draco)
   loader.load(carModel.src, (gltf) => {
+    // Closed before the file arrived: the model is never added, so free it here.
+    if (disposed) return gltf.scene.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); for (const m of [o.material].flat()) m.dispose() } })
     const car = gltf.scene.children[0]
     car.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return
@@ -278,8 +282,13 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
     turntable.add(car, ...makeCalipers(car, calipers))
     if (current) apply(current, true)
     if (!still) flight = { pos: new THREE.Vector3(...front.pos), target: new THREE.Vector3(...front.target), speed: 1.6 }
-    onStatus('ready')
-  }, (e) => e.total && onProgress(Math.round((e.loaded / e.total) * 100)), () => onStatus('error'))
+    // Reported after the first frame with the car is drawn, never on a blank canvas.
+    announce = true
+  }, (e) => !disposed && onProgress(e.total ? Math.round((e.loaded / e.total) * 100) : null), () => !disposed && onStatus('error'))
+
+  // three.js stops drawing when the driver drops the context; the viewer then offers a fresh start.
+  const onLost = () => onStatus('lost')
+  canvas.addEventListener('webglcontextlost', onLost)
 
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = host
@@ -334,6 +343,7 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
     if (scripted) camera.lookAt(controls.target)
     else controls.update(dt)
     renderer.render(scene, camera)
+    if (announce) { announce = false; onStatus('ready') }
   })
 
   let current: Build | null = null
@@ -399,6 +409,8 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
     },
     holdCamera: () => { controls.autoRotate = false },
     dispose: () => {
+      disposed = true
+      canvas.removeEventListener('webglcontextlost', onLost)
       renderer.setAnimationLoop(null)
       ro.disconnect()
       io.disconnect()

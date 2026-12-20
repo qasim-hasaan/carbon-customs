@@ -12,3 +12,6 @@ docs/screenshots
 
 # Owner's image kit (originals); the site uses the copies in public/images/cc.
 /Carbon-Customs images
+
+# Owner's asset kit (source material; selected files are copied into public/)
+/Carbon-Customs-Kit

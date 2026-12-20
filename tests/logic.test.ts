@@ -5,7 +5,9 @@ import { sampleVehicles } from '../src/data/vehicles.ts'
 import { parseVehicleQuery, segmentOptions, similarVehicles } from '../src/lib/vehicleQuery.ts'
 import { validateInquiry } from '../src/lib/validation.ts'
 import { defaultWorkshop } from '../src/lib/booking.ts'
-import { describeBuild, parseBuild } from '../src/lib/configurator.ts'
+import { configOptions, describeBuild, paintChipNames, parseBuild } from '../src/lib/configurator.ts'
+import { existsSync } from 'node:fs'
+import { nextViewerStatus, viewerFailed, type ViewerEvent, type ViewerStatus } from '../src/lib/viewerState.ts'
 
 test('parseVehicleQuery falls back on bad params', () => {
   assert.deepEqual(parseVehicleQuery(new URLSearchParams('type=boat&sort=nope&q=bmw')), { segment: 'all', make: '', search: 'bmw', availableOnly: false, sort: 'recommended' })
@@ -44,4 +46,25 @@ test('parseBuild reads valid ids and falls back on bad ones', () => {
   const b = parseBuild(new URLSearchParams('paint=blue&wheels=nope&calipers=red&carbon=body'))
   assert.deepEqual([b.paint.id, b.wheels.id, b.interior.id, b.calipers.id, b.carbon.id, b.finish.id], ['blue', 'silver', 'black', 'red', 'body', 'polished'])
   assert.equal(describeBuild(b), 'Deep Blue metallic paint, body color trim, polished Silver wheels, red calipers, Black Leather interior')
+})
+
+test('the homepage finish link opens the studio on exactly that build', () => {
+  const b = parseBuild(new URLSearchParams('paint=red&coat=metallic&calipers=yellow&carbon=carbon&wheels=silver'))
+  assert.deepEqual([b.paint.id, b.coat.id, b.calipers.id, b.carbon.id, b.wheels.id], ['red', 'metallic', 'yellow', 'carbon', 'silver'])
+})
+
+test('every paint has a chip in every finish', () => {
+  for (const p of configOptions.paint) for (const c of configOptions.coat) assert.ok(existsSync(`public/images/paint-chips/${paintChipNames[p.id]}-${c.id}.webp`), `${p.id} ${c.id}`)
+})
+
+test('3D viewer: ready only from loading, any failure is final until a retry, late events are ignored', () => {
+  const run = (...events: ViewerEvent[]) => events.reduce<ViewerStatus>(nextViewerStatus, 'loading')
+  assert.equal(run('ready'), 'ready')
+  assert.equal(run('ready', 'lost'), 'lost')
+  assert.equal(run('ready', 'error'), 'ready', 'a late error from a superseded load does not hide a drawn model')
+  assert.equal(run('timeout', 'ready'), 'timeout', 'a model arriving after the timeout stays hidden behind the poster')
+  assert.equal(run('error', 'ready'), 'error')
+  assert.equal(run('lost', 'ready'), 'lost')
+  assert.equal(nextViewerStatus('no-webgl', 'ready'), 'no-webgl')
+  assert.deepEqual((['loading', 'ready', 'error', 'timeout', 'lost', 'no-webgl'] as const).map(viewerFailed), [false, false, true, true, true, true])
 })

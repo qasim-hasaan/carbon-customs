@@ -188,8 +188,8 @@ test('pages carry no photo captions or credit lines', async () => {
 
 test('navigation moves focus to the new page and updates the title', async () => {
   const { page } = await open('/')
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Workshop' }).click()
-  await page.waitForFunction(() => document.title.startsWith('Workshop'))
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Showroom' }).click()
+  await page.waitForFunction(() => document.title.startsWith('Vehicle Inventory'))
   assert.equal(await page.evaluate(() => document.activeElement?.id), 'main')
   await page.context().close()
 })
@@ -232,8 +232,16 @@ test('showroom filters, empty state and reset', async () => {
   await page.getByRole('heading', { name: 'No vehicles match' }).waitFor()
   await page.getByRole('button', { name: 'Reset filters' }).click()
   await waitForCount(cards, sampleVehicles.length - 1)
-  await cards.first().click()
-  await page.getByRole('link', { name: 'Book a viewing' }).waitFor()
+  // Back from a vehicle returns to the same place in the list.
+  await cards.last().scrollIntoViewIfNeeded()
+  const y = await page.evaluate(() => scrollY)
+  assert.ok(y > 300)
+  await cards.last().click()
+  await page.waitForURL(/\/showroom\/.+/)
+  await page.getByRole('heading', { level: 1 }).waitFor()
+  await page.goBack()
+  await waitForCount(cards, sampleVehicles.length - 1)
+  await page.waitForFunction((y) => Math.abs(scrollY - y) < 3, y)
   await page.context().close()
 })
 
@@ -307,7 +315,52 @@ test('configurator: options update the URL, the 3D model loads and the build rea
   await page.context().close()
 })
 
-test('with motion: smooth scroll reveals sections, the 3D chapter loads and films play, all without errors', async () => {
+test('configurator: a failed 3D view keeps the still, says why, and Retry brings the model back', async () => {
+  const model = /\.glb$/
+  const { page, problems } = await open('/configurator', 1440, (p) => p.route(model, (r) => r.abort()))
+  const stage = page.getByRole('region', { name: '3D preview' })
+  const still = stage.locator('picture img')
+  const cameraButton = page.getByRole('button', { name: 'Front 3/4' })
+  await stage.getByRole('button', { name: /Explore in 3D/ }).click()
+  await stage.getByText('The 3D model could not be downloaded.').waitFor({ timeout: 30000 })
+  assert.ok(await still.isVisible())
+  assert.ok(await cameraButton.isDisabled(), 'camera views are off while there is no model')
+  // A build other than the still's is flagged.
+  await page.getByTitle('Deep Blue').click()
+  await stage.getByText(/Reference view/).waitFor()
+  await stage.getByText('Deep Blue, metallic').waitFor()
+  await page.unroute(model)
+  await stage.getByRole('button', { name: 'Retry' }).click()
+  await stage.getByRole('button', { name: 'Reset view' }).waitFor({ timeout: 30000 })
+  assert.ok(await cameraButton.isEnabled())
+  assert.equal(await stage.getByText(/Reference view/).count(), 0)
+  // The graphics driver drops the context: the still comes back with a Retry, which builds a fresh viewer.
+  await stage.locator('canvas').evaluate((c) => (c as HTMLCanvasElement).getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext())
+  await stage.getByText(/graphics card reset/).waitFor()
+  await stage.getByRole('button', { name: 'Retry' }).click()
+  await stage.getByRole('button', { name: 'Reset view' }).waitFor({ timeout: 30000 })
+  // The aborted download is logged by the browser; nothing else may be.
+  assert.deepEqual(problems.filter((p) => !/net::ERR_FAILED/.test(p)), [])
+  await page.context().close()
+
+  // No WebGL at all: a reason, no Retry, and no 3D-only controls.
+  const noGl = await open('/configurator', 390, (p) => p.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      return /webgl/.test(type) ? null : get.call(this, type as '2d', ...(rest as []))
+    } as typeof get
+  }))
+  const noGlStage = noGl.page.getByRole('region', { name: '3D preview' })
+  await noGlStage.getByRole('button', { name: /Explore in 3D/ }).click()
+  await noGlStage.getByText(/WebGL turned off/).waitFor()
+  assert.equal(await noGlStage.getByRole('button', { name: 'Retry' }).count(), 0)
+  assert.ok(await noGl.page.getByRole('button', { name: 'Front 3/4' }).isDisabled())
+  assert.ok(await noGlStage.locator('picture img').isVisible())
+  assert.deepEqual(noGl.problems, [])
+  await noGl.page.context().close()
+})
+
+test('with motion: smooth scroll reveals sections, the layers study switches and films play, all without errors', async () => {
   // Every other test runs with reduced motion; this one runs the GSAP/Lenis path a visitor normally gets.
   const { page, problems } = await open('/', 1440, (p) => p.context().addInitScript(() => sessionStorage.setItem('cc-intro-seen', '1')))
   await page.emulateMedia({ reducedMotion: 'no-preference' })
@@ -322,12 +375,23 @@ test('with motion: smooth scroll reveals sections, the 3D chapter loads and film
       await page.waitForTimeout(80)
     }
   }
-  await scrollTo('#machine-title')
-  await page.locator('canvas[aria-label^="3D model"]').and(page.locator('.opacity-100')).waitFor({ timeout: 60000 })
+  const threeD: string[] = []
+  page.on('request', (r) => /\.glb|carScene|CarViewer/.test(r.url()) && threeD.push(r.url()))
+  await scrollTo('#layers-title')
+  // Chapters are tabs: a click or an arrow key changes the panel, and the page never pins or scrolls on its own.
+  // Let the smooth scroll come to rest first.
+  let y = -1
+  for (let i = 0; i < 40 && y !== (y = await page.evaluate(() => scrollY)); i++) await page.waitForTimeout(150)
+  await page.getByRole('tab', { name: /Stance/ }).click()
+  await page.getByRole('tabpanel').getByRole('heading', { name: 'Stance' }).waitFor()
+  await page.keyboard.press('ArrowRight')
+  await page.getByRole('tabpanel').getByRole('link', { name: /Build yours/ }).waitFor()
+  assert.ok(Math.abs((await page.evaluate(() => scrollY)) - y) < 2)
   await scrollTo('#inside-title')
   await page.waitForFunction(() => [...document.querySelectorAll('[aria-labelledby="inside-title"] [data-reveal]')].some((e) => e.hasAttribute('data-in')))
   await scrollTo('[aria-label="In the bays"]')
   await page.waitForFunction(() => [...document.querySelectorAll('video')].some((v) => !v.paused))
+  assert.deepEqual(threeD, [], 'the homepage never downloads the 3D viewer')
   assert.deepEqual(problems, [])
   await page.context().close()
 })

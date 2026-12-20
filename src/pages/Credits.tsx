@@ -48,8 +48,8 @@ export default function Credits() {
       <section id="other" className="scroll-mt-24">
         <h2 className="text-3xl md:text-4xl">Other assets</h2>
         <ul className="mt-6 space-y-3 text-sm leading-relaxed text-muted">
-          <li><span className="text-fg">Facility, workshop, service, showroom and team photos:</span> generated images supplied by the site owner for this concept. The people shown are not real staff. The wheel cursor is cut from a wheel render the owner also supplied.</li>
-          <li><span className="text-fg">3D model:</span> {carModel.name}, {carModel.credit}. Its license could not be confirmed; replace it before any commercial use. Not affiliated with Ferrari S.p.A.</li>
+          <li><span className="text-fg">Facility, workshop, service, showroom and team photos, the 458 side profile and the studio paint chips:</span> generated images supplied by the site owner for this concept. The people shown are not real staff. The wheel cursor is cut from a wheel render the owner also supplied.</li>
+          <li><span className="text-fg">3D model:</span> {carModel.name} (published by its author as a 458 Italia), {carModel.credit}. Its license could not be confirmed; replace it before any commercial use. Not affiliated with Ferrari S.p.A.</li>
           <li><span className="text-fg">Studio renders:</span> the homepage car and paint swatches are rendered from that same model in the site's own 3D studio, so the same license note applies.</li>
           <li><span className="text-fg">3D textures:</span> leather grain from <a href="https://polyhaven.com/a/leather_white" target="_blank" rel="noopener noreferrer" className="text-link">Leather White</a> by Rob Tuytel, Poly Haven, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer license" className="text-link">CC0</a>. Carbon-fiber weave, paint flakes, studio lighting and brake calipers are generated in code.</li>
           <li><span className="text-fg">Fonts:</span> Barlow Condensed, Inter and IBM Plex Mono, SIL Open Font License, self-hosted.</li>

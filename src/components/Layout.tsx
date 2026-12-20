@@ -1,6 +1,6 @@
 import { ArrowUp } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link, Outlet, useLocation } from 'react-router'
+import { Link, Outlet, useLocation, useNavigationType } from 'react-router'
 import { useAsync } from '../hooks/useAsync'
 import { getLenis, useMotion } from '../hooks/useMotion'
 import { getSiteContent } from '../services/contentService'
@@ -9,19 +9,54 @@ import { Footer } from './Footer'
 import { Navbar } from './Navbar'
 import { WheelCursor } from './WheelCursor'
 
+/** Where each history entry was left, by location key, so Back and Forward return there. */
+const scrollPositions = new Map<string, number>()
+
 /**
  * Scrolls to top on page change (not on query-string changes like showroom filters), or to #hash
- * targets. Rendered after the page, so it runs once a lazy page has loaded.
+ * targets; Back and Forward return to where that page was left. Rendered after the page, so it runs
+ * once a lazy page has loaded.
  */
 function ScrollManager() {
-  const { pathname, hash } = useLocation()
+  const { pathname, hash, key } = useLocation()
+  const pop = useNavigationType() === 'POP'
+  // While a position is being restored, the page may still be too short for it: don't save the clamped value.
+  const restoring = useRef(false)
+  useEffect(() => {
+    const save = () => { if (!restoring.current) scrollPositions.set(key, window.scrollY) }
+    window.addEventListener('scroll', save, { passive: true })
+    return () => window.removeEventListener('scroll', save)
+  }, [key])
   useEffect(() => {
     const target = hash && document.getElementById(hash.slice(1))
+    const saved = pop ? scrollPositions.get(key) : undefined
     // Native jumps: Lenis follows them, and scrollIntoView keeps each target's scroll-margin.
     getLenis()?.stop()
-    if (target) target.scrollIntoView()
+    let frame = 0
+    const inputs = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const
+    const stop = () => {
+      cancelAnimationFrame(frame)
+      restoring.current = false
+      for (const t of inputs) removeEventListener(t, stop)
+    }
+    if (saved !== undefined) {
+      // The page's data and images are still arriving and its layout still shifts: hold the position for a
+      // second, unless the visitor scrolls or types first.
+      const until = performance.now() + 1000
+      restoring.current = true
+      for (const t of inputs) addEventListener(t, stop, { passive: true })
+      const restore = () => {
+        if (Math.abs(window.scrollY - saved) > 2) window.scrollTo({ top: saved, behavior: 'instant' })
+        if (performance.now() < until) frame = requestAnimationFrame(restore)
+        else stop()
+      }
+      restore()
+    } else if (target) target.scrollIntoView()
     else window.scrollTo({ top: 0, behavior: 'instant' })
     getLenis()?.start()
+    return stop
+    // Not on key: query-only changes (showroom filters) keep the scroll position.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, hash])
   return null
 }

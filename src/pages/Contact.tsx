@@ -1,6 +1,7 @@
 import { CircleCheck, X } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { FormNotice } from '../components/Form'
 import { Honeypot } from '../components/Honeypot'
 import { PageHero } from '../components/PageHero'
 import { Seo } from '../components/Seo'
@@ -128,7 +129,8 @@ export default function Contact() {
               <form noValidate onSubmit={onSubmit} className="relative">
                 <Honeypot />
                 <h2 className="text-3xl md:text-4xl">Send a message</h2>
-                <p className="mt-2 text-sm text-muted">Fields marked * are required.</p>
+                <div className="mt-4"><FormNotice /></div>
+                <p className="mt-4 text-sm text-muted">Fields marked * are required.</p>
                 {values.subject && (
                   <p className="mt-6 flex items-center justify-between gap-4 border border-line-strong bg-bg px-4 py-2 text-sm">
                     <span><span className="text-muted">Regarding: </span>{values.subject}</span>
@@ -169,7 +171,6 @@ export default function Contact() {
                   </Field>
                 </div>
                 <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="max-w-sm text-xs leading-relaxed text-muted">{siteConfig.formNotice} See the <Link to="/privacy" className="text-link">privacy policy</Link>.</p>
                   <button type="submit" disabled={status === 'submitting'} className="btn btn-primary disabled:opacity-60">
                     {status === 'submitting' ? 'Sending…' : 'Send message'}
                   </button>
