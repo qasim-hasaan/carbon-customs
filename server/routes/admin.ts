@@ -110,11 +110,20 @@ const createVehicle: RouteDef = ['POST', '/admin/vehicles', async ({ req }) => {
   const base = slugify(`${v.make} ${v.model} ${v.trim ?? ''} ${v.year}`) || 'vehicle'
   const taken = new Set((await db().query<{ id: string }>(sql`select id from vehicles where id = ${base} or id like ${`${base}-%`}`)).map((r) => r.id))
   let id = base
-  for (let n = 2; taken.has(id); n++) id = `${base}-${n}`
-  await db().transaction([
-    sql`insert into vehicles (id, ${vehicleCols}) values (${id}, ${vehicleValues(v)})`,
-    audit(user, 'vehicle_created', 'vehicle', id, { price: v.price, availability: v.availability }),
-  ])
+  // Two admins adding the same model at once can pick the same free id: the loser takes the next one.
+  for (let attempt = 1; ; attempt++) {
+    for (let n = 2; taken.has(id); n++) id = `${base}-${n}`
+    try {
+      await db().transaction([
+        sql`insert into vehicles (id, ${vehicleCols}) values (${id}, ${vehicleValues(v)})`,
+        audit(user, 'vehicle_created', 'vehicle', id, { price: v.price, availability: v.availability }),
+      ])
+      break
+    } catch (e) {
+      if (pgCode(e) !== '23505' || attempt === 5) throw e
+      taken.add(id)
+    }
+  }
   await purge('vehicles')
   return ok(await loadVehicle(id), { status: 201 })
 }]
@@ -599,14 +608,18 @@ const updateStaff: RouteDef = ['PATCH', '/admin/staff/:id', async ({ req, params
   const [target] = await db().query<{ role: string; active: boolean }>(sql`select role, active from staff where id = ${id}`)
   if (!target) throw notFound('Staff member not found.')
   const losingSuper = target.role === 'super_admin' && target.active && (body.active === false || (body.role && body.role !== 'super_admin'))
-  if (losingSuper) {
-    const [{ n }] = await db().query<{ n: number }>(sql`select count(*)::int as n from staff where role = 'super_admin' and active and id <> ${id}`)
-    if (n === 0) throw conflict('There must always be at least one active super administrator.')
-  }
   const sets = setFields(body, { name: sql`name`, role: sql`role`, active: sql`active` })
   if (!sets.length) throw new HttpError(422, 'invalid', 'Nothing to change.')
+  if (losingSuper) {
+    // One statement that locks the other super administrators' rows: if two of them demote each other at once,
+    // the second waits for the first, then finds nobody left and changes nothing.
+    const [row] = await db().query(sql`
+      with others as (select id from staff where role = 'super_admin' and active and id <> ${id} for update)
+      update staff set ${join(sets)}, updated_at = now() where id = ${id} and exists (select 1 from others) returning id`)
+    if (!row) throw conflict('There must always be at least one active super administrator.')
+  }
   await db().transaction([
-    sql`update staff set ${join(sets)}, updated_at = now() where id = ${id}`,
+    ...(losingSuper ? [] : [sql`update staff set ${join(sets)}, updated_at = now() where id = ${id}`]),
     // A role change or deactivation ends existing sessions, so new permissions apply at once.
     ...(body.role !== undefined || body.active === false ? [sql`delete from sessions where staff_id = ${id}`] : []),
     audit(user, 'staff_updated', 'staff', id, body),

@@ -602,4 +602,25 @@ describe('admin operations', () => {
       delete process.env.EMAIL_FROM
     }
   })
+
+  test('two admins adding the same model at once both succeed, with different ids', async () => {
+    const twin = { ...car, make: 'Lotus', model: 'Emira', trim: null, year: 2025 }
+    const [a, b] = await Promise.all([1, 2].map(() => call('POST', '/admin/vehicles', { cookie: admin, body: twin })))
+    assert.deepEqual([a.status, b.status], [201, 201], JSON.stringify([a.json, b.json]))
+    assert.notEqual(a.json.data.id, b.json.data.id)
+  })
+
+  // Last: it demotes a super administrator, which ends that person's sessions.
+  test('two super administrators demoting each other at once leaves one in charge', async () => {
+    await db.query(sql`update staff set role = 'admin' where role = 'super_admin' and email <> ${devAdmin.email}`)
+    const other = await addStaff('second-super@example.com', 'super_admin')
+    const [me] = await db.query<{ id: string }>(sql`select id from staff where email = ${devAdmin.email}`)
+    const results = await Promise.all([
+      call('PATCH', `/admin/staff/${other.id}`, { cookie: admin, body: { role: 'admin' } }),
+      call('PATCH', `/admin/staff/${me.id}`, { cookie: other.cookie, body: { role: 'admin' } }),
+    ])
+    assert.deepEqual(results.map((r) => r.status).sort(), [200, 409])
+    const [{ n }] = await db.query<{ n: number }>(sql`select count(*)::int as n from staff where role = 'super_admin' and active`)
+    assert.equal(n, 1)
+  })
 })
