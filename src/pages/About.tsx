@@ -7,23 +7,22 @@ import { StatsBand } from '../components/StatsBand'
 import { TeamSection } from '../components/TeamSection'
 import { images } from '../config/images'
 import { siteConfig, yearsInBusiness } from '../config/site'
-import { achievements, companyIntro, milestones, mission, reasons, vision } from '../content/company'
+import { achievements, milestones, mission, reasons, vision } from '../content/company'
 
 const stagger = (i: number) => ({ '--i': i }) as CSSProperties
 
 export default function About() {
   return (
     <>
-      <Seo title="About Us" description={`Founded in ${siteConfig.established}, Carbon Customs combines a premium showroom, performance engineering workshop, customization studio and parts warehouse in Tempe, Arizona.`} image={images.facilityExterior.src} />
+      <Seo title="About Us" description={`Founded in ${siteConfig.established}, Carbon Customs is a showroom, performance workshop, customization studio and parts store in Tempe, Arizona.`} image={images.facilityExterior.src} />
       <PageHero index="About Carbon Customs" title="Built by enthusiasts. Run by engineers." image={images.facilityExterior}>
-        <p>{companyIntro}</p>
+        <p>Two bays and a dyno in {siteConfig.established}. Today a showroom, a workshop and a finishing studio, still run by people who know the cars by sound.</p>
       </PageHero>
 
       <section className="section">
         <div className="container-page grid gap-12 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
           <SectionHeading title={`${yearsInBusiness} years from two bays to one address`}>
-            <p>Carbon Customs began in {siteConfig.established} as a two-bay workshop with a single dynamometer and a simple promise: work on every car as if it were our own. Customers kept asking us to find their next car, protect it and make it faster, so we grew into each of those things in turn.</p>
-            <p className="mt-4">Today the showroom, workshop, studio and warehouse share one building, one team and one record of every vehicle.</p>
+            <p>It started with one promise: treat every car like our own. Customers kept asking us to find their next car, protect it and make it faster, so we learned to do each, one bay at a time.</p>
           </SectionHeading>
           <ol className="relative border-l border-line">
             {milestones.map((m, i) => (
@@ -42,7 +41,7 @@ export default function About() {
 
       <section className="section">
         <div className="container-page grid gap-12 md:grid-cols-2 lg:gap-20">
-          {[{ title: 'Mission', text: mission }, { title: 'Vision', text: vision }].map(({ title, text }, i) => (
+          {[{ title: 'What we do', text: mission }, { title: 'Where we are headed', text: vision }].map(({ title, text }, i) => (
             <div key={title} data-reveal="up" style={stagger(i)}>
               <h2 className="text-2xl text-muted">{title}</h2>
               <p className="mt-4 text-xl leading-relaxed md:text-2xl md:leading-relaxed">{text}</p>

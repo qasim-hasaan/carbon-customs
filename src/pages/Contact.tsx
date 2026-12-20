@@ -93,7 +93,7 @@ export default function Contact() {
   return (
     <>
       <Seo title="Contact" description="Contact Carbon Customs to ask about a vehicle, book a viewing or a workshop service, or plan a custom build. Phone, email, opening hours and location." />
-      <PageHero index="Contact" title="Get in touch">
+      <PageHero index="Contact" title="Let's talk">
         <p>Ask about a vehicle, book a viewing or a service, or start planning a custom build. We reply within one working day.</p>
       </PageHero>
       <section className="py-10 md:py-16">
@@ -197,7 +197,7 @@ export default function Contact() {
       <section className="border-t border-line" aria-labelledby="map-heading">
         <div className="container-page flex flex-col gap-2 py-6 sm:flex-row sm:items-baseline sm:justify-between">
           <h2 id="map-heading" className="text-2xl">Find us</h2>
-          <p className="text-xs text-muted">Concept location: the map shows Tempe, Arizona for demonstration. There is no Carbon Customs site there.</p>
+          <p className="text-xs text-muted">Concept location: the map shows Tempe, Arizona. There is no Carbon Customs site there.</p>
         </div>
         <iframe title="Map of Tempe, Arizona, the demonstration location for Carbon Customs" src={siteConfig.mapEmbedUrl} loading="lazy" referrerPolicy="no-referrer-when-downgrade"
           className="block h-[420px] w-full border-t border-line grayscale invert-[0.9] hue-rotate-180" />

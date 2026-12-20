@@ -20,7 +20,7 @@ export const team: TeamMember[] = [
     bio: 'Marco has rebuilt more flat-six and V8 engines than he can count. He leads mechanical repairs and mentors the technicians in our main service bays.',
     skills: ['Engine and gearbox rebuilds', 'Porsche and Ferrari specialist', 'Technician training'] },
   { id: 'aiko-navarro', name: 'Aiko Navarro', title: 'Marketing & Customer Experience Manager', department: 'Customer Experience', x: 30.2, y: 70,
-    bio: 'Aiko looks after the brand and every customer touchpoint, from handover days and owner events to the photo updates customers receive while work is underway.',
+    bio: 'Aiko looks after the brand and everything a customer sees, from handover days and owner events to the photo updates sent while work is underway.',
     skills: ['Brand and content', 'Customer journey', 'Events and community'] },
   { id: 'desmond-okafor', name: 'Desmond Okafor', title: 'Parts & Inventory Manager', department: 'Parts Warehouse', x: 38.4, y: 70,
     bio: 'Desmond runs the on-site warehouse: genuine and performance parts, wheels and tires, and the supplier network that keeps work moving on schedule.',

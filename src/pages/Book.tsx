@@ -141,7 +141,7 @@ export default function Book() {
                         <li key={s.id} className="border-b border-line">
                           <label className="flex min-h-12 cursor-pointer items-start gap-3 py-3 text-sm hover:text-fg">
                             <input type="checkbox" checked={serviceIds.includes(s.id)} onChange={() => toggle(s.id)} className="mt-0.5 size-5 shrink-0 accent-[var(--color-accent)]" />
-                            <span><span className="block text-fg">{s.name}</span><span className="text-muted">{s.summary.split('. ')[0]}.</span></span>
+                            <span><span className="block text-fg">{s.name}</span><span className="text-muted">{s.summary.split(/(?<=\.) /)[0]}</span></span>
                           </label>
                         </li>
                       ))}
@@ -189,7 +189,7 @@ export default function Book() {
                 </div>
               </Step>
 
-              <Step title="Your details">
+              <Step title="How to reach you">
                 <div className="grid gap-6 sm:grid-cols-2">
                   <Field id="book-name" label="Full name *" error={errors['book-name']}>
                     <input id="book-name" autoComplete="name" value={values.name} onChange={(e) => set('name', e.target.value)} {...fieldAria('book-name', errors['book-name'], true)} className="field" />

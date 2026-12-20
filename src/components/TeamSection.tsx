@@ -15,8 +15,8 @@ export function TeamSection({ heading = true }: { heading?: boolean }) {
     <section className={heading ? 'section border-t border-line bg-surface/40' : 'pb-16 md:pb-24'}>
       <div className="container-page">
         {heading && <div className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <SectionHeading title="One team, one building">
-            <p>Sales, engineering, workshop, studio and parts work side by side. Select a person to read their profile.</p>
+          <SectionHeading title="The crew">
+            <p>Sales, engineering, studio and parts, working side by side. Pick anyone to read their profile.</p>
           </SectionHeading>
           <Link to="/team" className="btn btn-secondary self-start md:self-auto">Meet the team <ArrowRight className="size-4" aria-hidden /></Link>
         </div>}

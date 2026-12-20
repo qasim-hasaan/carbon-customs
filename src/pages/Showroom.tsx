@@ -47,14 +47,14 @@ export default function Showroom() {
 
   return (
     <>
-      <Seo title="Vehicle Inventory" description="Browse premium sports cars, performance SUVs, sedans and superbikes at Carbon Customs: Porsche, Ferrari, Lamborghini, McLaren, Mercedes-AMG, BMW M, Audi RS and Ducati." image={images.areaShowroom.src} />
+      <Seo title="Vehicle Inventory" description="Browse sports cars, performance SUVs, sedans and superbikes at Carbon Customs: Porsche, Ferrari, Lamborghini, McLaren, Mercedes-AMG, BMW M, Audi RS and Ducati." image={images.areaShowroom.src} />
       <section className="border-b border-line">
         <div className="container-page grid gap-8 pb-10 pt-8 md:pt-12 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8">
             <p className="label mb-6 flex items-center gap-3 text-muted"><span className="size-1.5 bg-accent" aria-hidden />Showroom{data && <> · {data.total} {data.total === 1 ? 'vehicle' : 'vehicles'}</>}</p>
             <h1 className="display text-[clamp(4rem,13vw,13rem)]">The collection<span className="text-accent">.</span></h1>
           </div>
-          <p className="max-w-md leading-relaxed text-muted md:text-lg lg:col-span-4">Sports cars, performance SUVs, sedans and superbikes. Every vehicle passes our 120-point inspection before it is listed.</p>
+          <p className="max-w-md leading-relaxed text-muted md:text-lg lg:col-span-4">Sports cars, fast SUVs, sedans and superbikes, each inspected on 120 points before it goes on sale.</p>
         </div>
         {/* Holds the spotlight's space while featured vehicles load, so the filters and grid do not jump down. */}
         {featured.loading && !filtered && (

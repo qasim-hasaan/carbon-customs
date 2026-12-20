@@ -27,8 +27,8 @@ export default function Workshop() {
   return (
     <>
       <Seo title="Workshop" description="Inside the Carbon Customs workshop: service bays, diagnostic stations and a detailing area for cars and motorcycles, next to the showroom floor." image={images.areaService.src} />
-      <PageHero index="The workshop" title="Where every vehicle is prepared, serviced and built" image={images.areaService}>
-        <p>Our workshop sits next to the showroom floor. It prepares the vehicles we sell and services, repairs and customizes the ones our customers bring in.</p>
+      <PageHero index="The workshop" title="Where the work gets done" image={images.areaService}>
+        <p>Right behind the showroom floor. It readies every car we sell, and services, repairs and upgrades the ones you bring in.</p>
       </PageHero>
 
       <section className="section">
@@ -56,7 +56,7 @@ export default function Workshop() {
 
       <FacilityTour />
 
-      <CtaSection title="Book your vehicle in" text="Tell us about your car or motorcycle and the work you need. We will get back to you to arrange a time." topic="Book a service" />
+      <CtaSection title="Book your vehicle in" text="Tell us about your car or motorcycle and the work it needs. We will come back with a time." topic="Book a service" />
     </>
   )
 }

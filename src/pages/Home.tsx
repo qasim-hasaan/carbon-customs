@@ -119,7 +119,7 @@ function Hero() {
         <div className="md:col-span-6 md:col-start-7 lg:col-span-5 lg:col-start-8">
           <div className="flex flex-wrap gap-3">
             <Link to="/showroom" className="btn btn-primary">Explore the showroom <ArrowRight className="size-4" aria-hidden /></Link>
-            <Link to="/configurator" className="btn btn-secondary">Build your vision</Link>
+            <Link to="/configurator" className="btn btn-secondary">Design yours</Link>
           </div>
         </div>
       </div>
@@ -293,7 +293,7 @@ function PaintExplorer() {
         </div>
 
         <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-line pt-8">
-          <Link to={`/configurator?${new URLSearchParams(build)}`} className="btn btn-primary">Enter the customization studio <ArrowRight className="size-4" aria-hidden /></Link>
+          <Link to={`/configurator?${new URLSearchParams(build)}`} className="btn btn-primary">Open in the 3D studio <ArrowRight className="size-4" aria-hidden /></Link>
           <p className="text-sm text-muted">Turn it in 3D, then change the wheels, calipers and trim.</p>
         </div>
       </div>
@@ -313,7 +313,7 @@ function ServiceIndex() {
       <div className="container-page">
         <div data-reveal="mask">
           <ChapterMark n="06">Workshop and studio</ChapterMark>
-          <h2 id="services-title" className="display display-md mt-6"><MaskedLines lines={['Every discipline.', 'One building.']} /></h2>
+          <h2 id="services-title" className="display display-md mt-6"><MaskedLines lines={['Service. Speed.', <>Finish<span className="text-accent">.</span></>]} /></h2>
         </div>
         {services.loading ? <Loading label="Loading services" /> : services.error ? <LoadError /> : (
           <div className="mt-14 grid gap-12 lg:grid-cols-12">
@@ -377,10 +377,10 @@ function Inside() {
         <div className="grid gap-8 lg:grid-cols-12" data-reveal="mask">
           <div className="lg:col-span-8">
             <ChapterMark n="07">Inside Carbon Customs</ChapterMark>
-            <h2 id="inside-title" className="display display-lg mt-6"><MaskedLines lines={['Where vision', <>becomes machine<span className="text-accent">.</span></>]} /></h2>
+            <h2 id="inside-title" className="display display-lg mt-6"><MaskedLines lines={['Patience,', <>by hand<span className="text-accent">.</span></>]} /></h2>
           </div>
           <div className="self-end lg:col-span-4" data-reveal="up" style={stagger(2)}>
-            <p className="leading-relaxed text-muted">Showroom, service bays, a dust-controlled studio and a parts warehouse share one roof, so a car can be bought, engineered and finished without leaving the building.</p>
+            <p className="leading-relaxed text-muted">Paint corrected panel by panel. Coatings laid in a dust-free room. Engines opened, measured and closed again. Nothing here is rushed.</p>
             <div className="mt-6 flex flex-wrap gap-x-6">
               <Link to="/workshop" className="inline-flex min-h-11 items-center gap-2 font-display text-lg font-semibold uppercase tracking-[0.06em] hover:text-accent">The workshop <ArrowRight className="size-4" aria-hidden /></Link>
               <Link to="/team" className="inline-flex min-h-11 items-center gap-2 font-display text-lg font-semibold uppercase tracking-[0.06em] hover:text-accent">The team <ArrowRight className="size-4" aria-hidden /></Link>
@@ -408,9 +408,9 @@ function Closing() {
         <Film film={films.studio} frameClassName="aspect-[16/9] md:aspect-[21/8]" />
       </div>
       <div className="container-page grid gap-10 py-16 md:py-24 lg:grid-cols-12 lg:items-end" data-reveal="mask">
-        <h2 id="closing-title" className="display display-lg lg:col-span-8"><MaskedLines lines={['Your vision.', <>Our obsession<span className="text-accent">.</span></>]} /></h2>
+        <h2 id="closing-title" className="display display-lg lg:col-span-8"><MaskedLines lines={['Bring the car.', <>Leave the rest<span className="text-accent">.</span></>]} /></h2>
         <div className="lg:col-span-4" data-reveal="up" style={stagger(2)}>
-          <p className="leading-relaxed text-muted">Tell us about the car and what you want from it. The studio replies with a written plan and quote; nothing starts until you approve it.</p>
+          <p className="leading-relaxed text-muted">Tell us what you want from it. You get a written plan and a quote, and nothing starts until you say yes.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to="/custom-build" className="btn btn-primary">Start your build <ArrowRight className="size-4" aria-hidden /></Link>
             <Link to={`/contact?${new URLSearchParams({ topic: 'Custom build' })}`} className="btn btn-secondary">Book a consultation</Link>

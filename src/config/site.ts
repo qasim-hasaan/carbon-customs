@@ -9,11 +9,11 @@ export const siteConfig = {
   name: 'Carbon Customs',
   /** Public address used for canonical links, Open Graph and the sitemap. Change when a real domain goes live. */
   siteUrl: 'https://carbon-customs-iota.vercel.app',
-  tagline: 'Premium vehicles, performance engineering and custom builds for cars and motorcycles.',
+  tagline: 'Sports cars, performance engineering and custom builds for cars and motorcycles.',
   /** Shown site-wide so the concept is never mistaken for a trading business. */
   conceptNotice: 'Carbon Customs is a concept business: its vehicles, people, prices and policies are for demonstration only.',
   /** Under every form: the forms work, but the business does not exist. */
-  formNotice: 'Carbon Customs is a concept business: what you send is stored for the site\'s operator to read, but no real sale, booking or work follows.',
+  formNotice: 'Carbon Customs is a concept business: what you send is stored for the site\'s operator, but no real sale, booking or work follows.',
   established: 2011,
   contact: {
     phone: '(480) 555-0142',
@@ -28,7 +28,7 @@ export const siteConfig = {
     { days: 'Saturday', time: '9 AM – 4 PM' },
     { days: 'Sunday', time: 'Closed' },
   ],
-  support: 'Workshop customers get a named service advisor and progress updates by text or email. Roadside questions outside opening hours go to the service inbox and are answered the next working day.',
+  support: 'Workshop customers get a named advisor and updates by text or email. After hours, write to the service inbox and we answer the next working day.',
   /** Concept handles only: shown as labels, never linked, because the matching real accounts may belong to someone else. */
   social: [
     { network: 'instagram', label: 'Instagram', handle: '@carboncustoms.concept' },

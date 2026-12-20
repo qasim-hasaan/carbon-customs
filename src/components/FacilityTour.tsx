@@ -5,11 +5,11 @@ import { images, type SiteImage } from '../config/images'
 import { SectionHeading } from './SectionHeading'
 
 const areas: { title: string; image: SiteImage; text: string; to: string; cta: string }[] = [
-  { title: 'Showroom', image: images.areaShowroom, text: 'Cars on display under one roof, each ready to look over and talk through before a purchase.', to: '/showroom', cta: 'Browse the showroom' },
+  { title: 'Showroom', image: images.areaShowroom, text: 'Every car on sale, lit and ready to look over before anyone talks numbers.', to: '/showroom', cta: 'Browse the showroom' },
   { title: 'Service bays', image: images.areaService, text: 'Lifts, tool stations and marked bays for servicing, diagnostics and repairs.', to: '/services#service-and-repair', cta: 'See service and repair' },
-  { title: 'Studio', image: images.areaCustomization, text: 'A dedicated space for wraps, styling and protection, with finishes on hand to compare.', to: '/configurator', cta: 'Try the 3D configurator' },
+  { title: 'Studio', image: images.areaCustomization, text: 'Wraps, film and coatings, with real finishes on hand to compare.', to: '/configurator', cta: 'Try the 3D configurator' },
   { title: 'Parts warehouse', image: images.areaParts, text: 'Wheels, tires and parts stored on site and organized by aisle.', to: '/services#wheels-tires', cta: 'See wheel and tire services' },
-  { title: 'Customer lounge', image: images.areaLounge, text: 'A comfortable place to wait while your vehicle is in the workshop.', to: '/contact', cta: 'Plan a visit' },
+  { title: 'Customer lounge', image: images.areaLounge, text: 'Coffee, Wi-Fi and a view of the floor while you wait.', to: '/contact', cta: 'Plan a visit' },
 ]
 
 /** Interactive tour of the facility: pick an area to swap the main photo. */

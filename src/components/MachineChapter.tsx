@@ -15,11 +15,11 @@ interface Step { name: string; text: string; build: string; shot: Shot }
 
 /** Five stops on one camera path; the car turns on the dial and its spec changes at each stop. */
 const steps: Step[] = [
-  { name: 'Proportion', text: 'Every build starts by measuring the car as it is: ride height, wheel offset, panel gaps. Nothing is changed before it is understood.', build: 'paint=red&coat=metallic&calipers=yellow&carbon=body', shot: { pos: [6.4, 2.4, -7.6], target: [0, 0.45, 0], spin: 0 } },
-  { name: 'Surface', text: 'Paint is a system, not a color: base, flake and clearcoat. Correction, film and ceramic coating are planned as one finish.', build: 'paint=obsidian&coat=gloss&calipers=red&carbon=black', shot: { pos: [5.6, 0.85, 0.4], target: [0, 0.6, 0], spin: 0.7 } },
-  { name: 'Carbon', text: 'Pre-preg carbon-fiber parts with a matched weave and a UV-stable clear, fitted and finished in the studio.', build: 'paint=chalk&coat=satin&calipers=black&carbon=carbon&wheels=black&finish=satin', shot: { pos: [3.2, 4.9, -3.4], target: [0, 0.35, 0], spin: Math.PI } },
-  { name: 'Stance', text: 'Forged wheels, road-force balanced, over big brake kits with calipers in the color you choose.', build: 'paint=gunmetal&coat=matte&calipers=red&carbon=carbon&wheels=bronze&finish=satin', shot: { pos: [2.6, 0.7, -2.6], target: [0.8, 0.35, -1.25], spin: Math.PI * 2 } },
-  { name: 'Yours', text: 'Every combination you have just seen, and many more, is one click away in the customization studio.', build: 'paint=red&coat=metallic&calipers=yellow&carbon=carbon', shot: { pos: [4.6, 1.6, -5.9], target: [0, 0.5, 0], spin: Math.PI * 2 + 0.35 } },
+  { name: 'Proportion', text: 'We measure the car before we touch it: ride height, wheel offset, panel gaps.', build: 'paint=red&coat=metallic&calipers=yellow&carbon=body', shot: { pos: [6.4, 2.4, -7.6], target: [0, 0.45, 0], spin: 0 } },
+  { name: 'Surface', text: 'Color, depth and gloss, corrected and sealed as a single finish.', build: 'paint=obsidian&coat=gloss&calipers=red&carbon=black', shot: { pos: [5.6, 0.85, 0.4], target: [0, 0.6, 0], spin: 0.7 } },
+  { name: 'Carbon', text: 'Carbon-fiber parts with the weave lined up panel to panel, fitted in the studio.', build: 'paint=chalk&coat=satin&calipers=black&carbon=carbon&wheels=black&finish=satin', shot: { pos: [3.2, 4.9, -3.4], target: [0, 0.35, 0], spin: Math.PI } },
+  { name: 'Stance', text: 'Forged wheels over bigger brakes, with calipers in the color you pick.', build: 'paint=gunmetal&coat=matte&calipers=red&carbon=carbon&wheels=bronze&finish=satin', shot: { pos: [2.6, 0.7, -2.6], target: [0.8, 0.35, -1.25], spin: Math.PI * 2 } },
+  { name: 'Yours', text: 'Everything you just saw, and plenty more, is a click away in the 3D studio.', build: 'paint=red&coat=metallic&calipers=yellow&carbon=carbon', shot: { pos: [4.6, 1.6, -5.9], target: [0, 0.5, 0], spin: Math.PI * 2 + 0.35 } },
 ]
 const builds = steps.map((s) => parseBuild(new URLSearchParams(s.build)))
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -122,7 +122,7 @@ export function MachineChapter({ n }: { n: string }) {
         <div className="container-page grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <ChapterMark n={n}>The machine</ChapterMark>
-            <h2 id="machine-title" className="display mt-5 text-[clamp(3rem,6.5vw,6.5rem)]">Anatomy of<br />obsession<span className="text-accent">.</span></h2>
+            <h2 id="machine-title" className="display mt-5 text-[clamp(3rem,6.5vw,6.5rem)]">Built in<br />layers<span className="text-accent">.</span></h2>
           </div>
           <img src={images.heroCar.src} srcSet={images.heroCar.srcSet} sizes="(min-width: 1024px) 55vw, 100vw" alt={images.heroCar.alt} width={images.heroCar.width} height={images.heroCar.height} loading="lazy" className="w-full lg:col-span-7" />
           <ol className="grid gap-x-8 border-t border-line-strong sm:grid-cols-2 lg:col-span-12 lg:grid-cols-5">
@@ -145,7 +145,7 @@ export function MachineChapter({ n }: { n: string }) {
       <div className="sticky top-0 grid h-svh grid-rows-[auto_minmax(0,1fr)_auto] overflow-clip bg-bg lg:grid-cols-12 lg:grid-rows-1">
         <div className="container-page pt-6 lg:col-span-4 lg:flex lg:flex-col lg:justify-center lg:pr-0 lg:pt-0">
           <ChapterMark n={n}>The machine</ChapterMark>
-          <h2 id="machine-title" className="display mt-4 text-[clamp(2.5rem,5vw,5.5rem)]"><MaskedLines lines={['Anatomy of', <>obsession<span className="text-accent">.</span></>]} /></h2>
+          <h2 id="machine-title" className="display mt-4 text-[clamp(2.5rem,5vw,5.5rem)]"><MaskedLines lines={['Built in', <>layers<span className="text-accent">.</span></>]} /></h2>
           <ol aria-label="What we look at" className="mt-6 flex gap-1 lg:mt-10">
             {steps.map((s, i) => (
               <li key={s.name} className="flex-1">

@@ -21,8 +21,8 @@ const stagger = (i: number) => ({ '--i': i }) as CSSProperties
 const steps = [
   { title: 'Consultation', text: 'Tell us about the vehicle and what you want from it. We ask how you drive before we suggest anything.' },
   { title: 'Inspection and quote', text: 'We inspect the vehicle and send a written quote with parts, labor and a completion date. Nothing starts until you approve it.' },
-  { title: 'The work', text: 'Work is carried out in our own bays and studio, with photo updates from your service advisor.' },
-  { title: 'Quality check and handover', text: 'A second technician checks every job. We road-test, explain what was done and hand over the records.' },
+  { title: 'The work', text: 'Done in our own bays and studio, with photo updates from your service advisor.' },
+  { title: 'Quality check and handover', text: 'A second technician checks every job. We road-test it, walk you through the work and hand over the records.' },
 ]
 
 export default function Services() {

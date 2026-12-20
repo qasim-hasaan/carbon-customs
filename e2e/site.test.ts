@@ -133,6 +133,33 @@ test('services: a #service link opens its row', async () => {
   await page.context().close()
 })
 
+test('headlines do not repeat themselves', async () => {
+  const seen = new Map<string, string>()
+  for (const path of routes) {
+    const { page } = await open(path)
+    await page.waitForLoadState('networkidle')
+    for (const level of ['h1', 'h2'] as const) {
+      for (const raw of await page.locator(`main ${level}`).allInnerTexts()) {
+        const text = raw.replace(/\s+/g, ' ').trim()
+        assert.doesNotMatch(text, /\bvision\b|one roof|one building|premium|curated/i, `${path} ${level}: ${text}`)
+        if (/obsession/i.test(text)) assert.ok(path === '/' && level === 'h1', `"${text}" is a ${level} on ${path}; only the home h1 says obsession`)
+        if (level !== 'h2') continue
+        const key = text.toLowerCase()
+        assert.ok(!seen.has(key), `"${text}" on ${path} repeats ${seen.get(key)}`)
+        seen.set(key, path)
+      }
+    }
+    await page.context().close()
+  }
+})
+
+test('book: each service line ends in one period', async () => {
+  const { page } = await open('/book')
+  await page.getByRole('group', { name: /What do you need/ }).waitFor()
+  assert.doesNotMatch(await page.locator('main').innerText(), /[^.]\.\.(?!\.)/)
+  await page.context().close()
+})
+
 test('pages carry no photo captions or credit lines', async () => {
   // Credits live on /credits; the legal pages may name photos when they explain the site.
   const banned = [/Representative photo/i, /Illustrative/i, /Photo: /, /Concept render/i, /Concept profiles/i, /not the concept facility/i]
