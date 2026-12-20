@@ -6,8 +6,6 @@ import { useAsync } from '../hooks/useAsync'
 import { getSiteContent } from '../services/contentService'
 import { SocialIcon } from './SocialIcon'
 
-const year = new Date().getFullYear()
-
 /** Closing credits: the full-width wordmark, then the directory, visit details and actions. */
 export function Footer() {
   const { contact } = siteConfig
@@ -39,7 +37,7 @@ export function Footer() {
             <li key={l.to}><Link className="link-line hover:text-fg" to={l.to}>{l.label}</Link></li>
           ))}
         </FooterCol>
-        <div className="text-sm text-muted md:col-span-4 lg:col-span-3 lg:col-start-10">
+        <div className="text-sm text-muted md:col-span-4 md:row-span-2 lg:col-span-3 lg:col-start-10">
           <h2 className="label text-fg">Visit</h2>
           <p className="mt-4">{contact.addressLine1}<br />{contact.addressLine2}</p>
           <p className="mt-3">{contact.phone}<br /><span className="break-all">{contact.email}</span></p>
@@ -57,19 +55,14 @@ export function Footer() {
               </li>
             ))}
           </ul>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/custom-build" className="btn btn-primary">Start your build <ArrowRight className="size-4" aria-hidden /></Link>
-            <Link to="/book" className="btn btn-secondary">Book a service</Link>
-          </div>
+        </div>
+        {/* Under Services and Help from md; from xl each button lines up with its column. Last on phones. */}
+        <div className="flex flex-wrap gap-3 max-md:-mt-6 md:col-span-5 md:col-start-4 md:row-start-2 lg:col-span-6 lg:col-start-4 xl:grid xl:grid-cols-2 xl:items-start xl:justify-items-start xl:gap-x-8">
+          <Link to="/custom-build" className="btn btn-primary">Start your build <ArrowRight className="size-4" aria-hidden /></Link>
+          <Link to="/book" className="btn btn-secondary">Book a service</Link>
         </div>
       </div>
 
-      <div className="border-t border-line">
-        <div className="container-page flex flex-col gap-2 py-6 text-xs leading-relaxed text-muted lg:flex-row lg:justify-between lg:gap-8">
-          <p>© {year} {siteConfig.name}. Concept website.</p>
-          <p className="lg:max-w-2xl lg:text-right">{siteConfig.conceptNotice} Photos show each model, not the listed car. <Link to="/credits" className="text-link">Image credits</Link>. Makes and models are trademarks of their owners.</p>
-        </div>
-      </div>
     </footer>
   )
 }
