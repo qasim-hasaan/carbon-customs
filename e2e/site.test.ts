@@ -281,17 +281,17 @@ test('configurator: options update the URL, the 3D model loads and the build rea
   const controls = page.getByRole('group', { name: 'Vehicle controls' })
   const pressed = (name: string) => controls.getByRole('button', { name, exact: true }).getAttribute('aria-pressed')
   const states = async () => [await pressed('Headlights'), await pressed('Doors'), await pressed('Bonnet')]
-  assert.deepEqual(await states(), ['true', 'false', 'false'])
+  assert.deepEqual(await states(), ['false', 'false', 'false'])
   // The canvas alone: the buttons over it change look on hover and focus.
   const view = () => page.locator('canvas').screenshot({ mask: [page.locator('canvas ~ *')] })
   const before = await view()
   for (const name of ['Headlights', 'Doors', 'Bonnet']) await controls.getByRole('button', { name, exact: true }).click()
-  assert.deepEqual(await states(), ['false', 'true', 'true'])
+  assert.deepEqual(await states(), ['true', 'true', 'true'])
   await controls.getByRole('button', { name: /^Horn/ }).focus()
   await page.keyboard.down(' ')
   await page.keyboard.up(' ')
   await page.getByRole('button', { name: 'Reset vehicle controls' }).click()
-  assert.deepEqual(await states(), ['true', 'false', 'false'])
+  assert.deepEqual(await states(), ['false', 'false', 'false'])
   // Reduced motion: parts snap and the camera never moved, so the view is back to exactly where it started.
   assert.ok(before.equals(await view()))
   assert.ok(new URL(page.url()).searchParams.get('paint') === 'blue')

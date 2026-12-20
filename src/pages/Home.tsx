@@ -9,7 +9,7 @@ import { Seo } from '../components/Seo'
 import { SmartImage } from '../components/SmartImage'
 import { LoadError, Loading } from '../components/StatusMessage'
 import { VehicleImage } from '../components/VehicleImage'
-import { carModel, films, images, paintRenders, serviceImages } from '../config/images'
+import { carModel, films, heroLights, images, paintRenders, serviceImages } from '../config/images'
 import { Film } from '../components/Film'
 import { companyIntro, values } from '../content/company'
 import { serviceTracks } from '../content/serviceTracks'
@@ -106,7 +106,12 @@ function Hero() {
         <div className="pointer-events-none absolute left-1/2 top-[22%] z-10 w-[118%] -translate-x-[54%] sm:w-[92%] md:top-[19%] lg:w-[70%] lg:-translate-x-[46%]">
           <div data-depth="20">
             <div data-hero="stage-car" className="relative">
-              <img data-hero="car" src={car.src} srcSet={car.srcSet} sizes="(min-width: 1024px) 70vw, (min-width: 640px) 92vw, 118vw" alt={car.alt} width={car.width} height={car.height} fetchPriority="high" className="relative w-full drop-shadow-[0_28px_24px_rgba(0,0,0,0.75)]" />
+              <div data-hero="car" className="relative">
+                <img src={car.src} srcSet={car.srcSet} sizes="(min-width: 1024px) 70vw, (min-width: 640px) 92vw, 118vw" alt={car.alt} width={car.width} height={car.height} fetchPriority="high" className="relative w-full drop-shadow-[0_28px_24px_rgba(0,0,0,0.75)]" />
+                {/* The lit headlights over the unlit car, flickering on and fading out on a loop (still under reduced motion). */}
+                <img src={heroLights.src} srcSet={heroLights.srcSet} sizes="(min-width: 1024px) 70vw, (min-width: 640px) 92vw, 118vw" alt="" aria-hidden decoding="async" className="hero-lights absolute"
+                  style={{ left: `${heroLights.rect.left}%`, top: `${heroLights.rect.top}%`, width: `${heroLights.rect.width}%`, height: `${heroLights.rect.height}%` }} />
+              </div>
               <img src={car.src} srcSet={car.srcSet} sizes="(min-width: 1024px) 70vw, (min-width: 640px) 92vw, 118vw" alt="" width={car.width} height={car.height} aria-hidden data-hero="reflection"
                 className="absolute inset-x-0 top-[96%] w-full -scale-y-100 opacity-25 [mask-image:linear-gradient(to_top,black,transparent_32%)]" />
             </div>

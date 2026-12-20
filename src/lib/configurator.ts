@@ -119,7 +119,7 @@ export const carParts = {
 export type CarPart = keyof typeof carParts
 /** Lights and parts as the visitor left them: lights on, everything closed. Not part of the build. */
 export interface CarState { headlights: boolean; doors: boolean; bonnet: boolean }
-export const carStateDefault: CarState = { headlights: true, doors: false, bonnet: false }
+export const carStateDefault: CarState = { headlights: false, doors: false, bonnet: false }
 
 /** Which camera view best shows each step. */
 export const stepViews: Record<ConfigStep | 'summary', CameraView> = { exterior: 'front', wheels: 'wheel', interior: 'interior', summary: 'front' }

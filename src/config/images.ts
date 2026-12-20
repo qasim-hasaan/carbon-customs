@@ -40,6 +40,26 @@ function cc(name: keyof typeof kit): SiteImage {
 
 export const credit = (title: string, author: string, license: string, licenseUrl: string, sourceUrl: string): PhotoCredit => ({ title, author, license, licenseUrl, sourceUrl })
 
+/**
+ * Renders of the 3D model (hero, paint swatches, posters) keep their file names when re-rendered, and /images is
+ * cached for a day and served stale for a week after, so their URLs carry this version: bump it with every re-render.
+ */
+const RENDERS = '2'
+/** src and srcSet of a render saved as `<base>-<width>.webp`. */
+const renders = (base: string, widths: number[], src: number) => ({
+  src: `${base}-${src}.webp?v=${RENDERS}`,
+  srcSet: widths.map((w) => `${base}-${w}.webp?v=${RENDERS} ${w}w`).join(', '),
+})
+
+/**
+ * The hero car's lit headlights alone (same render, transparent elsewhere) and where they sit on it, in percent.
+ * Files are named, and listed in srcSet, by the width of the car they belong to, so they share its `sizes`.
+ */
+export const heroLights = {
+  ...renders('/images/studio/hero-car-lights', [1000, 1600, 2400, 3200], 1600),
+  rect: { left: 51.679, top: 32.926, width: 44.71, height: 32.047 },
+}
+
 export const images = {
   showroomInterior: {
     src: '/images/showroom-1672.webp',
@@ -61,20 +81,20 @@ export const images = {
   areaParts: cc('parts'),
   areaLounge: cc('lounge'),
   // Cut-out render of the configurator's 3D model (transparent background), so the hero headline can sit behind the car.
+  // Lights off: heroLights below are the lit headlights laid over it.
+  // index.html preloads the same URLs: change them together, and the CSP hash of that script in vercel.json.
   heroCar: {
-    src: '/images/studio/hero-car-1600.webp',
-    srcSet: '/images/studio/hero-car-1000.webp 1000w, /images/studio/hero-car-1600.webp 1600w, /images/studio/hero-car-2400.webp 2400w, /images/studio/hero-car-3200.webp 3200w',
+    ...renders('/images/studio/hero-car', [1000, 1600, 2400, 3200], 1600),
     alt: 'Render of a red Ferrari 458 Italia Spider with yellow brake calipers, front three-quarter view',
     width: 3200,
     height: 1375,
   },
   // Still render of the 3D configurator, shown until the visitor loads the live model.
   configuratorPoster: {
-    src: '/images/configurator-poster-1600.webp',
-    srcSet: '/images/configurator-poster-960.webp 960w, /images/configurator-poster-1600.webp 1600w, /images/configurator-poster-2560.webp 2560w',
+    ...renders('/images/configurator-poster', [960, 1600, 2560], 1600),
     // Phones get the viewer's own near-square frame instead of a crop of the wide one.
-    mobileSrcSet: '/images/configurator-poster-mobile-720.webp 720w, /images/configurator-poster-mobile-1080.webp 1080w',
-    alt: 'Still render of the 3D Ferrari 458 Italia model in Racing Red with yellow calipers and its headlights on, reflected in a dark polished studio floor',
+    mobileSrcSet: renders('/images/configurator-poster-mobile', [720, 1080], 1080).srcSet,
+    alt: 'Still render of the 3D Ferrari 458 Italia model in Racing Red with yellow calipers, reflected in a dark polished studio floor',
     width: 2560,
     height: 1703,
   },
@@ -236,8 +256,7 @@ export const paintRenders = [
 ].map((b) => ({
   build: b,
   image: {
-    src: `/images/studio/paint-${b.paint}-1600.webp`,
-    srcSet: `/images/studio/paint-${b.paint}-800.webp 800w, /images/studio/paint-${b.paint}-1600.webp 1600w, /images/studio/paint-${b.paint}-2400.webp 2400w`,
+    ...renders(`/images/studio/paint-${b.paint}`, [800, 1600, 2400], 1600),
     width: 2400,
     height: 762,
   },

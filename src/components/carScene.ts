@@ -157,7 +157,7 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
   const glow: Partial<Record<'lens' | 'drl' | 'housing', THREE.MeshStandardMaterial>> = {}
   const day = { v: 0, target: 0, rate: 1, delay: 0 }
   const lamp = { v: 0, target: 0, rate: 1, delay: 0 }
-  let lightsOn = true
+  let lightsOn = false
   const poolTex = lightPool()
   const poolMat = new THREE.MeshBasicMaterial({ map: poolTex, color: '#fff1e0', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })
   const smooth = (v: number) => v * v * (3 - 2 * v)

@@ -229,6 +229,26 @@
 [data-reveal] .line > span { display: inline-block; }
 .menu-dialog::backdrop { background: transparent; }
 
+/* Homepage hero: the headlights catch with a few uneven flickers, hold, fade out and rest, on a loop. Off (as in
+   the render beneath) without motion. */
+.hero-lights { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-lights { animation: hero-lights 9s 1.6s infinite; }
+}
+@keyframes hero-lights {
+  0% { opacity: 0; animation-timing-function: linear; }
+  2% { opacity: 0.7; }
+  3% { opacity: 0.05; }
+  5% { opacity: 0.9; }
+  6% { opacity: 0.25; }
+  7.5% { opacity: 0.6; }
+  8.5% { opacity: 0.15; }
+  11% { opacity: 1; }
+  58% { opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+  74% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
 /* Accordions (<details>) open and close smoothly where the browser supports it. */
 @media (prefers-reduced-motion: no-preference) {
   details { interpolate-size: allow-keywords; }

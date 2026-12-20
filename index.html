@@ -20,7 +20,7 @@
     <link rel="preload" as="font" type="font/woff2" href="/fonts/Inter-var.woff2" crossorigin />
     <!-- This file serves every route, so the homepage hero is preloaded only on the homepage. -->
     <script>
-      if (location.pathname === '/') document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', fetchPriority: 'high', href: '/images/studio/hero-car-1600.webp', imageSrcset: '/images/studio/hero-car-1000.webp 1000w, /images/studio/hero-car-1600.webp 1600w, /images/studio/hero-car-2400.webp 2400w, /images/studio/hero-car-3200.webp 3200w', imageSizes: '(min-width: 1024px) 70vw, (min-width: 640px) 92vw, 118vw' }))
+      if (location.pathname === '/') document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', fetchPriority: 'high', href: '/images/studio/hero-car-1600.webp?v=2', imageSrcset: '/images/studio/hero-car-1000.webp?v=2 1000w, /images/studio/hero-car-1600.webp?v=2 1600w, /images/studio/hero-car-2400.webp?v=2 2400w, /images/studio/hero-car-3200.webp?v=2 3200w', imageSizes: '(min-width: 1024px) 70vw, (min-width: 640px) 92vw, 118vw' }))
     </script>
     <style>
       .boot{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;background:#080808;color:#e9e7e2;font:700 30px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.08em;text-transform:uppercase;animation:boot-in .5s .15s both}
