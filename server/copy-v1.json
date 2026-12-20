@@ -1,0 +1,392 @@
+{
+ "services": {
+  "maintenance": {
+   "name": "General Maintenance",
+   "summary": "Scheduled servicing to manufacturer intervals with genuine or OE-equivalent parts, keeping your warranty and service history intact.",
+   "benefits": [
+    "Protects manufacturer warranty",
+    "Same-day oil and annual services",
+    "Digital service record with photos"
+   ],
+   "includes": [
+    "Oil, filters and fluids",
+    "Brake and tire inspection",
+    "Battery and charging test",
+    "Service light reset"
+   ]
+  },
+  "diagnostics": {
+   "name": "Engine Diagnostics & Repair",
+   "summary": "Manufacturer-level diagnostic tools and hands-on testing to find the real cause of warning lights, misfires and power loss, then fix it properly.",
+   "benefits": [
+    "Root cause found before parts are replaced",
+    "Written report with live data",
+    "Repairs quoted before work starts"
+   ],
+   "includes": [
+    "Fault code and live data analysis",
+    "Compression and leak-down tests",
+    "Electrical and sensor testing",
+    "Engine and gearbox repairs"
+   ]
+  },
+  "wheels-tires": {
+   "name": "Wheel & Tire Services",
+   "summary": "Tire fitting, road-force balancing and four-wheel alignment, plus forged wheel packages from our on-site warehouse.",
+   "benefits": [
+    "Most premium tire sizes in stock",
+    "Damage-free fitting for large wheels",
+    "Alignment set to your driving style"
+   ],
+   "includes": [
+    "Tire fitting and balancing",
+    "Four-wheel laser alignment",
+    "Wheel refurbishment",
+    "Forged wheel packages"
+   ]
+  },
+  "motorcycle": {
+   "name": "Motorcycle Maintenance & Customization",
+   "summary": "A dedicated bay for superbikes, naked and adventure motorcycles: servicing, suspension setup, exhausts and track preparation.",
+   "benefits": [
+    "Technicians who ride",
+    "Suspension set to your weight",
+    "Track-day preparation"
+   ],
+   "includes": [
+    "Scheduled and valve services",
+    "Suspension setup",
+    "Exhaust and quickshifter fitting",
+    "Carbon and lighting upgrades"
+   ]
+  },
+  "performance": {
+   "name": "Performance Upgrades",
+   "summary": "Complete performance packages planned around how you drive, combining intake, exhaust, cooling and calibration that work together.",
+   "benefits": [
+    "Dyno-proven gains before and after",
+    "Parts chosen for reliability",
+    "Packages for road, fast road and track"
+   ],
+   "includes": [
+    "Intake and intercooler upgrades",
+    "Turbo and supercharger upgrades",
+    "Cooling improvements",
+    "Before and after dyno runs"
+   ]
+  },
+  "ecu-tuning": {
+   "name": "ECU Tuning",
+   "summary": "Custom ECU calibrations developed on our four-wheel-drive dyno, with logging of boost, timing and temperatures to keep safe margins.",
+   "benefits": [
+    "Smoother power delivery",
+    "Custom maps, not generic files",
+    "Original map stored and restorable"
+   ],
+   "includes": [
+    "Stage 1 and 2 calibrations",
+    "Gearbox (TCU) tuning",
+    "Data logging and validation",
+    "Launch and pops settings on request"
+   ]
+  },
+  "exhaust": {
+   "name": "Exhaust Systems",
+   "summary": "Valved, cat-back and full titanium systems fitted and set up in-house, with sound levels chosen with you.",
+   "benefits": [
+    "Sound you choose, not just louder",
+    "Valve control for quiet mornings",
+    "Weight savings with titanium"
+   ],
+   "includes": [
+    "Cat-back and valved systems",
+    "Titanium and Inconel options",
+    "Downpipes and headers",
+    "Custom tips and finishes"
+   ]
+  },
+  "suspension-brakes": {
+   "name": "Suspension & Brake Upgrades",
+   "summary": "Coilovers, lowering springs, anti-roll bars and big brake kits, set up on our alignment rig for road or track.",
+   "benefits": [
+    "Sharper, more confident handling",
+    "Shorter, fade-free braking",
+    "Ride height set to your roads"
+   ],
+   "includes": [
+    "Coilovers and lowering springs",
+    "Corner weighting and alignment",
+    "Big brake kits",
+    "Carbon-ceramic servicing"
+   ]
+  },
+  "exterior": {
+   "name": "Exterior Customization",
+   "summary": "Aero, lighting and styling upgrades planned with you, from subtle trim changes to complete body kits.",
+   "benefits": [
+    "Planned in 3D first",
+    "Factory-quality fit and finish",
+    "Parts with fitment guarantees"
+   ],
+   "includes": [
+    "Body kits and aero",
+    "Lighting upgrades",
+    "Badge and trim delete",
+    "Brake caliper painting"
+   ]
+  },
+  "carbon-fiber": {
+   "name": "Carbon-Fiber Components",
+   "summary": "Pre-preg carbon-fiber hoods, spoilers, diffusers, mirror caps and interior trim, fitted and finished in our studio.",
+   "benefits": [
+    "Weight saved where it counts",
+    "Matched weave and gloss levels",
+    "UV-stable clear coat"
+   ],
+   "includes": [
+    "Hoods and roofs",
+    "Spoilers, splitters and diffusers",
+    "Mirror caps and trim",
+    "Interior trim panels"
+   ]
+  },
+  "wrap-ppf": {
+   "name": "Wrapping & Paint Protection",
+   "summary": "Color-change wraps and self-healing paint protection film, installed in a dust-controlled studio with wrapped edges.",
+   "benefits": [
+    "Protects against stone chips",
+    "Reversible color change",
+    "Edges wrapped, not cut on paint"
+   ],
+   "includes": [
+    "Full and partial PPF",
+    "Color-change vinyl",
+    "Satin and matte finishes",
+    "Chrome delete"
+   ]
+  },
+  "detailing": {
+   "name": "Ceramic Coating & Detailing",
+   "summary": "Multi-stage paint correction and professional ceramic coatings, plus interior detailing and maintenance plans.",
+   "benefits": [
+    "Deeper gloss and easier cleaning",
+    "Up to 3 years of protection",
+    "Swirls and marring removed"
+   ],
+   "includes": [
+    "Paint correction",
+    "Ceramic coating",
+    "Interior deep clean",
+    "Maintenance detail plans"
+   ]
+  }
+ },
+ "vehicles": {
+  "porsche-911-carrera-4-gts-cabriolet-2023": {
+   "description": "A one-owner 992 Carrera 4 GTS Cabriolet in Crayon with a Bordeaux Red roof, rear-axle steering, the sports exhaust and full Sport Chrono. Serviced by us from new and covered by the balance of the factory warranty.",
+   "features": [
+    "Sport Chrono package",
+    "Rear-axle steering",
+    "PASM sport suspension (10 mm lower)",
+    "Sports exhaust system",
+    "Adaptive sport seats Plus",
+    "Bose surround sound"
+   ]
+  },
+  "ferrari-488-gtb-2019": {
+   "description": "A late 488 GTB with carbon-fiber racing seats, carbon driver zone and the suspension lifter. Major service completed in our workshop, with new belts and fluids. Currently reserved; ask about similar cars.",
+   "features": [
+    "Carbon-fiber racing seats",
+    "Carbon-fiber driver zone with LEDs",
+    "Suspension lifter",
+    "Scuderia Ferrari shields",
+    "Front and rear parking cameras"
+   ]
+  },
+  "lamborghini-huracan-evo-2021": {
+   "description": "Huracán EVO all-wheel drive with Lamborghini Dinamica Veicolo Integrata, rear-wheel steering and the lifting system. Front end protected with full paint protection film by our studio.",
+   "features": [
+    "Lamborghini Dinamica Veicolo Integrata",
+    "Rear-wheel steering",
+    "Front axle lift system",
+    "Sensonum premium audio",
+    "Front-end paint protection film"
+   ]
+  },
+  "mclaren-720s-2020": {
+   "description": "A 720S Performance specification with the carbon-fiber exterior packs and Bowers & Wilkins audio. Fresh tires and a full annual service completed before listing.",
+   "features": [
+    "Carbon-fiber exterior upgrade packs",
+    "Proactive Chassis Control II",
+    "Vehicle lift",
+    "Bowers & Wilkins 12-speaker audio",
+    "Folding driver display"
+   ]
+  },
+  "mercedes-amg-g63-2022": {
+   "description": "G 63 with the AMG Night Package, 22-inch forged wheels and Burmester audio. Ceramic-coated by our studio after purchase and kept garaged.",
+   "features": [
+    "AMG Night Package",
+    "22-inch AMG forged wheels",
+    "Burmester surround sound",
+    "Heated and ventilated seats",
+    "Three locking differentials"
+   ]
+  },
+  "porsche-cayenne-turbo-gt-2023": {
+   "description": "The fastest Cayenne ever made, with titanium sports exhaust, carbon-ceramic brakes and the carbon roof as standard. Low mileage, one owner, under factory warranty.",
+   "features": [
+    "Titanium sports exhaust",
+    "Porsche Ceramic Composite Brakes",
+    "Carbon-fiber roof",
+    "Rear-axle steering",
+    "22-inch GT Design wheels"
+   ]
+  },
+  "bmw-x5-m-competition-2022": {
+   "description": "F95 X5 M Competition with the Executive package and Bowers & Wilkins audio. A practical family SUV that still pulls like a supercar.",
+   "features": [
+    "M Drive Professional",
+    "Bowers & Wilkins Diamond audio",
+    "Executive package",
+    "M carbon engine cover",
+    "Panoramic sky lounge roof"
+   ]
+  },
+  "lamborghini-urus-2022": {
+   "description": "Urus with carbon-ceramic brakes, 23-inch wheels and the Bang & Olufsen 3D audio system. Recently serviced, with fresh tires.",
+   "features": [
+    "Carbon-ceramic brakes",
+    "23-inch Taigete wheels",
+    "Bang & Olufsen 3D audio",
+    "Panoramic roof",
+    "Night vision"
+   ]
+  },
+  "bmw-m5-competition-2021": {
+   "description": "F90 LCI M5 Competition with M carbon-ceramic brakes. This car has been sold; ask us to find you another.",
+   "features": [
+    "M carbon-ceramic brakes",
+    "M Driver's Package",
+    "Bowers & Wilkins audio",
+    "Soft-close doors"
+   ]
+  },
+  "mercedes-amg-e63-s-2021": {
+   "description": "Facelifted W213 E 63 S with the AMG Driver's Package and carbon-fiber trim. Drift mode, a full service history and a recent brake service.",
+   "features": [
+    "AMG Driver's Package",
+    "AMG Performance exhaust",
+    "Carbon-fiber interior trim",
+    "Burmester audio",
+    "Drift Mode"
+   ]
+  },
+  "audi-rs7-sportback-2022": {
+   "description": "C8 RS 7 with the Black Optic package, Dynamic Plus and ceramic brakes. Fitted with a valved exhaust by our performance team.",
+   "features": [
+    "Dynamic Plus package",
+    "Carbon-ceramic brakes",
+    "Black Optic package",
+    "Bang & Olufsen 3D audio",
+    "Carbon Customs valved exhaust"
+   ]
+  },
+  "ducati-panigale-v4-s-2025": {
+   "description": "The new-generation Panigale V4 S with Öhlins semi-active suspension, forged wheels and the race-derived electronics package. Garage-kept with under 1,200 miles.",
+   "features": [
+    "Öhlins semi-active suspension",
+    "Forged aluminum wheels",
+    "Ducati Quick Shift 2.0",
+    "Race eCBS braking",
+    "Lithium-ion battery"
+   ]
+  },
+  "bmw-s1000rr-2023": {
+   "description": "S 1000 RR with the M Package: M carbon wheels, M Sport seat and Riding Modes Pro. Arriving soon; contact us to reserve.",
+   "features": [
+    "M carbon wheels",
+    "M lightweight battery",
+    "Riding Modes Pro",
+    "M Sport seat",
+    "Shift Assistant Pro"
+   ]
+  }
+ },
+ "faq": [
+  {
+   "id": "buying",
+   "title": "Buying a vehicle",
+   "items": [
+    {
+     "q": "Are showroom vehicles inspected before sale?",
+     "a": "Yes. Every vehicle passes our 120-point inspection and a road test before it is listed, and you can read the full report."
+    },
+    {
+     "q": "Can I book a viewing or test drive?",
+     "a": "Yes. Viewings are by appointment so the vehicle is ready and a member of the sales team is free. Test drives need a full license and proof of insurance."
+    },
+    {
+     "q": "Do you offer financing?",
+     "a": "We introduce third-party lenders with terms from 24 to 72 months and deposits from 10%. See the financing policy for details."
+    },
+    {
+     "q": "Do you accept trade-ins?",
+     "a": "Yes, for cars and motorcycles. We value your vehicle after an inspection and road test, and can settle outstanding finance as part of the deal."
+    },
+    {
+     "q": "What warranty comes with a vehicle?",
+     "a": "Cars include 12 months or 12,000 miles of cover, motorcycles 6 months or 6,000 miles, and you can extend it to 36 months."
+    }
+   ]
+  },
+  {
+   "id": "service",
+   "title": "Workshop and service",
+   "items": [
+    {
+     "q": "Do you work on vehicles that were not bought from Carbon Customs?",
+     "a": "Yes. Maintenance, diagnostics, repairs and customization are open to any car or motorcycle, wherever you bought it."
+    },
+    {
+     "q": "Do you service motorcycles as well as cars?",
+     "a": "Yes. Motorcycles have their own bay and technicians, covering sport, naked, touring and adventure bikes."
+    },
+    {
+     "q": "How do I get a quote?",
+     "a": "Send a message with the vehicle and the work you need. We will confirm the scope, and nothing starts until you approve a written quote."
+    },
+    {
+     "q": "How long will my car be in the workshop?",
+     "a": "Most services are same-day. Upgrades take 1 to 3 days and studio work up to a week. We confirm a date with your quote."
+    },
+    {
+     "q": "Can I have a courtesy car?",
+     "a": "For work expected to take more than a day, a courtesy car is available free of charge, subject to availability. Request one when you book."
+    }
+   ]
+  },
+  {
+   "id": "custom",
+   "title": "Customization and performance",
+   "items": [
+    {
+     "q": "Will a tune or upgrade affect my warranty?",
+     "a": "It can affect a manufacturer warranty. We explain the impact before you decide, and our own work carries a 12-month warranty on parts and workmanship."
+    },
+    {
+     "q": "Is ECU tuning safe for my engine?",
+     "a": "Calibrations are developed and validated on our dyno with logging of temperatures, boost and fueling, and stay within safe margins for the hardware."
+    },
+    {
+     "q": "Can I plan a custom build before committing?",
+     "a": "Yes. Try paint, wheels and carbon-fiber options in the 3D configurator, then talk the build through with the studio team."
+    },
+    {
+     "q": "Should I choose ceramic coating or paint protection film?",
+     "a": "Film protects against stone chips and scratches; coating makes the paint easier to clean and adds gloss. Many owners combine film on the front with a coating everywhere else."
+    }
+   ]
+  }
+ ]
+}
