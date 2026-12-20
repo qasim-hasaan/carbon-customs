@@ -108,6 +108,20 @@ export const cameraViews = {
 } satisfies Record<string, { pos: Vec3; target: Vec3 }>
 export type CameraView = keyof typeof cameraViews
 
+/**
+ * The studio car's moving parts (cut out of the model in components/carRig.ts), each with the view that shows it.
+ * The car is left-hand drive, so the driver's door is on the -x side.
+ */
+export const carParts = {
+  driverDoor: { label: 'Driver door', view: { pos: [-4.6, 1.45, -2.9], target: [0, 0.55, -0.15] } },
+  passengerDoor: { label: 'Passenger door', view: { pos: [4.6, 1.45, -2.9], target: [0, 0.55, -0.15] } },
+  hood: { label: 'Hood', view: { pos: [2.3, 2.7, -5.2], target: [0, 0.5, -1.35] } },
+} satisfies Record<string, { label: string; view: { pos: Vec3; target: Vec3 } }>
+export type CarPart = keyof typeof carParts
+/** Lights and parts as the visitor left them: lights on, everything closed. Not part of the build. */
+export interface CarState { headlights: boolean; driverDoor: boolean; passengerDoor: boolean; hood: boolean }
+export const carStateDefault: CarState = { headlights: true, driverDoor: false, passengerDoor: false, hood: false }
+
 /** Which camera view best shows each step. */
 export const stepViews: Record<ConfigStep | 'summary', CameraView> = { exterior: 'front', wheels: 'wheel', interior: 'interior', summary: 'front' }
 

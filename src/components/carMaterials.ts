@@ -165,6 +165,25 @@ export function floorFade(bg: string, pool: readonly [string, string] = ['rgb(30
 }
 
 /**
+ * Soft pool of headlight on the floor ahead of a lamp: an ellipse twice as long as it is wide, fading to nothing at
+ * every edge. The floor is unlit, so light has to be painted onto it.
+ */
+export function lightPool() {
+  const c = document.createElement('canvas')
+  c.width = 128
+  c.height = 256
+  const g = c.getContext('2d')!
+  g.setTransform(1, 0, 0, 2, 0, 0) // a circle in this space is an ellipse twice as long as it is wide
+  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64)
+  grad.addColorStop(0, 'rgb(255 255 255 / 1)')
+  grad.addColorStop(0.45, 'rgb(255 255 255 / 0.45)')
+  grad.addColorStop(1, 'rgb(255 255 255 / 0)')
+  g.fillStyle = grad
+  g.fillRect(0, 0, 128, 128)
+  return new THREE.CanvasTexture(c)
+}
+
+/**
  * The model has brake discs but no calipers, so the caliper color had nowhere to
  * show. Adds one caliper per disc, on its upper rear edge, in world space.
  */

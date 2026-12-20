@@ -5,8 +5,9 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { Reflector } from 'three/addons/objects/Reflector.js'
 import { carModel } from '../config/images'
-import { backdrops, cameraViews, paintFinishes, type Backdrop, type Build, type CameraView } from '../lib/configurator'
-import { carbonWeave, floorFade, makeCalipers, studioEnvironment, triplanar } from './carMaterials'
+import { backdrops, cameraViews, carParts, paintFinishes, type Backdrop, type Build, type CameraView, type CarPart } from '../lib/configurator'
+import { carbonWeave, floorFade, lightPool, makeCalipers, studioEnvironment, triplanar } from './carMaterials'
+import { carRig, cutOut } from './carRig'
 
 export interface Scene {
   apply: (b: Build) => void
@@ -16,6 +17,10 @@ export interface Scene {
   fly: (pos: THREE.Vector3Tuple, target: THREE.Vector3Tuple, speed?: number) => void
   /** Turns the car and the stage dial, in radians. */
   spin: (angle: number) => void
+  /** Headlights and daytime running lights on or off, with a short electronic fade. */
+  setLights: (on: boolean) => void
+  /** Opens or closes a door or the hood (with `parts`); the camera comes round only if that side is out of view. */
+  setPart: (part: CarPart, open: boolean) => void
 }
 
 export interface SceneOptions {
@@ -25,6 +30,8 @@ export interface SceneOptions {
   scripted?: boolean
   /** The built studio set: dial rings on the floor, light blades and an overhead softbox. */
   stage?: boolean
+  /** Cut out the doors and hood so they can open (the configurator; the homepage chapter has no use for them). */
+  parts?: boolean
 }
 
 /**
@@ -76,10 +83,13 @@ const BG = backdrops[0].bg
 const finishes = { polished: { metalness: 1, roughness: 0.12 }, satin: { metalness: 0.9, roughness: 0.38 }, matte: { metalness: 0.6, roughness: 0.75 } }
 
 /** `alpha` renders the car alone on a transparent background (used to render the homepage hero cut-out). */
-export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatus: (s: 'ready' | 'error') => void, onProgress: (pct: number) => void, { alpha = false, scripted = false, stage = false }: SceneOptions = {}): Scene & { dispose: () => void; render: () => void } {
+export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatus: (s: 'ready' | 'error') => void, onProgress: (pct: number) => void, { alpha = false, scripted = false, stage = false, parts = false }: SceneOptions = {}): Scene & { dispose: () => void; render: () => void } {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha, preserveDrawingBuffer: alpha })
   const dpr = Math.min(window.devicePixelRatio, 2)
   renderer.setPixelRatio(dpr)
+  // The cut-out renders draw a 9600px-wide buffer; a full-size glass (transmission) pass at that size fails and leaves the
+  // headlight covers opaque, so it runs at half size there.
+  if (alpha) renderer.transmissionResolutionScale = 0.5
   // Khronos PBR Neutral keeps paint colors true to the swatches (ACES shifts reds and yellows).
   renderer.toneMapping = THREE.NeutralToneMapping
   renderer.toneMappingExposure = 1.1
@@ -138,6 +148,31 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
   // Tinted glass: full-strength reflections, darker view through.
   const glass = new THREE.MeshPhysicalMaterial({ color: '#8e979f', metalness: 0, roughness: 0.02, transmission: 1, ior: 1.5 })
   const carbonParts: THREE.Mesh[] = []
+  // Headlights: daytime running lights and the main lamps fade separately (the ignition runs one after the other).
+  // The homepage chapter keeps them a touch lower than the studio.
+  const peak = { lens: stage ? 2.2 : 2.8, drl: stage ? 3.2 : 4, housing: stage ? 0.05 : 0.07, pool: stage ? 0.2 : 0.28 }
+  const glow: Partial<Record<'lens' | 'drl' | 'housing', THREE.MeshStandardMaterial>> = {}
+  const day = { v: 0, target: 0, rate: 1, delay: 0 }
+  const lamp = { v: 0, target: 0, rate: 1, delay: 0 }
+  let lightsOn = true
+  const poolTex = lightPool()
+  const poolMat = new THREE.MeshBasicMaterial({ map: poolTex, color: '#fff1e0', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })
+  const smooth = (v: number) => v * v * (3 - 2 * v)
+  const showLights = () => {
+    if (glow.lens) glow.lens.emissiveIntensity = peak.lens * smooth(lamp.v)
+    if (glow.housing) glow.housing.emissiveIntensity = peak.housing * smooth(lamp.v)
+    if (glow.drl) glow.drl.emissiveIntensity = peak.drl * smooth(day.v)
+    poolMat.opacity = peak.pool * smooth(lamp.v)
+  }
+  const settleLights = () => { day.v = day.target; lamp.v = lamp.target; day.delay = lamp.delay = 0; showLights() }
+  // Doors and hood: each turns on its hinge toward its target, eased, and can reverse midway.
+  const hinged: Partial<Record<CarPart, { pivot: THREE.Group; window: THREE.Mesh[]; axis: THREE.Vector3; angle: number; open: number; close: number; t: number; target: number }>> = {}
+  const wanted: Partial<Record<CarPart, boolean>> = {}
+  const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+  const turn = (p: NonNullable<(typeof hinged)[CarPart]>) => {
+    p.pivot.quaternion.setFromAxisAngle(p.axis, p.angle * ease(p.t))
+    for (const m of p.window) m.visible = p.t < 0.02
+  }
 
   const draco = new DRACOLoader().setDecoderPath(carModel.dracoPath)
   const loader = new GLTFLoader().setDRACOLoader(draco)
@@ -156,6 +191,51 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
       else if (n === 'glass') o.material = glass
       else if (n === 'leather' || n === 'steering_leather') o.material = leather
     })
+    const main = car.getObjectByName(carRig.root)!
+    const names = parts ? (Object.keys(carRig.parts) as CarPart[]) : []
+    const [lens, drl, housing, ...moving] = cutOut(main, [[carRig.lights.lens], [carRig.lights.drl], [carRig.lights.housing], ...names.flatMap((p) => [carRig.parts[p].pick, carRig.parts[p].window ?? []])])
+    // Own material instances, so the lights never touch the same material elsewhere on the car.
+    const lit = (meshes: THREE.Mesh[], color: string, look: Partial<THREE.MeshStandardMaterial>) => {
+      const m = (meshes[0].material as THREE.MeshStandardMaterial).clone()
+      Object.assign(m, look)
+      m.emissive.set(color)
+      m.emissiveIntensity = 0
+      main.add(...meshes)
+      for (const x of meshes) x.material = m
+      return m
+    }
+    glow.lens = lit(lens, '#fff3e4', { color: new THREE.Color('#2b2d30'), roughness: 0.18, metalness: 0.1 })
+    glow.drl = lit(drl, '#f7f9ff', { color: new THREE.Color('#9a9da2'), roughness: 0.3 })
+    glow.housing = lit(housing, '#fff0dd', {})
+    names.forEach((name, i) => {
+      const rig = carRig.parts[name]
+      const pivot = new THREE.Group()
+      pivot.position.set(...rig.hinge)
+      const seal = moving[i * 2 + 1]
+      for (const m of [...moving[i * 2], ...seal]) {
+        m.position.sub(pivot.position)
+        if (m.name.startsWith('carbon')) carbonParts.push(m)
+        pivot.add(m)
+      }
+      main.add(pivot)
+      hinged[name] = { pivot, window: seal, axis: new THREE.Vector3(...rig.axis).normalize(), angle: THREE.MathUtils.degToRad(rig.angle), open: rig.open, close: rig.close, t: 0, target: wanted[name] ? 1 : 0 }
+    })
+    if (!alpha) {
+      for (const [x, y] of carRig.lights.lamps) {
+        // Model frame to car frame: x→z, y→x, z→y (the main node's rotation).
+        const pool = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 2.8), poolMat)
+        pool.rotation.x = -Math.PI / 2
+        pool.position.set(y * 0.95, 0.006, x - 1.2)
+        pool.renderOrder = 3
+        car.add(pool)
+      }
+    }
+    lamp.target = day.target = lightsOn ? 1 : 0
+    // The ignition: daytime lights first, then the headlights, played once the car is on screen.
+    day.rate = 1 / 0.5
+    lamp.rate = 1 / 0.55
+    lamp.delay = 0.3
+    if (still) settleLights()
     // Baked contact shadow shipped with the model, sized as in the three.js example.
     const shadow = new THREE.Mesh(
       new THREE.PlaneGeometry(0.655 * 4, 1.3 * 4),
@@ -199,6 +279,20 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
     if (!onScreen) return
     const k = 1 - Math.exp(-dt * 6)
     for (const [c, target] of fades) c.lerp(target, k)
+    let lightsMoved = false
+    for (const c of [day, lamp]) {
+      if (c.delay > 0) { c.delay -= dt; continue }
+      if (c.v === c.target) continue
+      c.v = c.target > c.v ? Math.min(c.target, c.v + c.rate * dt) : Math.max(c.target, c.v - c.rate * dt)
+      lightsMoved = true
+    }
+    if (lightsMoved) showLights()
+    for (const p of Object.values(hinged)) {
+      if (p.t === p.target) continue
+      const step = dt / (p.target > p.t ? p.open : p.close)
+      p.t = p.target > p.t ? Math.min(p.target, p.t + step) : Math.max(p.target, p.t - step)
+      turn(p)
+    }
     if (flight) {
       const f = 1 - Math.exp(-dt * 4 * flight.speed)
       camera.position.lerp(flight.pos, f)
@@ -258,6 +352,29 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
       if (reducedMotion()) { camera.position.copy(flight.pos); controls.target.copy(flight.target); flight = null }
     },
     spin: (angle) => { spinTo = angle },
+    setLights: (on) => {
+      lightsOn = on
+      if (!glow.lens) return // applied when the model arrives
+      day.target = lamp.target = on ? 1 : 0
+      day.rate = lamp.rate = 1 / 0.32
+      day.delay = lamp.delay = 0
+      if (reducedMotion()) settleLights()
+    },
+    setPart: (part, open) => {
+      wanted[part] = open
+      const p = hinged[part]
+      if (!p) return
+      p.target = open ? 1 : 0
+      if (reducedMotion()) { p.t = p.target; turn(p) }
+      if (!open || scripted) return
+      // Bring the camera round only when the part faces away from it; otherwise the visitor keeps their view.
+      const { pos, target } = carParts[part].view
+      const seen = part === 'hood' ? camera.position.z < -1 && camera.position.y > 0.7 : Math.sign(camera.position.x) === Math.sign(pos[0]) && Math.abs(camera.position.x) > 1.2
+      if (seen) return
+      controls.autoRotate = false
+      if (reducedMotion()) { camera.position.set(...pos); controls.target.set(...target) }
+      else flight = { pos: new THREE.Vector3(...pos), target: new THREE.Vector3(...target), speed: 1.1 }
+    },
     dispose: () => {
       renderer.setAnimationLoop(null)
       ro.disconnect()
@@ -265,7 +382,7 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
       controls.dispose()
       draco.dispose()
       scene.environment?.dispose()
-      for (const t of [weave.map, weave.height, leatherGrain, fade]) t.dispose()
+      for (const t of [weave.map, weave.height, leatherGrain, fade, poolTex]) t.dispose()
       mirror.dispose()
       scene.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose() })
       renderer.dispose()

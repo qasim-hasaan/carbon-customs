@@ -16,6 +16,8 @@ for (const s of shots) {
   await page.getByRole('button', { name: /Explore in 3D/ }).click()
   const canvas = page.locator('canvas[aria-label^="3D model"]')
   await canvas.and(page.locator('.opacity-100')).waitFor({ timeout: 120000 })
+  // The poster fills the preview before the model loads, when the camera and vehicle strips below it are not there yet.
+  await page.locator('section[aria-label="3D preview"] > .swap-in').evaluateAll((els) => { for (const el of els) el.style.display = 'none' })
   await page.waitForTimeout(4000)
   // Only the canvas pixels: hide the viewer's controls that sit on top of it. At scale 2 the screenshot matches the drawing buffer.
   await canvas.evaluate((c) => { for (const el of c.parentElement.parentElement.querySelectorAll('*')) if (el !== c && !el.contains(c)) el.style.visibility = 'hidden' })

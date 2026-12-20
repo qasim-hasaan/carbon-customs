@@ -276,6 +276,18 @@ test('configurator: options update the URL, the 3D model loads and the build rea
   await page.getByTitle('Deep Blue').click()
   await page.waitForFunction(() => location.search.includes('paint=blue'))
   await page.getByRole('button', { name: 'Reset view' }).waitFor({ timeout: 30000 })
+  // Vehicle controls: toggles report their state, the horn sounds while held, and reset leaves the build alone.
+  const controls = page.getByRole('group', { name: 'Vehicle controls' })
+  const pressed = (name: string) => controls.getByRole('button', { name, exact: true }).getAttribute('aria-pressed')
+  assert.equal(await pressed('Headlights'), 'true')
+  for (const name of ['Headlights', 'Driver door', 'Hood']) await controls.getByRole('button', { name, exact: true }).click()
+  assert.deepEqual([await pressed('Headlights'), await pressed('Driver door'), await pressed('Hood')], ['false', 'true', 'true'])
+  await controls.getByRole('button', { name: /^Horn/ }).focus()
+  await page.keyboard.down(' ')
+  await page.keyboard.up(' ')
+  await page.getByRole('button', { name: 'Reset vehicle controls' }).click()
+  assert.deepEqual([await pressed('Headlights'), await pressed('Driver door'), await pressed('Hood')], ['true', 'false', 'false'])
+  assert.ok(new URL(page.url()).searchParams.get('paint') === 'blue')
   // The car stays in view while options are changed.
   await page.evaluate(() => scrollTo(0, 400))
   assert.ok((await page.locator('canvas').boundingBox())!.y >= -1)

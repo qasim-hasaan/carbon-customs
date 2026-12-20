@@ -74,9 +74,9 @@ export const images = {
     srcSet: '/images/configurator-poster-960.webp 960w, /images/configurator-poster-1600.webp 1600w, /images/configurator-poster-2560.webp 2560w',
     // Phones get the viewer's own near-square frame instead of a crop of the wide one.
     mobileSrcSet: '/images/configurator-poster-mobile-720.webp 720w, /images/configurator-poster-mobile-1080.webp 1080w',
-    alt: 'Still render of the 3D Ferrari 458 Italia model in Racing Red with yellow calipers, reflected in a dark polished studio floor',
+    alt: 'Still render of the 3D Ferrari 458 Italia model in Racing Red with yellow calipers and its headlights on, reflected in a dark polished studio floor',
     width: 2560,
-    height: 1558,
+    height: 1703,
   },
   team: {
     src: '/images/team-1672.webp',

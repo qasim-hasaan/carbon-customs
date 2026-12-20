@@ -1,13 +1,16 @@
 import { Maximize, Minimize, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { carModel } from '../config/images'
-import { backdrops, describeBuild, type Backdrop, type Build, type CameraView } from '../lib/configurator'
+import { backdrops, carParts, describeBuild, type Backdrop, type Build, type CameraView, type CarPart, type CarState } from '../lib/configurator'
 import { buildScene, type Scene } from './carScene'
 
 const toolBtn = 'inline-flex min-h-11 items-center gap-2 border border-line-strong bg-bg/80 px-3 text-xs font-medium text-fg transition-colors hover:border-accent hover:text-accent'
 
-/** Interactive 3D car. Drag or swipe to orbit, scroll or pinch to zoom; reset and full-screen buttons included. */
-export function CarViewer({ build, view, onReset, backdrop = backdrops[0] }: { build: Build; view: CameraView; onReset?: () => void; backdrop?: Backdrop }) {
+/**
+ * Interactive 3D car. Drag or swipe to orbit, scroll or pinch to zoom; reset and full-screen buttons included.
+ * With `car`, the headlights, doors and hood follow it (the studio's vehicle controls).
+ */
+export function CarViewer({ build, view, onReset, backdrop = backdrops[0], car }: { build: Build; view: CameraView | null; onReset?: () => void; backdrop?: Backdrop; car?: CarState }) {
   const host = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const scene = useRef<Scene | null>(null)
@@ -19,19 +22,30 @@ export function CarViewer({ build, view, onReset, backdrop = backdrops[0] }: { b
   const noWebgl = status === 'no-webgl'
   useEffect(() => {
     if (noWebgl) return
-    const s = buildScene(canvas.current!, host.current!, setStatus, setProgress)
+    const s = buildScene(canvas.current!, host.current!, setStatus, setProgress, { parts: !!car })
     scene.current = s
     return () => { scene.current = null; s.dispose() }
+    // Only whether there are controls matters here, not their state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [noWebgl])
 
   useEffect(() => { scene.current?.apply(build) }, [build])
   useEffect(() => { scene.current?.setBackdrop(backdrop) }, [backdrop, noWebgl])
+  // Only what changed is passed on: opening a part may bring the camera round, so other controls must not.
+  const was = useRef<CarState | null>(null)
+  useEffect(() => {
+    const s = scene.current
+    if (!s || !car) return
+    if (was.current?.headlights !== car.headlights) s.setLights(car.headlights)
+    for (const p of Object.keys(carParts) as CarPart[]) if ((was.current?.[p] ?? false) !== car[p]) s.setPart(p, car[p])
+    was.current = car
+  }, [car, noWebgl])
 
   const first = useRef(true)
   useEffect(() => {
     // The scene opens on the front view, so the first run only moves the camera if a step asked for another one.
     if (first.current) { first.current = false; if (view === 'front') return }
-    scene.current?.goTo(view)
+    if (view) scene.current?.goTo(view)
   }, [view])
 
   useEffect(() => {
