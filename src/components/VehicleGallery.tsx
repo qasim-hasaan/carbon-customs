@@ -54,15 +54,6 @@ export function VehicleGallery({ vehicle }: { vehicle: Vehicle }) {
         <p className="min-w-10 pt-1 text-right text-xs text-muted tabular-nums" aria-live="polite">{i + 1} / {count}</p>
         </div>
       )}
-      {photo.credit && (
-        <figcaption className="mt-3 text-xs leading-relaxed text-muted">
-          Representative photo of the model, not the listed vehicle.{' '}
-          <a href={photo.credit.sourceUrl} target="_blank" rel="noreferrer" className="underline hover:text-fg">{photo.credit.title}</a>
-          {' '}by {photo.credit.author},{' '}
-          <a href={photo.credit.licenseUrl} target="_blank" rel="noreferrer" className="underline hover:text-fg">{photo.credit.license}</a>
-          , via Wikimedia Commons. Cropped and color-graded.
-        </figcaption>
-      )}
 
       <dialog ref={dialog} aria-label={`${title} photos, full screen`} onKeyDown={onKey}
         className="m-0 size-full max-h-none max-w-none bg-bg/95 p-0 text-fg backdrop:bg-bg/90">

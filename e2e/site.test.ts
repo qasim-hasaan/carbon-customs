@@ -120,6 +120,18 @@ test('deep links scroll to their section on lazy pages', async () => {
   }
 })
 
+test('pages carry no photo captions or credit lines', async () => {
+  // Credits live on /credits; the legal pages may name photos when they explain the site.
+  const banned = [/Representative photo/i, /Illustrative/i, /Photo: /, /Concept render/i, /Concept profiles/i, /not the concept facility/i]
+  for (const path of routes.filter((p) => !['/credits', '/privacy', '/terms', '/policies'].includes(p))) {
+    const { page } = await open(path)
+    await page.waitForLoadState('networkidle')
+    const text = await page.evaluate(() => document.body.innerText)
+    for (const re of banned) assert.doesNotMatch(text, re, `${path} still says ${re}`)
+    await page.context().close()
+  }
+})
+
 test('navigation moves focus to the new page and updates the title', async () => {
   const { page } = await open('/')
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Workshop' }).click()

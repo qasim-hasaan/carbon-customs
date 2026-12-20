@@ -49,7 +49,6 @@ export function Footer() {
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-xs">Concept profiles, not live accounts.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to="/custom-build" className="btn btn-primary">Start your build <ArrowRight className="size-4" aria-hidden /></Link>
             <Link to="/book" className="btn btn-secondary">Book a service</Link>
@@ -66,7 +65,7 @@ export function Footer() {
       <div className="border-t border-line">
         <div className="container-page flex flex-col gap-2 py-6 text-xs leading-relaxed text-muted lg:flex-row lg:justify-between lg:gap-8">
           <p>© {year} {siteConfig.name}. Concept website.</p>
-          <p className="lg:max-w-2xl lg:text-right">{siteConfig.conceptNotice} Vehicle photos are representative; sources are on the <Link to="/credits" className="text-link">image credits</Link> page. Makes and models are trademarks of their owners.</p>
+          <p className="lg:max-w-2xl lg:text-right">{siteConfig.conceptNotice} Photos show each model, not the listed car. <Link to="/credits" className="text-link">Image credits</Link>. Makes and models are trademarks of their owners.</p>
         </div>
       </div>
     </footer>

@@ -9,7 +9,7 @@ import { Seo } from '../components/Seo'
 import { SmartImage } from '../components/SmartImage'
 import { LoadError, Loading } from '../components/StatusMessage'
 import { VehicleImage } from '../components/VehicleImage'
-import { carModel, films, images, paintRenders, serviceImages, type SiteImage } from '../config/images'
+import { carModel, films, images, paintRenders, serviceImages } from '../config/images'
 import { Film } from '../components/Film'
 import { companyIntro, values } from '../content/company'
 import { serviceTracks } from '../content/serviceTracks'
@@ -145,7 +145,6 @@ function Manifesto() {
             {/* Crop toward the right so the 4:3 frame keeps the whole sign. */}
             <SmartImage src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 1024px) 46vw, 100vw" alt={photo.alt} width={photo.width} height={photo.height} className="settle-in size-full object-cover object-[75%_50%]" />
           </div>
-          <figcaption className="label mt-3 flex justify-between gap-4 text-muted"><span>Showroom and workshop floor</span><span>Concept render</span></figcaption>
         </figure>
         <ol className="grid border-t border-line-strong sm:grid-cols-2 lg:col-span-12 lg:grid-cols-4">
           {values.map((v, i) => (
@@ -189,7 +188,6 @@ function ShowroomReel() {
                     <VehicleImage vehicle={v} sizes="(min-width: 1024px) 64vw, 100vw" className="size-full transition-[scale] duration-[1.4s] ease-[var(--ease)] group-hover:scale-[1.03]" />
                   </div>
                 </Link>
-                <p className="label mt-3 text-muted">Representative photo of the model</p>
               </div>
               <div key={v.id} aria-live="polite" className="swap-in flex flex-col lg:col-span-4">
                 <div className="flex items-center justify-between">
@@ -321,7 +319,6 @@ function ServiceIndex() {
   const [active, setActive] = useState<string | null>(null)
   const list = services.data ?? []
   const current = list.find((s) => s.id === active) ?? list[0]
-  const photo = current && serviceImages[current.id]
 
   return (
     <section aria-labelledby="services-title" className="section">
@@ -373,7 +370,6 @@ function ServiceIndex() {
                     <Link to={`/book?${new URLSearchParams({ service: current.id })}`} className="mt-4 inline-flex min-h-11 items-center gap-2 font-display text-lg font-semibold uppercase tracking-[0.06em] text-fg hover:text-accent">
                       Book {current.name.toLowerCase()} <ArrowRight className="size-4" aria-hidden />
                     </Link>
-                    {photo && <p className="label mt-2 text-muted">Photo: {photo.credit.author}, {photo.credit.license}</p>}
                   </div>
                 </div>
               </aside>
@@ -385,15 +381,7 @@ function ServiceIndex() {
   )
 }
 
-const tour: { image: SiteImage; caption: string; className: string; sizes: string }[] = [
-  { image: images.areaShowroom, caption: 'Showroom floor', className: 'md:col-span-8 aspect-[16/9]', sizes: '(min-width: 768px) 77vw, 120vw' },
-  { image: images.areaService, caption: 'Service bays', className: 'md:col-span-4 md:mt-24 aspect-[4/3]', sizes: '(min-width: 768px) 52vw, 160vw' },
-  { image: images.workshopBays, caption: 'Lifts and tool stations', className: 'md:col-span-4 md:col-start-2 aspect-[4/3]', sizes: '(min-width: 768px) 40vw, 120vw' },
-  { image: images.areaCustomization, caption: 'Wrap and protection studio', className: 'md:col-span-6 md:col-start-7 md:row-span-2 md:mt-10 aspect-[16/10]', sizes: '(min-width: 768px) 64vw, 135vw' },
-  { image: images.areaParts, caption: 'Parts and wheels', className: 'md:col-span-5 md:col-start-1 md:row-start-3 aspect-[16/9]', sizes: '(min-width: 768px) 48vw, 120vw' },
-]
-
-/** Chapter 06. The building, as an asymmetric photo essay. */
+/** Chapter 07. The work itself, in three short films. */
 function Inside() {
   return (
     <section aria-labelledby="inside-title" className="section border-t border-line">
@@ -416,24 +404,9 @@ function Inside() {
           {[films.polish, films.ceramic, films.engine].map((f, i) => (
             <li key={f.src} data-reveal="image" style={stagger(i)}>
               <Film film={f} frameClassName="aspect-video md:aspect-[4/5]" />
-              <p className="label mt-3 flex gap-3 text-muted"><span className="text-accent">{pad(i + 1)}</span>{f.caption}</p>
             </li>
           ))}
         </ul>
-        <div className="mt-24 grid gap-x-6 gap-y-10 md:grid-cols-12">
-          {tour.map((t, i) => (
-            <figure key={t.caption} className={t.className.replace(/aspect-\S+/, '')} data-reveal="image" style={stagger(i % 2)}>
-              <div className={`relative overflow-hidden bg-surface ${t.className.match(/aspect-\S+/)![0]}`}>
-                {/* Oversized and drifting at its own rate, so the collage gains depth as it scrolls. */}
-                <div data-parallax={[0.06, 0.1, 0.05, 0.08, 0.07][i % 5]} className="absolute inset-x-0 -top-[10%] h-[120%]">
-                  <img src={t.image.src} srcSet={t.image.srcSet} sizes={t.sizes} alt={t.image.alt} width={t.image.width} height={t.image.height} loading="lazy" decoding="async" style={{ objectPosition: t.image.position }} className="settle-in size-full object-cover" />
-                </div>
-              </div>
-              <figcaption className="label mt-3 flex gap-3 text-muted"><span className="text-accent">{pad(i + 1)}</span>{t.caption}</figcaption>
-            </figure>
-          ))}
-        </div>
-        <p className="label mt-10 text-muted">Illustrative images and stock footage, not the concept facility itself.</p>
       </div>
     </section>
   )

@@ -11,7 +11,7 @@ export const siteConfig = {
   siteUrl: 'https://carbon-customs-iota.vercel.app',
   tagline: 'Premium vehicles, performance engineering and custom builds for cars and motorcycles.',
   /** Shown site-wide so the concept is never mistaken for a trading business. */
-  conceptNotice: 'Carbon Customs is a fictional concept business. Vehicles, people, prices and policies on this site are for demonstration only.',
+  conceptNotice: 'Carbon Customs is a concept business: its vehicles, people, prices and policies are for demonstration only.',
   /** Under every form: the forms work, but the business does not exist. */
   formNotice: 'Carbon Customs is a concept business: what you send is stored for the site\'s operator to read, but no real sale, booking or work follows.',
   established: 2011,

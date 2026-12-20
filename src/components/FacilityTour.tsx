@@ -53,7 +53,6 @@ export function FacilityTour() {
             </div>
           </div>
         </div>
-        <p className="label mt-8 text-muted">Illustrative photos of real showrooms and workshops, not the concept facility. Sources on the <Link to="/credits#facility" className="text-link">credits page</Link>.</p>
       </div>
     </section>
   )

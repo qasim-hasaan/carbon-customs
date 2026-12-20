@@ -109,7 +109,7 @@ export default function VehicleDetails() {
           <ul className="mt-8 space-y-3 text-sm text-muted">
             {assurances.map(({ icon: Icon, text }) => <li key={text} className="flex items-center gap-3"><Icon className="size-4 shrink-0 text-accent" aria-hidden />{text}</li>)}
           </ul>
-          <p className="mt-4 text-xs text-muted">See the <Link to="/policies#vehicle-warranty" className="text-link">warranty and return policies</Link>. Photos are representative of the model.</p>
+          <p className="mt-4 text-xs text-muted">See the <Link to="/policies#vehicle-warranty" className="text-link">warranty and return policies</Link>.</p>
         </div>
       </section>
 
