@@ -44,20 +44,20 @@
   {
    "kind": "vehicle",
    "out": "vehicles/ferrari-488-gtb-2019-1",
-   "source": "File:Ferrari 488 GTB at Geneva International Motor Show 2015 (Ank Kumar) 09.jpg",
+   "source": "File:Ferrari 488 GTB.jpg",
    "usage": "vehicle card, gallery and lightbox (front three-quarter)"
   },
   {
    "kind": "vehicle",
    "out": "vehicles/ferrari-488-gtb-2019-2",
-   "source": "File:Ferrari 488 GTB at Geneva International Motor Show 2015 (Ank Kumar) 10.jpg",
+   "source": "File:2017 Ferrari 488 GTB Automatic 3.9 Rear.jpg",
    "usage": "vehicle card, gallery and lightbox (rear three-quarter)"
   },
   {
    "kind": "vehicle",
    "out": "vehicles/ferrari-488-gtb-2019-3",
-   "source": "File:Ferrari 488 GTB at Geneva International Motor Show 2015 (Ank Kumar, Infosys) 04.jpg",
-   "usage": "vehicle card, gallery and lightbox (side profile)"
+   "source": "File:Ferrari 488 GTB (17134610179).jpg",
+   "usage": "vehicle card, gallery and lightbox (front three-quarter, on the stand)"
   },
   {
    "kind": "vehicle",
@@ -98,25 +98,14 @@
   {
    "kind": "vehicle",
    "out": "vehicles/mclaren-720s-2020-1",
-   "source": "File:2017-03-07 Geneva Motor Show 1135.JPG",
+   "focus": [0.36, 0.5 ],
+   "source": "File:McLaren 720S IMG 0933.jpg",
    "usage": "vehicle card, gallery and lightbox (front three-quarter)"
   },
   {
    "kind": "vehicle",
    "out": "vehicles/mclaren-720s-2020-2",
-   "source": "File:2017-03-07 Geneva Motor Show 1144.JPG",
-   "usage": "vehicle card, gallery and lightbox (dihedral doors open)"
-  },
-  {
-   "kind": "vehicle",
-   "out": "vehicles/mclaren-720s-2020-3",
-   "source": "File:2017-03-07 Geneva Motor Show 1142.JPG",
-   "usage": "vehicle card, gallery and lightbox (cabin)"
-  },
-  {
-   "kind": "vehicle",
-   "out": "vehicles/mclaren-720s-2020-4",
-   "source": "File:2017-03-07 Geneva Motor Show 1138.JPG",
+   "source": "File:McLaren 720S, IAA 2017, (1Y7A3406).jpg",
    "usage": "vehicle card, gallery and lightbox (rear three-quarter)"
   },
   {
@@ -181,14 +170,8 @@
   },
   {
    "kind": "vehicle",
-   "out": "vehicles/porsche-cayenne-turbo-gt-2023-2",
-   "source": "File:Porsche Cayenne Turbo GT.jpg",
-   "usage": "vehicle card, gallery and lightbox (front three-quarter, outdoors)"
-  },
-  {
-   "kind": "vehicle",
    "out": "vehicles/audi-rs7-sportback-2022-1",
-   "source": "File:Audi RS7 Sportback (48781449811).jpg",
+   "source": "File:Audi RS7 C8 at IAA 2019 IMG 0307.jpg",
    "usage": "vehicle card, gallery and lightbox (front three-quarter)"
   },
   {
@@ -242,7 +225,7 @@
   {
    "kind": "service",
    "out": "services/exhaust",
-   "source": "File:2017 Bentley Continental Supersports in Extreme Silver, rear left.jpg",
+   "source": "File:Diffuser on BMW M4.jpg",
    "usage": "service row, homepage service index, menu"
   },
   {
@@ -265,15 +248,6 @@
   },
   {
    "kind": "service",
-   "out": "services/carbon-fiber-portrait",
-   "source": "File:McLaren 720S GT3X.jpg",
-   "aspect": "4:5",
-   "focus": [0.36, 0.5 ],
-   "widths": [640, 960, 1280, 1600, 2048 ],
-   "usage": "homepage manifesto figure (4:5)"
-  },
-  {
-   "kind": "service",
    "out": "services/wrap-ppf",
    "source": "File:Установка антигравийной пленки на капот.jpg",
    "usage": "service row, homepage service index, menu"
@@ -293,13 +267,13 @@
   {
    "kind": "facility",
    "out": "facility/service-bays",
-   "source": "File:Kuntner-Hintergraeber-PKW-Werkstatt.jpg",
+   "source": "File:Porsche (28314981829).jpg",
    "usage": "areaService: /workshop hero, facility tour, homepage collage, menu"
   },
   {
    "kind": "facility",
    "out": "facility/workshop-floor",
-   "source": "File:CarService.JPG",
+   "source": "File:Canepa workshop Scotts Valley Porsche 959s 911s Lamborghini Countach Jaguar XJ220 dllu.jpg",
    "usage": "workshopBays: /workshop, homepage collage",
    "aspect": "4:3",
    "widths": [960, 1440, 1920, 2560 ]
@@ -307,13 +281,13 @@
   {
    "kind": "facility",
    "out": "facility/wrap-studio",
-   "source": "File:Automechanika 2026, Frankfurt (20260908-P1050159).jpg",
+   "source": "File:Rebirth (Unsplash).jpg",
    "usage": "areaCustomization: /services hero, facility tour, homepage collage"
   },
   {
    "kind": "facility",
    "out": "facility/wheel-store",
-   "source": "File:Roues de voitures en vente.jpg",
+   "source": "File:Alloy wheels at the Huawei Flagship Store in Wangfujing.jpg",
    "usage": "areaParts: facility tour, homepage collage"
   },
   {

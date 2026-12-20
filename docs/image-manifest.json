@@ -131,18 +131,18 @@
   ],
   "zoom": 1,
   "usage": "vehicle card, gallery and lightbox (front three-quarter)",
-  "source": "https://commons.wikimedia.org/wiki/File:Ferrari_488_GTB_at_Geneva_International_Motor_Show_2015_(Ank_Kumar)_09.jpg",
-  "original": "4223x2815",
-  "downloaded": "4223x2815",
+  "source": "https://commons.wikimedia.org/wiki/File:Ferrari_488_GTB.jpg",
+  "original": "5293x3970",
+  "downloaded": "3840x2880",
   "crop": {
    "left": 0,
-   "top": 88,
-   "width": 4223,
-   "height": 2639
+   "top": 240,
+   "width": 3840,
+   "height": 2400
   },
-  "author": "Ank kumar",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  "author": "emperornie",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
  },
  {
   "file": "/images/vehicles/ferrari-488-gtb-2019-2-{w}.webp",
@@ -160,16 +160,16 @@
   ],
   "zoom": 1,
   "usage": "vehicle card, gallery and lightbox (rear three-quarter)",
-  "source": "https://commons.wikimedia.org/wiki/File:Ferrari_488_GTB_at_Geneva_International_Motor_Show_2015_(Ank_Kumar)_10.jpg",
-  "original": "3880x2587",
-  "downloaded": "3880x2587",
+  "source": "https://commons.wikimedia.org/wiki/File:2017_Ferrari_488_GTB_Automatic_3.9_Rear.jpg",
+  "original": "5125x2912",
+  "downloaded": "3840x2182",
   "crop": {
-   "left": 0,
-   "top": 81,
-   "width": 3880,
-   "height": 2425
+   "left": 174,
+   "top": 0,
+   "width": 3491,
+   "height": 2182
   },
-  "author": "Ank kumar",
+  "author": "Vauxford",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
  },
@@ -188,19 +188,19 @@
    0.5
   ],
   "zoom": 1,
-  "usage": "vehicle card, gallery and lightbox (side profile)",
-  "source": "https://commons.wikimedia.org/wiki/File:Ferrari_488_GTB_at_Geneva_International_Motor_Show_2015_(Ank_Kumar,_Infosys)_04.jpg",
-  "original": "5118x3412",
-  "downloaded": "5118x3412",
+  "usage": "vehicle card, gallery and lightbox (front three-quarter, on the stand)",
+  "source": "https://commons.wikimedia.org/wiki/File:Ferrari_488_GTB_(17134610179).jpg",
+  "original": "6689x4655",
+  "downloaded": "3840x2672",
   "crop": {
    "left": 0,
-   "top": 107,
-   "width": 5118,
-   "height": 3199
+   "top": 136,
+   "width": 3840,
+   "height": 2400
   },
-  "author": "Ank Kumar",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  "author": "emperornie",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
  },
  {
   "file": "/images/vehicles/lamborghini-huracan-evo-2021-1-{w}.webp",
@@ -387,23 +387,23 @@
   ],
   "aspect": "16:10",
   "focus": [
-   0.5,
+   0.36,
    0.5
   ],
   "zoom": 1,
   "usage": "vehicle card, gallery and lightbox (front three-quarter)",
-  "source": "https://commons.wikimedia.org/wiki/File:2017-03-07_Geneva_Motor_Show_1135.JPG",
-  "original": "5472x3648",
-  "downloaded": "3840x2560",
+  "source": "https://commons.wikimedia.org/wiki/File:McLaren_720S_IMG_0933.jpg",
+  "original": "4729x2429",
+  "downloaded": "3840x1972",
   "crop": {
    "left": 0,
-   "top": 80,
-   "width": 3840,
-   "height": 2400
+   "top": 0,
+   "width": 3155,
+   "height": 1972
   },
-  "author": "Norbert Aepli, Switzerland (User:Noebu)",
-  "license": "CC BY 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+  "author": "Alexander Migl",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
  },
  {
   "file": "/images/vehicles/mclaren-720s-2020-2-{w}.webp",
@@ -420,77 +420,19 @@
    0.5
   ],
   "zoom": 1,
-  "usage": "vehicle card, gallery and lightbox (dihedral doors open)",
-  "source": "https://commons.wikimedia.org/wiki/File:2017-03-07_Geneva_Motor_Show_1144.JPG",
-  "original": "5472x3648",
-  "downloaded": "3840x2560",
-  "crop": {
-   "left": 0,
-   "top": 80,
-   "width": 3840,
-   "height": 2400
-  },
-  "author": "Norbert Aepli, Switzerland (User:Noebu)",
-  "license": "CC BY 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
- },
- {
-  "file": "/images/vehicles/mclaren-720s-2020-3-{w}.webp",
-  "widths": [
-   640,
-   960,
-   1280,
-   1920,
-   2560
-  ],
-  "aspect": "16:10",
-  "focus": [
-   0.5,
-   0.5
-  ],
-  "zoom": 1,
-  "usage": "vehicle card, gallery and lightbox (cabin)",
-  "source": "https://commons.wikimedia.org/wiki/File:2017-03-07_Geneva_Motor_Show_1142.JPG",
-  "original": "5472x3648",
-  "downloaded": "3840x2560",
-  "crop": {
-   "left": 0,
-   "top": 80,
-   "width": 3840,
-   "height": 2400
-  },
-  "author": "Norbert Aepli, Switzerland (User:Noebu)",
-  "license": "CC BY 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
- },
- {
-  "file": "/images/vehicles/mclaren-720s-2020-4-{w}.webp",
-  "widths": [
-   640,
-   960,
-   1280,
-   1920,
-   2560
-  ],
-  "aspect": "16:10",
-  "focus": [
-   0.5,
-   0.5
-  ],
-  "zoom": 1,
   "usage": "vehicle card, gallery and lightbox (rear three-quarter)",
-  "source": "https://commons.wikimedia.org/wiki/File:2017-03-07_Geneva_Motor_Show_1138.JPG",
-  "original": "5472x3648",
-  "downloaded": "3840x2560",
+  "source": "https://commons.wikimedia.org/wiki/File:McLaren_720S,_IAA_2017,_(1Y7A3406).jpg",
+  "original": "5169x2908",
+  "downloaded": "3840x2160",
   "crop": {
-   "left": 0,
-   "top": 80,
-   "width": 3840,
-   "height": 2400
+   "left": 192,
+   "top": 0,
+   "width": 3456,
+   "height": 2160
   },
-  "author": "Norbert Aepli, Switzerland (User:Noebu)",
-  "license": "CC BY 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+  "author": "Matti Blume",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
  },
  {
   "file": "/images/vehicles/mercedes-amg-e63-s-2021-1-{w}.webp",
@@ -783,7 +725,7 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
  },
  {
-  "file": "/images/vehicles/porsche-cayenne-turbo-gt-2023-2-{w}.webp",
+  "file": "/images/vehicles/audi-rs7-sportback-2022-1-{w}.webp",
   "widths": [
    640,
    960,
@@ -797,47 +739,19 @@
    0.5
   ],
   "zoom": 1,
-  "usage": "vehicle card, gallery and lightbox (front three-quarter, outdoors)",
-  "source": "https://commons.wikimedia.org/wiki/File:Porsche_Cayenne_Turbo_GT.jpg",
-  "original": "6155x4273",
-  "downloaded": "3840x2666",
+  "usage": "vehicle card, gallery and lightbox (front three-quarter)",
+  "source": "https://commons.wikimedia.org/wiki/File:Audi_RS7_C8_at_IAA_2019_IMG_0307.jpg",
+  "original": "4046x2686",
+  "downloaded": "3840x2549",
   "crop": {
    "left": 0,
-   "top": 133,
+   "top": 75,
    "width": 3840,
    "height": 2400
   },
-  "author": "MrWalkr",
+  "author": "Alexander Migl",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
- },
- {
-  "file": "/images/vehicles/audi-rs7-sportback-2022-1-{w}.webp",
-  "widths": [
-   640,
-   960,
-   1280,
-   1920
-  ],
-  "aspect": "16:10",
-  "focus": [
-   0.5,
-   0.5
-  ],
-  "zoom": 1,
-  "usage": "vehicle card, gallery and lightbox (front three-quarter)",
-  "source": "https://commons.wikimedia.org/wiki/File:Audi_RS7_Sportback_(48781449811).jpg",
-  "original": "2047x1399",
-  "downloaded": "2047x1399",
-  "crop": {
-   "left": 0,
-   "top": 60,
-   "width": 2047,
-   "height": 1279
-  },
-  "author": "Rutger van der Maar from Leiden, The Netherlands",
-  "license": "CC BY 2.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
  },
  {
   "file": "/images/vehicles/ducati-panigale-v4-s-2025-1-{w}.webp",
@@ -1084,18 +998,18 @@
   ],
   "zoom": 1,
   "usage": "service row, homepage service index, menu",
-  "source": "https://commons.wikimedia.org/wiki/File:2017_Bentley_Continental_Supersports_in_Extreme_Silver,_rear_left.jpg",
-  "original": "5296x3297",
-  "downloaded": "3840x2391",
+  "source": "https://commons.wikimedia.org/wiki/File:Diffuser_on_BMW_M4.jpg",
+  "original": "2888x1926",
+  "downloaded": "2888x1926",
   "crop": {
-   "left": 7,
-   "top": 0,
-   "width": 3826,
-   "height": 2391
+   "left": 0,
+   "top": 61,
+   "width": 2888,
+   "height": 1805
   },
-  "author": "Mr.choppers",
-  "license": "CC BY-SA 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  "author": "Duboyong",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
  },
  {
   "file": "/images/services/suspension-brakes-{w}.webp",
@@ -1179,35 +1093,6 @@
    "top": 178,
    "width": 3840,
    "height": 2400
-  },
-  "author": "Calreyn88",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
- },
- {
-  "file": "/images/services/carbon-fiber-portrait-{w}.webp",
-  "widths": [
-   640,
-   960,
-   1280,
-   1600,
-   2048
-  ],
-  "aspect": "4:5",
-  "focus": [
-   0.36,
-   0.5
-  ],
-  "zoom": 1,
-  "usage": "homepage manifesto figure (4:5)",
-  "source": "https://commons.wikimedia.org/wiki/File:McLaren_720S_GT3X.jpg",
-  "original": "15626x11216",
-  "downloaded": "3840x2756",
-  "crop": {
-   "left": 280,
-   "top": 0,
-   "width": 2205,
-   "height": 2756
   },
   "author": "Calreyn88",
   "license": "CC BY-SA 4.0",
@@ -1307,7 +1192,7 @@
    1440,
    1920,
    2560,
-   3200
+   3000
   ],
   "aspect": "16:9",
   "focus": [
@@ -1316,18 +1201,18 @@
   ],
   "zoom": 1,
   "usage": "areaService: /workshop hero, facility tour, homepage collage, menu",
-  "source": "https://commons.wikimedia.org/wiki/File:Kuntner-Hintergraeber-PKW-Werkstatt.jpg",
-  "original": "4032x3024",
-  "downloaded": "3840x2880",
+  "source": "https://commons.wikimedia.org/wiki/File:Porsche_(28314981829).jpg",
+  "original": "3000x2000",
+  "downloaded": "3000x2000",
   "crop": {
    "left": 0,
-   "top": 360,
-   "width": 3840,
-   "height": 2160
+   "top": 156,
+   "width": 3000,
+   "height": 1688
   },
-  "author": "MatthiasK 1412",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  "author": "Alexandre Prévot from Nancy, France",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
  },
  {
   "file": "/images/facility/workshop-floor-{w}.webp",
@@ -1344,18 +1229,18 @@
   ],
   "zoom": 1,
   "usage": "workshopBays: /workshop, homepage collage",
-  "source": "https://commons.wikimedia.org/wiki/File:CarService.JPG",
-  "original": "4752x3168",
-  "downloaded": "3840x2560",
+  "source": "https://commons.wikimedia.org/wiki/File:Canepa_workshop_Scotts_Valley_Porsche_959s_911s_Lamborghini_Countach_Jaguar_XJ220_dllu.jpg",
+  "original": "11216x5608",
+  "downloaded": "3840x1920",
   "crop": {
-   "left": 213,
+   "left": 640,
    "top": 0,
-   "width": 3413,
-   "height": 2560
+   "width": 2560,
+   "height": 1920
   },
-  "author": "Mouleesha",
-  "license": "CC BY-SA 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  "author": "Daniel Lu (User:dllu)",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
  },
  {
   "file": "/images/facility/wrap-studio-{w}.webp",
@@ -1373,18 +1258,18 @@
   ],
   "zoom": 1,
   "usage": "areaCustomization: /services hero, facility tour, homepage collage",
-  "source": "https://commons.wikimedia.org/wiki/File:Automechanika_2026,_Frankfurt_(20260908-P1050159).jpg",
-  "original": "4592x3448",
-  "downloaded": "3840x2883",
+  "source": "https://commons.wikimedia.org/wiki/File:Rebirth_(Unsplash).jpg",
+  "original": "5385x3590",
+  "downloaded": "3840x2560",
   "crop": {
    "left": 0,
-   "top": 362,
+   "top": 200,
    "width": 3840,
    "height": 2160
   },
-  "author": "Matti Blume",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en"
+  "author": "Michael Mroczek mroczekm",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
  },
  {
   "file": "/images/facility/wheel-store-{w}.webp",
@@ -1402,8 +1287,8 @@
   ],
   "zoom": 1,
   "usage": "areaParts: facility tour, homepage collage",
-  "source": "https://commons.wikimedia.org/wiki/File:Roues_de_voitures_en_vente.jpg",
-  "original": "4500x3000",
+  "source": "https://commons.wikimedia.org/wiki/File:Alloy_wheels_at_the_Huawei_Flagship_Store_in_Wangfujing.jpg",
+  "original": "6000x4000",
   "downloaded": "3840x2560",
   "crop": {
    "left": 0,
@@ -1411,7 +1296,7 @@
    "width": 3840,
    "height": 2160
   },
-  "author": "Happiraphael",
+  "author": "Benlisquare",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
  },

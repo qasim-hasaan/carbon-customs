@@ -164,28 +164,6 @@
   "width": 2560,
   "height": 1600
  },
- "vehicles/mclaren-720s-2020-3": {
-  "widths": [
-   640,
-   960,
-   1280,
-   1920,
-   2560
-  ],
-  "width": 2560,
-  "height": 1600
- },
- "vehicles/mclaren-720s-2020-4": {
-  "widths": [
-   640,
-   960,
-   1280,
-   1920,
-   2560
-  ],
-  "width": 2560,
-  "height": 1600
- },
  "vehicles/mercedes-amg-e63-s-2021-1": {
   "widths": [
    640,
@@ -296,7 +274,7 @@
   "width": 2560,
   "height": 1600
  },
- "vehicles/porsche-cayenne-turbo-gt-2023-2": {
+ "vehicles/audi-rs7-sportback-2022-1": {
   "widths": [
    640,
    960,
@@ -306,16 +284,6 @@
   ],
   "width": 2560,
   "height": 1600
- },
- "vehicles/audi-rs7-sportback-2022-1": {
-  "widths": [
-   640,
-   960,
-   1280,
-   1920
-  ],
-  "width": 1920,
-  "height": 1200
  },
  "vehicles/ducati-panigale-v4-s-2025-1": {
   "widths": [
@@ -446,17 +414,6 @@
   "width": 2560,
   "height": 1600
  },
- "services/carbon-fiber-portrait": {
-  "widths": [
-   640,
-   960,
-   1280,
-   1600,
-   2048
-  ],
-  "width": 2048,
-  "height": 2560
- },
  "services/wrap-ppf": {
   "widths": [
    640,
@@ -496,10 +453,10 @@
    1440,
    1920,
    2560,
-   3200
+   3000
   ],
-  "width": 3200,
-  "height": 1800
+  "width": 3000,
+  "height": 1688
  },
  "facility/workshop-floor": {
   "widths": [

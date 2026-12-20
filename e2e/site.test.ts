@@ -160,6 +160,20 @@ test('book: each service line ends in one period', async () => {
   await page.context().close()
 })
 
+test('credits: every external photo names its author, source and license', async () => {
+  const { page } = await open('/credits')
+  for (const id of ['vehicles', 'services', 'facility']) {
+    const items = page.locator(`#${id} li`)
+    await items.first().waitFor()
+    for (const li of await items.all()) {
+      const text = (await li.innerText()).replace(/\s+/g, ' ')
+      assert.match(text, / by \S.*, (CC|Public domain)/, text)
+      assert.ok(await li.locator('a[href^="https://"]').count() >= 1, `no source link: ${text}`)
+    }
+  }
+  await page.context().close()
+})
+
 test('pages carry no photo captions or credit lines', async () => {
   // Credits live on /credits; the legal pages may name photos when they explain the site.
   const banned = [/Representative photo/i, /Illustrative/i, /Photo: /, /Concept render/i, /Concept profiles/i, /not the concept facility/i]
