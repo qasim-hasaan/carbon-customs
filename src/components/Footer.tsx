@@ -8,14 +8,22 @@ import { SocialIcon } from './SocialIcon'
 
 const year = new Date().getFullYear()
 
-/** Closing credits: actions, the directory, visit details, then the full-width wordmark. */
+/** Closing credits: the full-width wordmark, then the directory, visit details and actions. */
 export function Footer() {
   const { contact } = siteConfig
   // Opening hours follow the workshop settings in the admin; the static copy shows until they load.
   const hours = useAsync(getSiteContent, []).data?.hours ?? siteConfig.hours
   return (
     <footer className="overflow-clip border-t border-line bg-surface">
-      <div className="container-page grid gap-x-8 gap-y-14 pb-12 pt-16 md:grid-cols-12 md:pt-20">
+      <div className="container-page pt-16 md:pt-20">
+        <div className="border-b border-line pb-8 md:pb-12" data-reveal="mask">
+          <p aria-hidden className="display line select-none whitespace-nowrap text-center text-[13.4vw] leading-[0.8] text-fg 2xl:text-[12.4rem]">
+            <span>Carbon<span className="text-accent">/</span>Customs</span>
+          </p>
+        </div>
+      </div>
+
+      <div className="container-page grid gap-x-8 gap-y-14 pb-16 pt-12 md:grid-cols-12 md:pb-20 md:pt-16">
         <FooterCol title="Explore" className="md:col-span-3">
           {navLinks.map((l) => (
             <li key={l.to}><Link className="link-line hover:text-fg" to={l.to}>{l.label}</Link></li>
@@ -54,12 +62,6 @@ export function Footer() {
             <Link to="/book" className="btn btn-secondary">Book a service</Link>
           </div>
         </div>
-      </div>
-
-      <div className="container-page" data-reveal="mask">
-        <p aria-hidden className="display line select-none whitespace-nowrap text-center text-[13.4vw] leading-[0.8] text-fg 2xl:text-[12.4rem]">
-          <span>Carbon<span className="text-accent">/</span>Customs</span>
-        </p>
       </div>
 
       <div className="border-t border-line">
