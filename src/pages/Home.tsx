@@ -92,8 +92,7 @@ function Hero() {
       <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_45%_at_50%_78%,#1f2022_0%,#0d0d0e_55%,#080808_100%)]" />
       <div aria-hidden className="absolute inset-x-0 top-[71%] -z-10 h-px bg-gradient-to-r from-transparent via-line-strong to-transparent md:top-[73%]" />
 
-      <div className="container-page flex justify-between pt-2 md:pt-4">
-        <p data-hero="meta" className="label text-muted">Showroom <span className="text-accent">/</span> Workshop <span className="text-accent">/</span> Studio</p>
+      <div className="container-page flex justify-end pt-2 md:pt-4">
         <p data-hero="meta" className="label text-muted max-sm:hidden">Tempe, Arizona <span className="text-line-strong">·</span> Est. 2011</p>
       </div>
 
