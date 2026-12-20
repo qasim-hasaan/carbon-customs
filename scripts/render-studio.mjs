@@ -41,13 +41,13 @@ async function lights(offUrl, onUrl) {
   const hot = Buffer.alloc(W * H)
   for (let i = 0; i < W * H; i++) {
     const k = i * 4, lum = 0.2126 * on[k] + 0.7152 * on[k + 1] + 0.0722 * on[k + 2]
-    if (solid[i] && lum > 190) hot[i] = Math.min(255, (lum - 190) * 4)
+    if (solid[i] && lum > 170) hot[i] = Math.min(255, (lum - 170) * 4)
   }
-  const [near, far] = await Promise.all([W * 0.003, W * 0.012].map((r) => mono(hot).blur(r).extractChannel(0).raw().toBuffer()))
+  const [near, far] = await Promise.all([W * 0.003, W * 0.014].map((r) => mono(hot).blur(r).extractChannel(0).raw().toBuffer()))
   let x0 = W, y0 = H, x1 = 0, y1 = 0
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, k = i * 4
-    const lamp = (on[k + 3] / 255) * (mask[i] / 255), glow = Math.min(1, (near[i] * 2.2 + far[i] * 3) / 255)
+    const lamp = (on[k + 3] / 255) * (mask[i] / 255), glow = Math.min(1, (near[i] * 4 + far[i] * 6) / 255)
     const a = glow + lamp * (1 - glow)
     if (a > 0) for (const [c, v] of [[0, 255], [1, 244], [2, 228]]) on[k + c] = Math.round((v * glow + on[k + c] * lamp * (1 - glow)) / a)
     on[k + 3] = Math.round(a * 255)

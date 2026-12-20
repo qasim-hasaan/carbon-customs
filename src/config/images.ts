@@ -44,7 +44,7 @@ export const credit = (title: string, author: string, license: string, licenseUr
  * Renders of the 3D model (hero, paint swatches, posters) keep their file names when re-rendered, and /images is
  * cached for a day and served stale for a week after, so their URLs carry this version: bump it with every re-render.
  */
-const RENDERS = '2'
+const RENDERS = '3'
 /** src and srcSet of a render saved as `<base>-<width>.webp`. */
 const renders = (base: string, widths: number[], src: number) => ({
   src: `${base}-${src}.webp?v=${RENDERS}`,
@@ -57,7 +57,7 @@ const renders = (base: string, widths: number[], src: number) => ({
  */
 export const heroLights = {
   ...renders('/images/studio/hero-car-lights', [1000, 1600, 2400, 3200], 1600),
-  rect: { left: 51.679, top: 32.926, width: 44.71, height: 32.047 },
+  rect: { left: 51.301, top: 32.926, width: 45.088, height: 32.975 },
 }
 
 export const images = {
