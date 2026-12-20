@@ -6,10 +6,9 @@ import { ChapterMark, MaskedLines } from '../components/Chapter'
 import { IntroCurtain } from '../components/IntroCurtain'
 import { MachineChapter } from '../components/MachineChapter'
 import { Seo } from '../components/Seo'
-import { SmartImage } from '../components/SmartImage'
 import { LoadError, Loading } from '../components/StatusMessage'
 import { VehicleImage } from '../components/VehicleImage'
-import { carModel, films, images, paintRenders, responsive, serviceImages, type SiteImage } from '../config/images'
+import { carModel, films, images, paintRenders, serviceImages, type SiteImage } from '../config/images'
 import { Film } from '../components/Film'
 import { companyIntro, values } from '../content/company'
 import { serviceTracks } from '../content/serviceTracks'
@@ -121,7 +120,6 @@ function Hero() {
             <Link to="/showroom" className="btn btn-primary">Explore the showroom <ArrowRight className="size-4" aria-hidden /></Link>
             <Link to="/configurator" className="btn btn-secondary">Build your vision</Link>
           </div>
-          <p className="label mt-6 text-muted">Render · {carModel.name} · live 3D configurator model</p>
         </div>
       </div>
     </section>
@@ -130,8 +128,6 @@ function Hero() {
 
 /** Chapter 02. A light editorial spread: the philosophy in four ruled rows. */
 function Manifesto() {
-  // A 4:5 crop of the same photo, so the portrait frame is not a 50% crop of the landscape file.
-  const photo = { ...serviceImages['carbon-fiber'], ...responsive('services/carbon-fiber-portrait') }
   return (
     <section aria-labelledby="manifesto-title" className="theme-paper section">
       <div className="container-page grid gap-x-10 gap-y-14 lg:grid-cols-12">
@@ -142,12 +138,6 @@ function Manifesto() {
           </h2>
           <p className="mt-10 max-w-xl text-lg leading-relaxed text-muted md:text-xl" data-reveal="up" style={stagger(3)}>{companyIntro}</p>
         </div>
-        <figure className="lg:col-span-5 lg:mt-24" data-reveal="image">
-          <div className="aspect-[4/5] overflow-hidden">
-            <SmartImage src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 1024px) 38vw, 100vw" alt={photo.alt} width={photo.width} height={photo.height} className="settle-in size-full object-cover" />
-          </div>
-          <figcaption className="label mt-3 flex justify-between gap-4 text-muted"><span>Exposed carbon bodywork</span><span>Illustrative</span></figcaption>
-        </figure>
         <ol className="grid border-t border-line-strong sm:grid-cols-2 lg:col-span-12 lg:grid-cols-4">
           {values.map((v, i) => (
             <li key={v.title} data-reveal="up" style={stagger(i)} className="border-b border-line py-8 sm:pr-8 lg:border-b-0 lg:border-r lg:px-8 lg:first:pl-0 lg:last:border-r-0">
