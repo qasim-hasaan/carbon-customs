@@ -223,6 +223,39 @@ test('menu fits one screen without scrolling, with full-size links, and closes w
   await page.context().close()
 })
 
+test('the homepage paint explorer fits one frame with every swatch visible', async () => {
+  const { page } = await open('/')
+  const studio = page.getByRole('region', { name: /Choose the finish/ })
+  const swatches = studio.locator('label')
+  const studioLink = studio.getByRole('link', { name: 'Open in the 3D studio' })
+  assert.equal(await swatches.count(), 8)
+  await page.evaluate(() => document.fonts.ready)
+
+  for (const [w, h] of [[1851, 935], [1366, 768], [1024, 600], [740, 360], [390, 844], [360, 640]]) {
+    await resize(page, w, h)
+    await studio.evaluate((section) => {
+      const headerHeight = document.querySelector('header')!.getBoundingClientRect().height
+      window.scrollBy(0, section.getBoundingClientRect().top - headerHeight)
+    })
+    const car = studio.getByRole('img')
+    await car.evaluate((img: HTMLImageElement) => img.decode())
+    const sectionBox = (await studio.boundingBox())!
+    assert.ok(sectionBox.y + sectionBox.height <= h + 1, `studio is taller than the frame at ${w}x${h}`)
+    const carBox = (await car.boundingBox())!
+    const controls = (await studio.getByRole('group', { name: 'Paint and finish' }).boundingBox())!
+    assert.ok(carBox.height > 0 && carBox.y + carBox.height <= controls.y, `car overlaps the paint controls at ${w}x${h}`)
+    for (const control of [...await swatches.all(), studioLink]) {
+      const box = (await control.boundingBox())!
+      assert.ok(box.x >= 0 && box.x + box.width <= w && box.y >= 0 && box.y + box.height <= h, `studio control is off screen at ${w}x${h}`)
+    }
+  }
+
+  await swatches.last().click()
+  await studio.getByRole('img', { name: /Forest Green/ }).waitFor()
+  assert.equal(new URL((await studioLink.getAttribute('href'))!, base).searchParams.get('paint'), 'green')
+  await page.context().close()
+})
+
 test('showroom filters, empty state and reset', async () => {
   const { page } = await open('/showroom')
   const cards = page.locator('main article')

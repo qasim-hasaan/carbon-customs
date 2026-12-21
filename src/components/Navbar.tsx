@@ -154,7 +154,6 @@ function MenuContact() {
       <div>
         <p className="label text-fg">Visit</p>
         <p className="mt-2">{contact.addressLine1}<br />{contact.addressLine2}</p>
-        <p className="mt-1 text-xs">Concept location</p>
       </div>
       <div>
         <p className="label text-fg">Talk to us</p>

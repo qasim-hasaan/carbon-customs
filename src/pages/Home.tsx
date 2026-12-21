@@ -249,56 +249,55 @@ function ShowroomReel() {
 
 const optionLabel = (group: 'paint' | 'coat' | 'calipers', id: string) => configOptions[group].find((o) => o.id === id)!.label
 
-/** Chapter 04. Paint and finish explorer: renders of the configurator model, leading into the live studio. */
+/** Chapter 05. Paint and finish explorer: renders of the configurator model, leading into the live studio. */
 function PaintExplorer() {
   const [active, setActive] = useState(0)
   const { build } = paintRenders[active]
   const swatch = (id: string) => configOptions.paint.find((o) => o.id === id)!.color
 
   return (
-    <section aria-labelledby="studio-title" className="section relative overflow-clip border-y border-line bg-surface">
-      <div className="container-page">
-        <div className="grid gap-8 lg:grid-cols-12" data-reveal="mask">
-          <div className="lg:col-span-7">
-            <ChapterMark n="05">Customization studio</ChapterMark>
-            <h2 id="studio-title" className="display display-md mt-6"><MaskedLines lines={['Choose the finish.', <>Watch it change<span className="text-accent">.</span></>]} /></h2>
-          </div>
+    <section aria-labelledby="studio-title" className="relative overflow-clip border-y border-line bg-surface">
+      <div className="container-page paint-explorer">
+        <div data-reveal="mask">
+          <ChapterMark n="05">Customization studio</ChapterMark>
+          <h2 id="studio-title" className="display mt-[clamp(0.5rem,2svh,1.5rem)] text-[clamp(2rem,min(6vw,10svh),6rem)]"><MaskedLines lines={['Choose the finish.', <>Watch it change<span className="text-accent">.</span></>]} /></h2>
         </div>
 
-        <div className="relative mt-10 md:mt-6" data-reveal="up">
-          <p aria-hidden className="display pointer-events-none absolute inset-x-0 top-[8%] select-none text-center text-[clamp(4rem,16vw,15rem)] text-fg/[0.045]">{optionLabel('paint', build.paint)}</p>
-          <div className="relative mx-auto aspect-[1400/520] max-w-6xl">
-            {paintRenders.map((r, i) => (
-              <img key={r.build.paint} src={r.image.src} srcSet={r.image.srcSet} sizes="(min-width: 1152px) 1152px, 100vw" width={r.image.width} height={r.image.height} loading="lazy" decoding="async"
-                alt={i === active ? `${carModel.name} in ${optionLabel('paint', r.build.paint)}, ${optionLabel('coat', r.build.coat).toLowerCase()} finish, with ${optionLabel('calipers', r.build.calipers).toLowerCase()} calipers` : ''}
-                aria-hidden={i !== active}
-                className={`absolute inset-x-0 top-0 w-full transition-[opacity,translate] duration-700 ease-[var(--ease)] ${i === active ? 'opacity-100' : 'translate-x-4 opacity-0'}`} />
-            ))}
-            <div aria-hidden className="absolute inset-x-[8%] top-[78%] h-6 rounded-[50%] bg-black/70 blur-xl" />
-          </div>
-        </div>
-
-        <div className="mt-6">
-          <fieldset className="min-w-0">
-            <legend className="label text-muted">Paint and finish</legend>
-            <div className="mt-4 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]">
+        <div className="relative" data-reveal="up">
+          {/* Fit the render to the space left by the heading, paint controls and studio link. */}
+          <div className="absolute inset-0 grid place-items-center [container-type:size]">
+            <div className="relative isolate aspect-[2400/762] w-[min(100cqw,65rem,calc(100cqh*2400/762))]">
+              <p aria-hidden className="display pointer-events-none absolute inset-x-0 top-[8%] -z-10 select-none text-center text-[min(16cqw,50cqh,11rem)] text-fg/[0.045]">{optionLabel('paint', build.paint)}</p>
+              <div aria-hidden className="absolute inset-x-[8%] top-[90%] -z-10 h-[6%] rounded-[50%] bg-black/70 blur-xl" />
               {paintRenders.map((r, i) => (
-                <label key={r.build.paint} title={`${optionLabel('paint', r.build.paint)}, ${optionLabel('coat', r.build.coat)}`}
-                  className={`relative grid size-14 shrink-0 cursor-pointer place-items-center border transition-[border-color] duration-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent md:size-16 ${i === active ? 'border-fg' : 'border-line-strong hover:border-muted'}`}>
-                  <input type="radio" name="paint-explorer" className="sr-only" checked={i === active} onChange={() => setActive(i)} />
-                  <span className="sr-only">{optionLabel('paint', r.build.paint)}, {optionLabel('coat', r.build.coat).toLowerCase()}</span>
-                  <span aria-hidden className={`size-9 transition-transform duration-300 ease-[var(--ease)] md:size-10 ${i === active ? 'scale-100' : 'scale-90'}`}
-                    style={{ background: `${r.build.coat === 'matte' ? '' : 'linear-gradient(150deg,rgb(255 255 255 / 0.45),transparent 38%),'}${swatch(r.build.paint)}` }} />
-                </label>
+                <img key={r.build.paint} src={r.image.src} srcSet={r.image.srcSet} sizes="(min-width: 1040px) 1040px, 100vw" width={r.image.width} height={r.image.height} loading="lazy" decoding="async"
+                  alt={i === active ? `${carModel.name} in ${optionLabel('paint', r.build.paint)}, ${optionLabel('coat', r.build.coat).toLowerCase()} finish, with ${optionLabel('calipers', r.build.calipers).toLowerCase()} calipers` : ''}
+                  aria-hidden={i !== active}
+                  className={`absolute inset-x-0 top-0 w-full transition-[opacity,translate] duration-700 ease-[var(--ease)] ${i === active ? 'opacity-100' : 'translate-x-4 opacity-0'}`} />
               ))}
             </div>
-            <p className="mt-4 font-display text-2xl uppercase" aria-live="polite">
-              {optionLabel('paint', build.paint)} <span className="text-muted">· {optionLabel('coat', build.coat)} · {optionLabel('calipers', build.calipers)} calipers</span>
-            </p>
-          </fieldset>
+          </div>
         </div>
 
-        <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-line pt-8">
+        <fieldset className="min-w-0">
+          <legend className="label text-muted">Paint and finish</legend>
+          <div className="mt-2 grid w-fit grid-cols-4 gap-2 sm:grid-cols-8">
+            {paintRenders.map((r, i) => (
+              <label key={r.build.paint} title={`${optionLabel('paint', r.build.paint)}, ${optionLabel('coat', r.build.coat)}`}
+                className={`relative grid size-11 cursor-pointer place-items-center border transition-[border-color] duration-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent sm:[@media(min-height:700px)]:size-14 ${i === active ? 'border-fg' : 'border-line-strong hover:border-muted'}`}>
+                <input type="radio" name="paint-explorer" className="sr-only" checked={i === active} onChange={() => setActive(i)} />
+                <span className="sr-only">{optionLabel('paint', r.build.paint)}, {optionLabel('coat', r.build.coat).toLowerCase()}</span>
+                <span aria-hidden className={`size-7 transition-transform duration-300 ease-[var(--ease)] sm:[@media(min-height:700px)]:size-9 ${i === active ? 'scale-100' : 'scale-90'}`}
+                  style={{ background: `${r.build.coat === 'matte' ? '' : 'linear-gradient(150deg,rgb(255 255 255 / 0.45),transparent 38%),'}${swatch(r.build.paint)}` }} />
+              </label>
+            ))}
+          </div>
+          <p className="mt-2 font-display text-xl uppercase md:[@media(min-height:700px)]:text-2xl" aria-live="polite">
+            {optionLabel('paint', build.paint)} <span className="text-muted">· {optionLabel('coat', build.coat)} · {optionLabel('calipers', build.calipers)} calipers</span>
+          </p>
+        </fieldset>
+
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-2 border-t border-line pt-2 md:[@media(min-height:700px)]:pt-4">
           <Link to={`/configurator?${new URLSearchParams(build)}`} className="btn btn-primary">Open in the 3D studio <ArrowRight className="size-4" aria-hidden /></Link>
           <p className="text-sm text-muted">Turn it in 3D, then change the wheels, calipers and trim.</p>
         </div>
