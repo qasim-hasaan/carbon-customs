@@ -92,10 +92,12 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Full-screen menu. A modal <dialog> keeps focus inside, closes on Escape and returns focus to the button. */}
+      {/* Full-screen menu. A modal <dialog> keeps focus inside, closes on Escape and returns focus to the button.
+          It never scrolls: it is exactly one screen, the rows share its height and their type is sized from it
+          (container query units), and the photo takes whatever room is left beside them. */}
       <dialog ref={dialog} aria-label="Site menu" onClose={() => { setOpen(false); setHover(null) }}
-        className="menu-dialog m-0 h-dvh max-h-none w-screen max-w-none bg-bg p-0 text-fg backdrop:bg-transparent">
-        <div className="flex min-h-full flex-col">
+        className="menu-dialog m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden overscroll-contain bg-bg p-0 text-fg backdrop:bg-transparent">
+        <div className="flex h-full flex-col">
           <div className="container-page flex h-16 shrink-0 items-center justify-between md:h-20">
             <Logo onClick={() => dialog.current?.close()} />
             <button type="button" onClick={() => dialog.current?.close()} aria-label="Close menu" autoFocus
@@ -104,36 +106,40 @@ export function Navbar() {
               <span aria-hidden className="relative block size-6 before:absolute before:inset-x-0 before:top-1/2 before:h-px before:rotate-45 before:bg-fg after:absolute after:inset-x-0 after:top-1/2 after:h-px after:-rotate-45 after:bg-fg" />
             </button>
           </div>
-          <div className="container-page grid flex-1 gap-10 border-t border-line pb-8 pt-6 lg:grid-cols-[1.25fr_1fr] lg:gap-16 lg:pt-10">
-            <nav aria-label="Mobile">
-              <ul>
+          <div className="container-page grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-6 border-t border-line pb-5 pt-3 md:pb-8 md:pt-5 lg:grid-cols-[1.25fr_1fr] lg:grid-rows-1 lg:gap-16 lg:pt-8">
+            <nav aria-label="Mobile" className="flex min-h-0 flex-col">
+              {/* Short screens (a phone on its side) get two columns, so every row keeps a full-size tap target. */}
+              <ul className="flex min-h-0 flex-1 flex-col [container-type:size] [@media(max-height:560px)]:grid [@media(max-height:560px)]:grid-flow-col [@media(max-height:560px)]:grid-cols-2 [@media(max-height:560px)]:grid-rows-4 [@media(max-height:560px)]:gap-x-8">
                 {navLinks.map((l, i) => (
-                  <li key={l.to} className="menu-item border-b border-line" style={{ '--i': i } as React.CSSProperties}>
+                  <li key={l.to} className="menu-item min-h-0 flex-1 border-b border-line" style={{ '--i': i } as React.CSSProperties}>
                     <NavLink to={l.to} end={l.to === '/'} onMouseEnter={() => setHover(l.to)} onFocus={() => setHover(l.to)}
-                      className={({ isActive }) => `group flex min-h-12 items-baseline gap-4 py-1.5 transition-colors md:gap-6 ${isActive ? 'text-fg' : 'text-fg/55 hover:text-fg focus-visible:text-fg'}`}>
+                      className={({ isActive }) => `group flex h-full min-h-11 items-center gap-4 transition-colors md:gap-6 ${isActive ? 'text-fg' : 'text-fg/55 hover:text-fg focus-visible:text-fg'}`}>
                       {({ isActive }) => (
                         <>
                           <span className={`label w-6 shrink-0 ${isActive ? 'text-accent' : 'text-muted'}`}>{String(i + 1).padStart(2, '0')}</span>
-                          <span className="display text-[2.6rem] transition-transform duration-500 ease-[var(--ease)] group-hover:translate-x-2 sm:text-6xl lg:text-[4.5rem]">{l.label}</span>
+                          {/* One line each, sized to the row: about two thirds of its height, never wider than the column. */}
+                          <span className="display whitespace-nowrap text-[clamp(1.375rem,min(8cqh,12cqw),4.5rem)] leading-none [@media(max-height:560px)]:text-[clamp(1.25rem,min(14cqh,6cqw),2.5rem)] transition-transform duration-500 ease-[var(--ease)] group-hover:translate-x-2">{'short' in l ? l.short : l.label}</span>
                         </>
                       )}
                     </NavLink>
                   </li>
                 ))}
-                <li className="menu-item pt-6" style={{ '--i': navLinks.length } as React.CSSProperties}>
-                  <Link to={bookVisit} className="btn btn-primary w-full sm:w-auto">Book a visit</Link>
-                </li>
               </ul>
+              <div className="menu-item shrink-0 pt-4 md:pt-6" style={{ '--i': navLinks.length } as React.CSSProperties}>
+                <Link to={bookVisit} className="btn btn-primary w-full sm:w-auto">Book a visit</Link>
+              </div>
             </nav>
-            <div className="flex flex-col gap-8 max-lg:order-first max-lg:hidden">
-              <div className="relative aspect-[4/3] overflow-hidden border border-line bg-surface">
+            <div className="flex min-h-0 flex-col gap-6 max-lg:hidden">
+              {/* Fills the height the contact details leave, so the frame's ratio follows the screen. */}
+              <div className="relative min-h-0 flex-1 overflow-hidden border border-line bg-surface">
                 {/* Re-keyed per destination so each photo fades in; images inside the closed dialog are not downloaded. */}
                 <img key={preview.src} src={preview.src} alt="" width={preview.width} height={preview.height} loading="lazy" decoding="async"
                   className={`swap-in absolute inset-0 size-full ${preview === images.heroCar ? 'object-contain p-8' : 'object-cover'}`} />
               </div>
               <MenuContact />
             </div>
-            <div className="lg:hidden"><MenuContact /></div>
+            {/* Phones: the contact details under the list, left out on short screens so the list keeps its room. */}
+            <div className="lg:hidden [@media(max-height:700px)]:hidden"><MenuContact /></div>
           </div>
         </div>
       </dialog>

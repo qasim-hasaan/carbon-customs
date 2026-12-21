@@ -204,14 +204,20 @@ test('a page chunk that fails to load keeps the site usable', async () => {
   await page.context().close()
 })
 
-test('mobile menu opens, closes with Escape and stays reachable on short screens', async () => {
+test('menu fits one screen without scrolling, with full-size links, and closes with Escape', async () => {
   const { page } = await open('/', 390)
-  await resize(page, 740, 360)
   await page.getByRole('button', { name: 'Open menu' }).click()
   const nav = page.getByRole('navigation', { name: 'Mobile' })
-  await nav.getByRole('link', { name: 'Book a visit' }).scrollIntoViewIfNeeded()
-  const box = await nav.getByRole('link', { name: 'Book a visit' }).boundingBox()
-  assert.ok(box && box.y + box.height <= 360, 'last menu item can be scrolled into view')
+  for (const [w, h] of [[360, 640], [740, 360], [1024, 600], [1440, 900]]) {
+    await resize(page, w, h)
+    const dialog = page.getByRole('dialog', { name: 'Site menu' })
+    assert.ok(await dialog.evaluate((d) => d.scrollHeight <= d.clientHeight && d.scrollWidth <= d.clientWidth), `menu scrolls at ${w}x${h}`)
+    for (const link of await nav.getByRole('link').all()) {
+      const box = (await link.boundingBox())!
+      assert.ok(box.y >= 0 && box.y + box.height <= h && box.x + box.width <= w, `${await link.textContent()} is off screen at ${w}x${h}`)
+      assert.ok(box.height >= 44, `${await link.textContent()} is a small target at ${w}x${h}`)
+    }
+  }
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Open menu' }).waitFor()
   await page.context().close()
