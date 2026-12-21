@@ -1,8 +1,8 @@
 /**
  * Every image path or URL used by the site. Replace entries here to swap
  * photography; components never hard-code image paths.
- * Files in /public/images are resized or cropped copies of the original PNGs in
- * the project root (originals are kept untouched).
+ * Files in /public/images are resized or cropped copies of the owner's originals in
+ * `Carbon-Customs images/` (kept locally, untouched).
  */
 import type { PhotoCredit, VehiclePhoto } from '../types'
 import { paintChipNames, type PaintId } from '../lib/configurator'

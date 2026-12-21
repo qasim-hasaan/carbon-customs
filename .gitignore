@@ -31,3 +31,9 @@ dist-ssr
 
 # Owner's asset kit: source material only, copied selectively into public/
 /Carbon-Customs-Kit
+
+# Owner's original images: kept on this machine only (and in git history before 2026-12-21);
+# the site uses the resized copies in public/images. Anchored, so public/ files are not affected.
+/Carbon-Customs images
+/*.png
+/*.jpg
