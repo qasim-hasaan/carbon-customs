@@ -8,44 +8,44 @@ import './machine.css'
 
 const stages = [
   {
-    name: 'Proportion',
+    name: 'Fitment',
     at: 0,
     focus: 0.14,
     to: '/services#exterior',
     link: 'Exterior customization',
-    text: 'Start with the wheelbase. The outline locates both axles and the frame that connects them.',
+    text: 'Every custom build starts with precise measurements. We assess your vehicle’s dimensions, ride height and clearance to plan upgrades that fit perfectly.',
   },
   {
-    name: 'Stance',
+    name: 'Wheels & Brakes',
     at: 0.17,
     focus: 0.31,
     to: '/services#suspension-brakes',
     link: 'Suspension and brakes',
-    text: 'Springs and dampers meet the frame. The discs, calipers and wheels slide onto each corner.',
+    text: 'From suspension tuning to wheel fitment and brake upgrades, we tailor your car’s stance, handling and stopping performance to the way you drive.',
   },
   {
-    name: 'Carbon',
+    name: 'Carbon Trim',
     at: 0.365,
     focus: 0.507,
     to: '/services#carbon-fiber',
     link: 'Carbon components',
-    text: 'The cockpit drops between the wheels. Carbon trim follows the center console and steering wheel.',
+    text: 'Personalize your cockpit with carbon-fiber trim panels and cabin details, finished to complement your car’s character and the leather you choose.',
   },
   {
-    name: 'Surface',
+    name: 'Paint & Finish',
     at: 0.515,
     focus: 0.65,
     to: '/services#detailing',
     link: 'Explore detailing',
-    text: 'The fenders, doors and hood close around the cabin. Watch the highlights line up across the red paint.',
+    text: 'Define your car’s appearance with custom wraps, paint correction and protective coatings. Choose the color, depth and finish that make it yours.',
   },
   {
-    name: 'Yours',
+    name: 'Your Build',
     at: 0.815,
     focus: 0.98,
     to: '/configurator',
     link: 'Build yours',
-    text: 'Glass and lights complete the silhouette. Take this 458 into the Studio to choose your own finish.',
+    text: 'Red paint, silver wheels and yellow calipers bring this 458 together. Explore your own combination of colors, materials and finishes in our 3D Studio.',
   },
 ]
 
@@ -205,14 +205,14 @@ export function MachineChapter() {
       <div className="cc-pin" ref={pin}>
         <div className="container-page cc-sheet">
           <header className="cc-head">
-            <ChapterMark n="03">The machine</ChapterMark>
+            <ChapterMark n="03">Our expertise</ChapterMark>
             <span className="label">{carModel.name}</span>
           </header>
           <div className="cc-core">
             <h2 className="display" id="layers-title">
-              Built in{' '}
+              Custom{' '}
               <span>
-                layers<i>.</i>
+                builds<i>.</i>
               </span>
             </h2>
             <div className="cc-viewport" role="group" aria-label={current.name + ' assembly study'}>

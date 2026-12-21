@@ -394,14 +394,14 @@ test('with motion: smooth scroll reveals sections, the assembly advances and rev
     }, p)
     await page.waitForFunction((progress) => Math.abs(Number(document.querySelector<HTMLElement>('.cc-pin')?.dataset.progress) - progress) < .008, p)
   }
-  for (const [p, name] of [[.02,'Proportion'],[.28,'Stance'],[.48,'Carbon'],[.67,'Surface'],[.99,'Yours'],[.67,'Surface'],[.28,'Stance'],[.01,'Proportion']] as const) {
+  for (const [p, name] of [[.02,'Fitment'],[.28,'Wheels & Brakes'],[.48,'Carbon Trim'],[.67,'Paint & Finish'],[.99,'Your Build'],[.67,'Paint & Finish'],[.28,'Wheels & Brakes'],[.01,'Fitment']] as const) {
     await seek(p)
     await chapter.getByRole('heading', { name: new RegExp(name) }).waitFor()
     const rect = (await pin.boundingBox())!
     assert.ok(Math.abs(rect.y) < 2 && Math.abs(rect.height - page.viewportSize()!.height) < 2)
   }
-  await page.getByRole('tab', { name: 'Stance' }).click()
-  await chapter.getByRole('heading', { name: /Stance/ }).waitFor()
+  await page.getByRole('tab', { name: 'Wheels & Brakes' }).click()
+  await chapter.getByRole('heading', { name: /Wheels & Brakes/ }).waitFor()
   await page.keyboard.press('End')
   await chapter.getByRole('link', { name: /Build yours/ }).waitFor()
   // End scrolls smoothly to the last stage's focus; let it land before moving on.
