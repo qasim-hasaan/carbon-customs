@@ -243,9 +243,12 @@ test('the homepage paint studio fits one frame with the top and side views and t
     assert.ok(sectionBox.y + sectionBox.height <= h + 1, `studio is taller than the frame at ${w}x${h}`)
     const [top, side] = await Promise.all((await views.all()).map(async (v) => (await v.boundingBox())!))
     const link = (await studioLink.boundingBox())!
-    // One composition: the turned top view above (or level with) the side view, both images the same width (one scale).
-    const widths = await views.evaluateAll((imgs: HTMLImageElement[]) => imgs.map((img) => img.offsetWidth))
-    assert.ok(top.y + top.height / 2 <= side.y + side.height / 2 + 2 && Math.abs(widths[0] - widths[1]) <= 1, `views are not one composition at one scale at ${w}x${h}`)
+    // One composition: the turned top view above (or level with) the side view. Phones show both at one width;
+    // desktop runs the side view large on the left and the top view smaller on the right.
+    const [topWidth, sideWidth] = await views.evaluateAll((imgs: HTMLImageElement[]) => imgs.map((img) => img.offsetWidth))
+    const desktop = w >= 1024 && h > 500 && w > h
+    assert.ok(top.y + top.height / 2 <= side.y + side.height / 2 + 2, `top view sits below the side view at ${w}x${h}`)
+    assert.ok(desktop ? side.x < top.x && sideWidth > topWidth : Math.abs(topWidth - sideWidth) <= 1, `views are not laid out as designed at ${w}x${h}`)
     assert.ok(Math.max(top.y + top.height, side.y + side.height) <= link.y, `a view overlaps the studio link at ${w}x${h}`)
     for (const control of [...await views.all(), studioLink]) {
       const box = (await control.boundingBox())!

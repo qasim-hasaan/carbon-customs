@@ -132,6 +132,17 @@
     .finish-top { top: 18.3%; rotate: -35deg; }
     .finish-side { top: 73.9%; }
   }
+  /* Desktop: the heading sits over the views' area; the side view runs large under it on the left,
+     the top view turns on the right and rises beside the heading. Phones keep the rules above and below. */
+  @media (min-width: 1024px) and (min-height: 501px) and (orientation: landscape) {
+    .paint-explorer { grid-template-rows: minmax(5rem, 1fr) auto; }
+    .paint-explorer > :first-child { grid-area: 1 / 1; z-index: 1; align-self: start; }
+    .paint-explorer > :nth-child(2) { grid-area: 1 / 1; }
+    /* Sizes in cq units of the cell (a 2.57:1 frame at most), so the side view lines up with the heading and the top view with the right edge. */
+    .finish-views { aspect-ratio: auto; width: 100cqw; height: min(100cqh, 100cqw / 2.57); }
+    .finish-top { left: auto; right: min(4.1cqh, 1.6cqw); top: 16.5%; width: min(97.7cqh, 38cqw); rotate: -25deg; }
+    .finish-side { left: 0; top: 40.3%; width: min(145.2cqh, 56.5cqw); }
+  }
   /* Phone landscape and other short screens: the cars share the first row with the heading and sit right of it,
      using the room under it, both the same size on one center line. */
   @media (min-width: 640px) and (max-height: 500px) {

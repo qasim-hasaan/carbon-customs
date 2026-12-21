@@ -266,11 +266,11 @@ function PaintExplorer() {
           {/* Top and side views as one composition (.finish-views in index.css), fitted to the space left by the heading and studio link. */}
           <div className="absolute inset-0 grid grid-rows-1 place-items-center [container-type:size]">
             <div className="finish-views">
-              <img src={topRender.src} srcSet={topRender.srcSet} sizes="(min-width: 1200px) 560px, 72vw" width={topRender.width} height={topRender.height} loading="lazy" decoding="async"
+              <img src={topRender.src} srcSet={topRender.srcSet} sizes="(min-width: 1024px) 36vw, 72vw" width={topRender.width} height={topRender.height} loading="lazy" decoding="async"
                 alt={`${carModel.name} from above, ${finish}`} className="finish-top" />
               <div className="finish-side isolate">
                 <div aria-hidden className="absolute inset-x-[8%] top-[90%] -z-10 h-[6%] rounded-[50%] bg-black/70 blur-xl" />
-                <img src={image.src} srcSet={image.srcSet} sizes="(min-width: 1200px) 560px, 72vw" width={image.width} height={image.height} loading="lazy" decoding="async"
+                <img src={image.src} srcSet={image.srcSet} sizes="(min-width: 1024px) 54vw, 72vw" width={image.width} height={image.height} loading="lazy" decoding="async"
                   alt={`${carModel.name} from the side, ${finish}`} className="block h-auto w-full" />
               </div>
             </div>
