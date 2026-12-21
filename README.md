@@ -10,7 +10,7 @@ Website and staff platform for Carbon Customs, a **fictional concept** vehicle s
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/configurator.webp" alt="Customization studio: still of the Ferrari 458 Spider beside exterior color chips, paint finish and carbon-fiber part options"><br><sub><b>Studio</b> · real-time 3D configurator with paint, finish, wheels and interior</sub></td>
+    <td width="50%"><img src="docs/screenshots/configurator.webp" alt="Customization studio: the Ferrari 458 Spider in 3D in the green Verde 27 livery, beside livery chips, exterior color chips, paint finish and carbon-fiber part options"><br><sub><b>Studio</b> · real-time 3D configurator with six liveries, paint, finish, wheels and interior</sub></td>
     <td width="50%"><img src="docs/screenshots/showroom.webp" alt="Showroom page headed The Collection, with a spotlighted Lamborghini Huracán"><br><sub><b>Showroom</b> · server-side filters, search, sort and paging</sub></td>
   </tr>
   <tr>
@@ -58,6 +58,7 @@ No environment variables are needed locally. `npm run dev` starts the same API h
 
 Public site (`src/pages`)
 - **Showroom**: filters, search, sort and paging run on the server; vehicle pages, gallery, 3D configurator.
+- **Studio** (`/configurator`): the 3D Ferrari 458 Spider with six livery editions (the owner's manifest in `public/liveries`), paint, finish, carbon parts, wheels, calipers and interior; the build lives in a shareable link. The homepage's finish chapter previews four liveries and opens the studio on the one chosen.
 - **Contact** (`/contact`): stores the inquiry, creates or updates the customer record, returns a reference.
 - **Book a service** (`/book`): choose services, see free times per day, request a slot. The request holds a bay and stays *pending* until staff confirm it; the page says so.
 - **Custom build** (`/custom-build`): categories, vehicle, budget, description, target date, consultation, up to five reference photos (resized in the browser).

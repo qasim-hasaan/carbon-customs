@@ -1,10 +1,10 @@
 // Browser tests against the production build. Run with: npm run test:e2e
 // Uses an installed browser: Edge by default, or set E2E_CHANNEL=chrome.
 import assert from 'node:assert/strict'
-import { after, before, test } from 'node:test'
+import { after, afterEach, before, test } from 'node:test'
 import { crc32, deflateSync } from 'node:zlib'
 import { AxeBuilder } from '@axe-core/playwright'
-import { chromium, type Browser, type Locator, type Page } from 'playwright-core'
+import { chromium, type Browser, type BrowserContext, type Locator, type Page } from 'playwright-core'
 import { preview, type PreviewServer } from 'vite'
 import { devAdmin } from '../server/local.ts'
 import { sampleVehicles } from '../src/data/vehicles.ts'
@@ -14,6 +14,9 @@ const routes = ['/', '/showroom', `/showroom/${sampleVehicles[0].id}`, '/configu
 let server: PreviewServer
 let browser: Browser
 let base: string
+// Every context a test opens, closed after it: a test that fails midway must not leave a page running (a 3D page left
+// rendering starves every test after it).
+const contexts = new Set<BrowserContext>()
 
 before(async () => {
   // A fresh in-memory database for every run (see localApi in vite.config.ts).
@@ -22,6 +25,10 @@ before(async () => {
   server = await preview({ preview: { port: 4390 }, logLevel: 'error' })
   base = server.resolvedUrls!.local[0].replace(/\/$/, '')
   browser = await chromium.launch({ channel: process.env.E2E_CHANNEL ?? 'msedge' })
+})
+afterEach(async () => {
+  await Promise.all([...contexts].map((c) => c.close()))
+  contexts.clear()
 })
 after(async () => {
   await browser?.close()
@@ -54,6 +61,7 @@ async function resize(page: Page, width: number, height = 900) {
 /** Opens a page with reduced motion (so nothing is mid-animation) and fails the test on page errors or broken requests. */
 async function open(path: string, width = 1440, prepare?: (p: Page) => Promise<unknown>) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' })
+  contexts.add(context)
   const page = await context.newPage()
   const problems: string[] = []
   page.on('pageerror', (e) => problems.push(e.message))

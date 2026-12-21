@@ -46,6 +46,11 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
   renderer.toneMapping = THREE.NeutralToneMapping
   renderer.toneMappingExposure = 1.1
 
+  // Frames are drawn only when something changed or is moving (see the loop): an idle studio leaves the GPU alone,
+  // which also keeps the page responsive where WebGL runs in software.
+  let dirty = true
+  const redraw = () => { dirty = true }
+
   const scene = new THREE.Scene()
   scene.background = alpha ? null : new THREE.Color(BG)
   scene.environment = studioEnvironment(renderer)
@@ -60,6 +65,8 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
   controls.autoRotate = !reducedMotion()
   controls.autoRotateSpeed = 0.5
   controls.addEventListener('start', () => { controls.autoRotate = false; flight = null })
+  // Every camera move (drag, damping, idle turn, flights) comes through here.
+  controls.addEventListener('change', redraw)
   // Opening shot: the camera glides in from a wide, high angle once the model is ready.
   const front = cameraViews.front
   const still = reducedMotion()
@@ -79,7 +86,7 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
   scene.add(turntable)
 
   const weave = carbonWeave()
-  const leatherGrain = new THREE.TextureLoader().load(carModel.leatherGrain, (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true })
+  const leatherGrain = new THREE.TextureLoader().load(carModel.leatherGrain, (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true; redraw() })
   // Clearcoated metallic paint with flakes under the lacquer. The body (doors and bonnet included, they keep its material
   // when cut out) carries the livery; carbon parts in body color get the same paint without it.
   const graphic: { value: THREE.Texture } = { value: noLivery() }
@@ -95,6 +102,7 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
     const old = graphic.value
     graphic.value = t
     if (old !== blank) old.dispose()
+    redraw()
   }
   // One texture at a time, loaded when chosen. A load overtaken by a newer choice is dropped; a failed one leaves plain paint.
   const setLivery = (id: string) => {
@@ -249,7 +257,7 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
     // Baked contact shadow shipped with the model, sized as in the three.js example.
     const shadow = new THREE.Mesh(
       new THREE.PlaneGeometry(0.655 * 4, 1.3 * 4),
-      new THREE.MeshBasicMaterial({ map: new THREE.TextureLoader().load(carModel.shadow), blending: THREE.MultiplyBlending, toneMapped: false, transparent: true, premultipliedAlpha: true }),
+      new THREE.MeshBasicMaterial({ map: new THREE.TextureLoader().load(carModel.shadow, redraw), blending: THREE.MultiplyBlending, toneMapped: false, transparent: true, premultipliedAlpha: true }),
     )
     shadow.rotation.x = -Math.PI / 2
     shadow.position.y = 0.003
@@ -260,6 +268,7 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
     if (!still) flight = { pos: new THREE.Vector3(...front.pos), target: new THREE.Vector3(...front.target), speed: 1.6 }
     // Reported after the first frame with the car is drawn, never on a blank canvas.
     announce = true
+    redraw()
   }, (e) => !disposed && onProgress(e.total ? Math.round((e.loaded / e.total) * 100) : null), () => !disposed && onStatus('error'))
 
   // three.js stops drawing when the driver drops the context; the viewer then offers a fresh start.
@@ -273,6 +282,7 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
     mirror.getRenderTarget().setSize(Math.round(w * dpr * 0.75), Math.round(h * dpr * 0.75))
     camera.aspect = w / h
     camera.updateProjectionMatrix()
+    redraw()
   }
   const ro = new ResizeObserver(resize)
   ro.observe(host)
@@ -292,7 +302,13 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
     last = t
     if (!onScreen) return
     const k = 1 - Math.exp(-dt * 6)
-    for (const [c, target] of fades) c.lerp(target, k)
+    // Each fade ends once it is within a hair of its target, so a finished change stops asking for frames.
+    for (let i = fades.length - 1; i >= 0; i--) {
+      const [c, target] = fades[i]
+      c.lerp(target, k)
+      if (Math.abs(c.r - target.r) + Math.abs(c.g - target.g) + Math.abs(c.b - target.b) < 1e-4) { c.copy(target); fades.splice(i, 1) }
+      dirty = true
+    }
     let lightsMoved = false
     for (const c of [day, lamp]) {
       if (c.delay > 0) { c.delay -= dt; continue }
@@ -300,12 +316,13 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
       c.v = c.target > c.v ? Math.min(c.target, c.v + c.rate * dt) : Math.max(c.target, c.v - c.rate * dt)
       lightsMoved = true
     }
-    if (lightsMoved) showLights()
+    if (lightsMoved) { showLights(); dirty = true }
     for (const p of Object.values(hinged).flat()) {
       if (p.t === p.target) continue
       const step = dt / (p.target > p.t ? p.open : p.close)
       p.t = p.target > p.t ? Math.min(p.target, p.t + step) : Math.max(p.target, p.t - step)
       turn(p)
+      dirty = true
     }
     if (flight) {
       const f = 1 - Math.exp(-dt * 4 * flight.speed)
@@ -313,7 +330,9 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
       controls.target.lerp(flight.target, f)
       if (camera.position.distanceTo(flight.pos) < 0.001 && controls.target.distanceTo(flight.target) < 0.001) flight = null
     }
-    controls.update(dt)
+    controls.update(dt) // calls redraw through 'change' when the camera moved
+    if (!dirty) return
+    dirty = false
     renderer.render(scene, camera)
     if (announce) { announce = false; onStatus('ready') }
   })
@@ -328,6 +347,7 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
   }
   function apply(b: Build, now = false) {
     current = b
+    redraw()
     const { flakes, ...coat } = paintFinishes[b.coat.id as keyof typeof paintFinishes]
     for (const m of [paint, trimPaint]) {
       fadeTo(m.color, b.paint.color, now)
@@ -354,6 +374,7 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
       floor.material.map = fade
       scene.environmentIntensity = b.light
       renderer.toneMappingExposure = b.exposure
+      redraw()
     },
     goTo: (v, spin = false) => {
       controls.autoRotate = spin && !reducedMotion()
@@ -369,6 +390,7 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
       day.rate = lamp.rate = 1 / 0.32
       day.delay = lamp.delay = 0
       if (reducedMotion()) settleLights()
+      redraw()
     },
     setPart: (part, open) => {
       wanted[part] = open
@@ -376,6 +398,7 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
         p.target = open ? 1 : 0
         if (reducedMotion()) { p.t = p.target; turn(p) }
       }
+      redraw()
     },
     holdCamera: () => { controls.autoRotate = false },
     dispose: () => {
