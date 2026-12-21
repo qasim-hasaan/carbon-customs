@@ -248,33 +248,6 @@ export const carModel = {
 export const paintChip = (paint: PaintId, coat: string) => `/images/paint-chips/${paintChipNames[paint]}-${coat}.webp`
 
 /**
- * Profile renders of the configurator model in real paint and finish combinations
- * (same materials as the live 3D viewer), for the homepage paint explorer.
- * `build` is the configurator query that reproduces each one.
- */
-export const paintRenders = [
-  { paint: 'red', coat: 'metallic', calipers: 'yellow', carbon: 'carbon', wheels: 'silver' },
-  { paint: 'obsidian', coat: 'gloss', calipers: 'red', carbon: 'carbon', wheels: 'silver' },
-  { paint: 'chalk', coat: 'satin', calipers: 'black', carbon: 'black', wheels: 'black' },
-  { paint: 'silver', coat: 'metallic', calipers: 'blue', carbon: 'carbon', wheels: 'silver' },
-  { paint: 'gunmetal', coat: 'matte', calipers: 'bronze', carbon: 'black', wheels: 'silver' },
-  { paint: 'yellow', coat: 'gloss', calipers: 'black', carbon: 'carbon', wheels: 'silver' },
-  { paint: 'blue', coat: 'metallic', calipers: 'red', carbon: 'carbon', wheels: 'silver' },
-  { paint: 'green', coat: 'satin', calipers: 'bronze', carbon: 'body', wheels: 'silver' },
-].map((b) => ({
-  build: b,
-  image: {
-    ...renders(`/images/studio/paint-${b.paint}`, [800, 1600, 2400], 1600),
-    width: 2400,
-    height: 762,
-  },
-}))
-
-/** The first paint render's build seen from straight above, nose to the right, at the same scale as its profile
- * (render-studio.mjs with view=top&pos=0.001,11,0). Shown beside the profile on the homepage. */
-export const topRender = { ...renders('/images/studio/top-red', [800, 1600, 2400], 1600), width: 2400, height: 1270 }
-
-/**
  * Short silent films (Mixkit free stock, Mixkit License), 720p, self-hosted in public/videos with a poster
  * frame. Subjects checked frame by frame. Shown on the homepage and listed on /credits.
  */

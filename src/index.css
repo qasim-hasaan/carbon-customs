@@ -117,47 +117,34 @@
     .paint-explorer > :nth-child(n + 3) { grid-column: 1 / -1; contain: inline-size; }
   }
   /*
-   * Chapter 05: the top view turned on the page like a drawing on a desk, the side view below and to the right.
-   * Both images are the same width, so the car keeps one scale (renders 2400/1270 and 2400/762, nose to the right).
-   * Positions are percentages of the composition; a portrait version takes over when the space is tall.
+   * Chapter 05: the owner's side view on the left and top view (already turned) on the right, each whole and contained
+   * in its own cell: no crop, filter or mirroring. Both renders are 1550px wide at one scale, so equal cells keep one
+   * car size. Stacked, side view first, when the space is tall (550 and 1302 are the renders' heights).
    */
-  .finish-views { position: relative; aspect-ratio: 2.15; width: min(100cqw, 215cqh, 80rem); }
-  .finish-views > * { position: absolute; width: 46.5%; }
-  .finish-top { left: 3.75%; top: 23.5%; rotate: -30deg; }
-  .finish-side { left: 51.5%; top: 56%; }
-  @container (aspect-ratio < 1.4) {
-    /* Both centered, one above the other, the same width (one scale). */
-    .finish-views { aspect-ratio: 1 / 1.15; width: min(100cqw, calc(100cqh / 1.15)); }
-    .finish-views > * { left: 8%; width: 84%; }
-    .finish-top { top: 18.3%; rotate: -35deg; }
-    .finish-side { top: 73.9%; }
+  .finish-views {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr);
+    gap: 1rem; width: 100cqw; height: 100cqh;
   }
-  /* Desktop: the heading sits over the views' area; the side view runs large under it on the left,
-     the top view turns on the right and rises beside the heading. Phones keep the rules above and below. */
+  .finish-views > img { width: 100%; height: 100%; object-fit: contain; }
+  @container (aspect-ratio < 1.67) {
+    .finish-views { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 550fr) minmax(0, 1302fr); gap: 0.5rem; }
+  }
+  /* Desktop: the heading sits over the views' area; the side view runs large under it on the left, its wheels on the
+     cell's floor, and the top view rises beside the heading on the right. Phones keep the rules above and below. */
   @media (min-width: 1024px) and (min-height: 501px) and (orientation: landscape) {
     .paint-explorer { grid-template-rows: minmax(5rem, 1fr) auto; }
     .paint-explorer > :first-child { grid-area: 1 / 1; z-index: 1; align-self: start; }
     .paint-explorer > :nth-child(2) { grid-area: 1 / 1; }
-    /* Sizes in cq units of the cell (a 2.57:1 frame at most), so the side view lines up with the heading and the top view with the right edge. */
-    .finish-views { aspect-ratio: auto; width: 100cqw; height: min(100cqh, 100cqw / 2.57); }
-    .finish-top { left: auto; right: min(4.1cqh, 1.6cqw); top: 16.5%; width: min(97.7cqh, 38cqw); rotate: -25deg; }
-    .finish-side { left: 0; top: 40.3%; width: min(145.2cqh, 56.5cqw); }
+    .finish-views { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 2rem; }
+    .finish-side { object-position: 50% 100%; }
   }
-  /* Phone landscape and other short screens: the cars share the first row with the heading and sit right of it,
-     using the room under it, both the same size on one center line. */
+  /* Phone landscape and other short screens: the cars share the first row with the heading and sit right of it. */
   @media (min-width: 640px) and (max-height: 500px) {
     .paint-explorer { grid-template-columns: minmax(0, 1fr); }
     .paint-explorer > :first-child { grid-area: 1 / 1; z-index: 1; align-self: start; }
     .paint-explorer > :nth-child(2) { grid-area: 1 / 1; }
-    /* --room: the width right of the heading (font size as in Home.tsx), keeping at least 1.25rem clear of the tilted top view.
-       On short screens the height (with a little of the padding) sets the size and the cars center in that room. */
-    .finish-views {
-      --room: calc(100cqw - 6.4 * clamp(2rem, min(6vw, 10svh), 6rem) - 1rem);
-      aspect-ratio: 2.2; width: min(240cqh, var(--room)); justify-self: end; margin-right: max(0px, (var(--room) - 240cqh) / 2);
-    }
-    .finish-views > * { width: 46%; }
-    .finish-top { left: 3.5%; top: 23.2%; }
-    .finish-side { left: 53%; top: 34%; }
+    /* --room: the width right of the heading (font size as in Home.tsx). */
+    .finish-views { width: calc(100cqw - 6.4 * clamp(2rem, min(6vw, 10svh), 6rem) - 1rem); margin-left: auto; }
   }
   /* Light editorial chapter: the same utilities, re-pointed at paper and ink. */
   .theme-paper {

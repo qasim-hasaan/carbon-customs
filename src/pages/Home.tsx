@@ -9,13 +9,13 @@ import { Seo } from '../components/Seo'
 import { SmartImage } from '../components/SmartImage'
 import { LoadError, Loading } from '../components/StatusMessage'
 import { VehicleImage } from '../components/VehicleImage'
-import { carModel, films, heroLights, images, paintRenders, serviceImages, topRender } from '../config/images'
+import { carModel, films, heroLights, images, paintChip, serviceImages } from '../config/images'
 import { Film } from '../components/Film'
 import { companyIntro, values } from '../content/company'
 import { serviceTracks } from '../content/serviceTracks'
 import { useAsync } from '../hooks/useAsync'
 import { EASE, reducedMotion } from '../hooks/useMotion'
-import { configOptions } from '../lib/configurator'
+import { chooseLivery, liveries, liveryById, parseBuild } from '../lib/configurator'
 import { availabilityLabel, formatDistance, formatPrice, segmentLabel } from '../lib/format'
 import { getFeaturedVehicles } from '../services/vehicleService'
 import { getWorkshopServices } from '../services/workshopService'
@@ -247,12 +247,40 @@ function ShowroomReel() {
   )
 }
 
-const optionLabel = (group: 'paint' | 'coat' | 'calipers', id: string) => configOptions[group].find((o) => o.id === id)!.label
+/** The studio link for a homepage choice: the livery with its paint, coat and the trim of its renders. */
+const finishLink = (id: string) => `/configurator?${chooseLivery(new URLSearchParams(), id)}`
+const views = (id: string) => (liveryById(id) ?? liveries.default).home!
+const sizes = { profile: '(min-width: 1024px) 50vw, 92vw', top: '(min-width: 1024px) 40vw, 92vw' }
+const srcSet = (v: { src: string; mobile: string }) => `${v.mobile} 760w, ${v.src} 1550w`
 
-/** Chapter 05. The configurator model in its default finish, from above and from the side, leading into the live studio. */
+/**
+ * Chapter 05. The configurator model from the side and from above, in the factory finish or one of the four featured
+ * liveries (pre-rendered by the owner: no 3D here), leading into the live studio with the same choice.
+ */
 function PaintExplorer() {
-  const { build, image } = paintRenders[0]
-  const finish = `${optionLabel('paint', build.paint)}, ${optionLabel('coat', build.coat).toLowerCase()} finish, with ${optionLabel('calipers', build.calipers).toLowerCase()} calipers`
+  // chosen: the pressed button; shown: the pair on screen, which changes only once both of its images are decoded.
+  const [pick, setPick] = useState({ chosen: 'none', shown: 'none' })
+  const request = useRef(0)
+  const choose = (id: string) => {
+    const r = ++request.current
+    setPick((p) => ({ ...p, chosen: id }))
+    const pair = views(id)
+    Promise.all((['profile', 'top'] as const).map((k) => {
+      const img = new Image()
+      img.sizes = sizes[k]
+      img.srcset = srcSet(pair[k])
+      img.src = pair[k].src
+      return img.decode()
+    })).then(
+      () => { if (r === request.current) setPick({ chosen: id, shown: id }) },
+      // Keep the last good pair, and the button that goes with it.
+      () => { if (r === request.current) setPick((p) => ({ ...p, chosen: p.shown })) },
+    )
+  }
+  const { profile, top } = views(pick.shown)
+  const b = parseBuild(chooseLivery(new URLSearchParams(), pick.shown))
+  const finish = `${b.livery.id === 'none' ? '' : `${b.livery.label} livery on `}${b.paint.label}, ${b.coat.label.toLowerCase()} finish, with ${b.calipers.label.toLowerCase()} calipers`
+  const choices = [{ id: 'none', name: liveries.default.label, chip: paintChip('red', 'metallic') }, ...liveries.homepage.map((id) => liveryById(id)!)]
 
   return (
     <section aria-labelledby="studio-title" className="relative overflow-clip border-y border-line bg-surface">
@@ -263,24 +291,32 @@ function PaintExplorer() {
         </div>
 
         <div className="relative" data-reveal="up">
-          {/* Top and side views as one composition (.finish-views in index.css), fitted to the space left by the heading and studio link. */}
-          <div className="absolute inset-0 grid grid-rows-1 place-items-center [container-type:size]">
+          {/* Side view left, top view (already turned) right, each whole and contained in its cell (.finish-views in index.css). */}
+          <div className="absolute inset-0 [container-type:size]">
             <div className="finish-views">
-              <img src={topRender.src} srcSet={topRender.srcSet} sizes="(min-width: 1024px) 36vw, 72vw" width={topRender.width} height={topRender.height} loading="lazy" decoding="async"
+              <img src={profile.src} srcSet={srcSet(profile)} sizes={sizes.profile} width={profile.width} height={profile.height} loading="lazy" decoding="async"
+                alt={`${carModel.name} from the side, ${finish}`} className="finish-side" />
+              <img src={top.src} srcSet={srcSet(top)} sizes={sizes.top} width={top.width} height={top.height} loading="lazy" decoding="async"
                 alt={`${carModel.name} from above, ${finish}`} className="finish-top" />
-              <div className="finish-side isolate">
-                <div aria-hidden className="absolute inset-x-[8%] top-[90%] -z-10 h-[6%] rounded-[50%] bg-black/70 blur-xl" />
-                <img src={image.src} srcSet={image.srcSet} sizes="(min-width: 1024px) 54vw, 72vw" width={image.width} height={image.height} loading="lazy" decoding="async"
-                  alt={`${carModel.name} from the side, ${finish}`} className="block h-auto w-full" />
-              </div>
             </div>
           </div>
         </div>
 
-
         <div className="flex flex-wrap items-center gap-x-8 gap-y-2 border-t border-line pt-2 md:[@media(min-height:700px)]:pt-4">
-          <Link to={`/configurator?${new URLSearchParams(build)}`} className="btn btn-primary">Open in the 3D studio <ArrowRight className="size-4" aria-hidden /></Link>
-          <p className="text-sm text-muted">Turn it in 3D, then change the wheels, calipers and trim.</p>
+          <div className="flex items-center gap-4">
+            <div className="flex gap-1.5" role="group" aria-label="Finish">
+              {choices.map((c) => (
+                <button key={c.id} type="button" onClick={() => choose(c.id)} aria-pressed={pick.chosen === c.id} title={c.name}
+                  className={`border p-0.5 transition-colors ${pick.chosen === c.id ? 'border-fg' : 'border-transparent hover:border-line-strong'}`}>
+                  <img src={c.chip} alt="" width={360} height={220} loading="lazy" decoding="async" className="block h-9 w-[3.375rem] border border-line-strong object-cover" />
+                  <span className="sr-only">{c.name}</span>
+                </button>
+              ))}
+            </div>
+            {/* Hidden on short screens, where the row has to leave room for the back-to-top button. */}
+            <p className="label text-muted [@media(max-height:500px)]:hidden">{choices.find((c) => c.id === pick.chosen)!.name}</p>
+          </div>
+          <Link to={finishLink(pick.chosen)} className="btn btn-primary">Open in the 3D studio <ArrowRight className="size-4" aria-hidden /></Link>
         </div>
       </div>
     </section>

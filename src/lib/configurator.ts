@@ -1,7 +1,23 @@
 /** Options for the 3D build configurator. The build lives in the URL so it can be shared. */
+import collection from '../../public/liveries/collection.json' with { type: 'json' }
+
 export interface ConfigOption { id: string; label: string; color: string }
 
+/**
+ * Livery editions, from the owner's manifest (public/liveries/collection.json): a graphic over a set paint and coat.
+ * The studio projects the graphic onto the body (carScene); the homepage shows the pre-rendered pair.
+ * 'none' is the factory finish (collection.default), which has no graphic.
+ */
+export const liveries = collection
+export type Livery = (typeof collection.liveries)[number]
+export const liveryById = (id: string): Livery | undefined => collection.liveries.find((l) => l.id === id)
+
 export const configOptions = {
+  // color is a CSS background for the summary swatch: the chip, or the paint ('body') when there is no graphic.
+  livery: [
+    { id: 'none', label: 'No livery', color: 'body' },
+    ...collection.studio.map((id) => liveryById(id)!).map((l) => ({ id: l.id, label: l.name, color: `center / cover url(${l.chip})` })),
+  ],
   paint: [
     { id: 'red', label: 'Racing Red', color: '#a3121a' },
     { id: 'obsidian', label: 'Obsidian Black', color: '#0e0f11' },
@@ -70,6 +86,7 @@ export type Build = Record<ConfigGroup, ConfigOption>
 export const configGroups = Object.keys(configOptions) as ConfigGroup[]
 
 export const groupTitles: Record<ConfigGroup, string> = {
+  livery: 'Livery',
   paint: 'Exterior color',
   coat: 'Paint finish',
   carbon: 'Carbon-fiber parts',
@@ -81,20 +98,43 @@ export const groupTitles: Record<ConfigGroup, string> = {
 
 /** Configurator steps: each shows one or more option groups. */
 export const configSteps = [
-  { id: 'exterior', label: 'Exterior', groups: ['paint', 'coat', 'carbon'] },
+  { id: 'exterior', label: 'Exterior', groups: ['livery', 'paint', 'coat', 'carbon'] },
   { id: 'wheels', label: 'Wheels', groups: ['wheels', 'finish', 'calipers'] },
   { id: 'interior', label: 'Interior', groups: ['interior'] },
 ] as const satisfies readonly { id: string; label: string; groups: readonly ConfigGroup[] }[]
 export type ConfigStep = (typeof configSteps)[number]['id']
 
-/** Reads a build from URL params; unknown or missing values fall back to the first option. */
+/** Reads a build from URL params; unknown or missing values fall back to the first option (no livery, Racing Red). */
 export function parseBuild(params: URLSearchParams): Build {
   const pick = (g: ConfigGroup) => configOptions[g].find((o) => o.id === params.get(g)) ?? configOptions[g][0]
-  return Object.fromEntries(configGroups.map((g) => [g, pick(g)])) as Build
+  const build = Object.fromEntries(configGroups.map((g) => [g, pick(g)])) as Build
+  // A livery always sits on its own paint; links without one keep the paint they chose.
+  const livery = liveryById(build.livery.id)
+  if (livery) build.paint = configOptions.paint.find((o) => o.id === livery.apply.paint)!
+  return build
+}
+
+/**
+ * Picks a livery in one step: its paint and coat, plus the trim of its renders (wheels, calipers, carbon, cabin) where
+ * the customer has not chosen any: a group missing from the link, or still as the previous livery set it. Trim the
+ * customer chose stays. 'none' (or an unknown id) removes the graphic and keeps the paint, filling the rest from the
+ * factory build: on empty params that is the factory build itself (the homepage's Factory choice).
+ */
+export function chooseLivery(params: URLSearchParams, id: string): URLSearchParams {
+  const livery = liveryById(id)
+  const { apply, suggestedTrim } = livery ?? collection.default
+  const previous: Record<string, string> = liveryById(params.get('livery') ?? '')?.suggestedTrim ?? {}
+  const next = new URLSearchParams(params)
+  next.set('livery', livery?.id ?? 'none')
+  for (const [g, v] of Object.entries({ ...suggestedTrim, ...apply })) {
+    const untouched = !next.has(g) || previous[g] === next.get(g)
+    if ((livery && g in apply) || untouched) next.set(g, v)
+  }
+  return next
 }
 
 export function describeBuild(b: Build): string {
-  return `${b.paint.label} ${b.coat.label.toLowerCase()} paint, ${b.carbon.label.toLowerCase()} trim, ${b.finish.label.toLowerCase()} ${b.wheels.label} wheels, ${b.calipers.label.toLowerCase()} calipers, ${b.interior.label} interior`
+  return `${b.livery.id === 'none' ? '' : `${b.livery.label} livery, `}${b.paint.label} ${b.coat.label.toLowerCase()} paint, ${b.carbon.label.toLowerCase()} trim, ${b.finish.label.toLowerCase()} ${b.wheels.label} wheels, ${b.calipers.label.toLowerCase()} calipers, ${b.interior.label} interior`
 }
 
 type Vec3 = readonly [number, number, number]

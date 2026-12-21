@@ -3,6 +3,8 @@
  * stays in the lazy three.js chunk.
  */
 import * as THREE from 'three'
+// The owner's livery sampling function, as supplied with public/liveries (projection cc458-local-1).
+import ccLiveryGlsl from './cc458.glsl?raw'
 
 /**
  * A dark photo studio built from emissive panels: one long overhead softbox and
@@ -87,6 +89,18 @@ interface TriplanarOptions {
   depth?: number
   /** Metallic flakes: random micro-normals in cells of this size (meters). */
   flakes?: number
+  /**
+   * Livery graphic (the owner's three-view atlas, sampled by cc458.glsl from body-local positions), laid over the paint
+   * color before lighting. Swap `value` to change it; a transparent pixel when there is none.
+   */
+  livery?: { value: THREE.Texture }
+}
+
+/** One transparent pixel: the livery uniform's value when no graphic is shown. */
+export const noLivery = () => {
+  const t = new THREE.DataTexture(new Uint8Array(4), 1, 1)
+  t.needsUpdate = true
+  return t
 }
 
 /**
@@ -105,6 +119,7 @@ export function triplanar<M extends THREE.MeshStandardMaterial>(material: M, o: 
     shader.uniforms.triDepth = { value: o.depth ?? 0 }
     shader.uniforms.triFlakes = { value: o.flakes ? 1 / o.flakes : 0 }
     shader.uniforms.triFlakeAmount = flakeAmount
+    if (o.livery) shader.uniforms.ccGraphic = o.livery
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vTriPos;\nvarying vec3 vTriNormal;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTriPos = position;\nvTriNormal = normal;')
@@ -135,8 +150,9 @@ vec3 triBump(vec3 pos, vec3 n, vec2 dH, float face) {
   vec3 r1 = cross(sy, n), r2 = cross(n, sx);
   float det = dot(sx, r1) * face;
   return normalize(abs(det) * n - sign(det) * (dH.x * r1 + dH.y * r2));
-}`)
-      .replace('#include <map_fragment>', o.map ? 'diffuseColor *= triSample(triMap);' : '#include <map_fragment>')
+}
+${o.livery ? ccLiveryGlsl : ''}`)
+      .replace('#include <map_fragment>', (o.map ? 'diffuseColor *= triSample(triMap);' : '#include <map_fragment>') + (o.livery ? '\ndiffuseColor.rgb = ccLivery(diffuseColor.rgb, vTriPos);' : ''))
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 ${o.height ? 'float triH = triSample(triHeight).r * triDepth;\nnormal = triBump(-vViewPosition, normal, vec2(dFdx(triH), dFdy(triH)), faceDirection);' : ''}
 ${o.flakes ? `// Random tilt per flake (any frame will do), faded out once flakes get smaller than a pixel to avoid grain.
@@ -144,7 +160,7 @@ vec3 triCell = vTriPos * triFlakes;
 normal = normalize(normal + (triHash(floor(triCell)) - 0.5) * 0.22 * triFlakeAmount * clamp(1.0 - length(fwidth(triCell)), 0.0, 1.0));` : ''}`)
   }
   // Separate shader programs per option set.
-  material.customProgramCacheKey = () => `tri:${!!o.map}:${!!o.height}:${!!o.flakes}`
+  material.customProgramCacheKey = () => `tri:${!!o.map}:${!!o.height}:${!!o.flakes}:${!!o.livery}`
   return material
 }
 

@@ -5,7 +5,7 @@ import { sampleVehicles } from '../src/data/vehicles.ts'
 import { parseVehicleQuery, segmentOptions, similarVehicles } from '../src/lib/vehicleQuery.ts'
 import { validateInquiry } from '../src/lib/validation.ts'
 import { defaultWorkshop } from '../src/lib/booking.ts'
-import { configOptions, describeBuild, paintChipNames, parseBuild } from '../src/lib/configurator.ts'
+import { chooseLivery, configGroups, configOptions, describeBuild, liveries, liveryById, paintChipNames, parseBuild } from '../src/lib/configurator.ts'
 import { existsSync } from 'node:fs'
 import { nextViewerStatus, viewerFailed, type ViewerEvent, type ViewerStatus } from '../src/lib/viewerState.ts'
 
@@ -48,9 +48,42 @@ test('parseBuild reads valid ids and falls back on bad ones', () => {
   assert.equal(describeBuild(b), 'Deep Blue metallic paint, body color trim, polished Silver wheels, red calipers, Black Leather interior')
 })
 
-test('the homepage finish link opens the studio on exactly that build', () => {
-  const b = parseBuild(new URLSearchParams('paint=red&coat=metallic&calipers=yellow&carbon=carbon&wheels=silver'))
-  assert.deepEqual([b.paint.id, b.coat.id, b.calipers.id, b.carbon.id, b.wheels.id], ['red', 'metallic', 'yellow', 'carbon', 'silver'])
+test('the homepage finish links open the studio on exactly the build of their renders', () => {
+  for (const id of ['none', ...liveries.homepage]) {
+    const l = liveryById(id) ?? liveries.default
+    const b = parseBuild(chooseLivery(new URLSearchParams(), id))
+    assert.equal(b.livery.id, id)
+    assert.deepEqual(configGroups.filter((g) => g !== 'livery').map((g) => b[g].id), configGroups.filter((g) => g !== 'livery').map((g) => ({ ...l.apply, ...l.suggestedTrim } as Record<string, string>)[g]), id)
+  }
+  // The factory link is the default build: Racing Red, no graphic.
+  assert.deepEqual(parseBuild(chooseLivery(new URLSearchParams(), 'none')), parseBuild(new URLSearchParams()))
+})
+
+test('a livery sets its paint and coat, keeps chosen trim, and never outlives a plain paint', () => {
+  const next = chooseLivery(new URLSearchParams('paint=blue&wheels=gold&calipers=black'), 'vector-08')
+  assert.deepEqual(['livery', 'paint', 'coat', 'wheels', 'calipers', 'finish'].map((k) => next.get(k)), ['vector-08', 'silver', 'metallic', 'gold', 'black', 'satin'])
+  // Changing the livery again keeps the customer's trim but replaces what the first livery set (satin finish, black cabin).
+  const again = chooseLivery(next, 'verde-27')
+  assert.deepEqual(['wheels', 'calipers', 'finish', 'interior'].map((k) => again.get(k)), ['gold', 'black', 'satin', 'tan'])
+  assert.equal(chooseLivery(chooseLivery(new URLSearchParams(), 'verde-27'), 'vector-08').get('wheels'), 'black')
+  // No livery takes the graphic off and keeps the paint.
+  assert.deepEqual([...['livery', 'paint'].map((k) => chooseLivery(next, 'none').get(k))], ['none', 'silver'])
+  // A link's livery wins over a stray paint; unknown liveries and old links keep their plain paint.
+  assert.equal(parseBuild(new URLSearchParams('livery=riviera&paint=red')).paint.id, 'blue')
+  assert.deepEqual(['livery', 'paint'].map((k) => parseBuild(new URLSearchParams('livery=nope&paint=chalk'))[k as 'paint'].id), ['none', 'chalk'])
+  assert.equal(parseBuild(new URLSearchParams('paint=green')).paint.id, 'green')
+  assert.equal(describeBuild(parseBuild(next)), 'Vector 08 livery, Silver Metallic metallic paint, exposed carbon fiber trim, satin Gold wheels, black calipers, Black Leather interior')
+})
+
+test('every livery in the manifest has valid studio ids and its files', () => {
+  for (const id of liveries.studio) {
+    const l = liveryById(id)!
+    assert.ok(configOptions.paint.some((o) => o.id === l.apply.paint) && configOptions.coat.some((o) => o.id === l.apply.coat), id)
+    for (const [g, v] of Object.entries(l.suggestedTrim)) assert.ok(configOptions[g as 'wheels'].some((o) => o.id === v), `${id} ${g}`)
+    for (const f of [l.decal, l.decalMobile, l.chip, l.thumbnail]) assert.ok(existsSync(`public${f}`), f)
+  }
+  for (const id of liveries.homepage) for (const v of Object.values(liveryById(id)!.home!)) for (const f of [v.src, v.mobile]) assert.ok(existsSync(`public${f}`), f)
+  for (const v of Object.values(liveries.default.home)) for (const f of [v.src, v.mobile]) assert.ok(existsSync(`public${f}`), f)
 })
 
 test('every paint has a chip in every finish', () => {

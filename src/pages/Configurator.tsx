@@ -5,7 +5,7 @@ import { CarStage } from '../components/CarStage'
 import { Seo } from '../components/Seo'
 import { carModel, images, paintChip } from '../config/images'
 import { viewerFailed, type ViewerStatus } from '../lib/viewerState'
-import { backdrops, cameraLabels, cameraViews, carStateDefault, configGroups, configOptions, configSteps, describeBuild, groupTitles, parseBuild, stepViews, type Backdrop, type CameraView, type CarState, type ConfigGroup, type ConfigStep, type PaintId } from '../lib/configurator'
+import { backdrops, cameraLabels, cameraViews, carStateDefault, chooseLivery, configGroups, configOptions, configSteps, describeBuild, groupTitles, liveryById, parseBuild, stepViews, type Backdrop, type CameraView, type CarState, type ConfigGroup, type ConfigStep, type PaintId } from '../lib/configurator'
 
 const SAVED = 'cc-build'
 
@@ -48,7 +48,9 @@ export default function Configurator() {
     setView(stepViews[s])
   }
   const choose = (g: ConfigGroup, id: string) => {
-    const next = new URLSearchParams(params)
+    // A livery brings its paint and coat in the same step; a plain paint takes the graphic off.
+    const next = g === 'livery' ? chooseLivery(params, id) : new URLSearchParams(params)
+    if (g === 'paint') next.delete('livery')
     next.set(g, id)
     setParams(next, { replace: true, preventScrollReset: true })
     setCopied(undefined)
@@ -127,7 +129,22 @@ export default function Configurator() {
                 <span className="font-display text-xl font-semibold uppercase">{groupTitles[g]}</span>
                 <span className="label text-muted">{build[g].label}</span>
               </legend>
-              <div className="mt-3 flex flex-wrap gap-1.5">
+              {g === 'livery' ? (
+                // Liveries: the owner's chips with their names, and No livery showing the plain paint.
+                <div className="mt-3 grid grid-cols-4 gap-1.5">
+                  {configOptions.livery.map((o) => {
+                    const on = build.livery.id === o.id
+                    const chip = liveryById(o.id)?.chip ?? paintChip(build.paint.id as PaintId, build.coat.id)
+                    return (
+                      <label key={o.id} className={`cursor-pointer border p-0.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${on ? 'border-fg' : 'border-transparent hover:border-line-strong'}`}>
+                        <input type="radio" name={g} value={o.id} checked={on} onChange={() => choose(g, o.id)} className="sr-only" />
+                        <img src={chip} alt="" width={360} height={220} decoding="async" className="block aspect-[18/11] w-full border border-line-strong object-cover" />
+                        <span className={`label mt-1 block truncate text-[0.625rem] ${on ? 'text-fg' : 'text-muted'}`}>{o.label}</span>
+                      </label>
+                    )
+                  })}
+                </div>
+              ) : <div className="mt-3 flex flex-wrap gap-1.5">
                 {configOptions[g].map((o) => {
                   const on = build[g].id === o.id
                   return (
@@ -140,7 +157,7 @@ export default function Configurator() {
                     </label>
                   )
                 })}
-              </div>
+              </div>}
             </fieldset>
           ))}
         </div>

@@ -5,8 +5,8 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { Reflector } from 'three/addons/objects/Reflector.js'
 import { carModel } from '../config/images'
-import { backdrops, cameraViews, paintFinishes, type Backdrop, type Build, type CameraView, type CarPart } from '../lib/configurator'
-import { carbonWeave, floorFade, lensGlow, lightPool, makeCalipers, studioEnvironment, triplanar } from './carMaterials'
+import { backdrops, cameraViews, liveryById, paintFinishes, type Backdrop, type Build, type CameraView, type CarPart } from '../lib/configurator'
+import { carbonWeave, floorFade, lensGlow, lightPool, makeCalipers, noLivery, studioEnvironment, triplanar } from './carMaterials'
 import { paintBadges } from './carBadges'
 import { carRig, cutOut } from './carRig'
 
@@ -80,8 +80,41 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
 
   const weave = carbonWeave()
   const leatherGrain = new THREE.TextureLoader().load(carModel.leatherGrain, (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true })
-  // Clearcoated metallic paint with flakes under the lacquer.
-  const paint = triplanar(new THREE.MeshPhysicalMaterial({ color: '#a3121a', metalness: 0.45, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.02 }), { scale: 1, flakes: 0.0015 })
+  // Clearcoated metallic paint with flakes under the lacquer. The body (doors and bonnet included, they keep its material
+  // when cut out) carries the livery; carbon parts in body color get the same paint without it.
+  const graphic: { value: THREE.Texture } = { value: noLivery() }
+  const blank = graphic.value
+  const makePaint = (livery?: typeof graphic) => triplanar(new THREE.MeshPhysicalMaterial({ color: '#a3121a', metalness: 0.45, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.02 }), { scale: 1, flakes: 0.0015, livery })
+  const paint = makePaint(graphic)
+  const trimPaint = makePaint()
+  // Phones and GPUs without 4096px textures get the 2048px atlas.
+  const smallAtlas = renderer.capabilities.maxTextureSize < 4096 || Math.min(screen.width, screen.height) < 768
+  let liveryId = 'none'
+  let liveryRequest = 0
+  const showGraphic = (t: THREE.Texture) => {
+    const old = graphic.value
+    graphic.value = t
+    if (old !== blank) old.dispose()
+  }
+  // One texture at a time, loaded when chosen. A load overtaken by a newer choice is dropped; a failed one leaves plain paint.
+  const setLivery = (id: string) => {
+    if (id === liveryId) return
+    liveryId = id
+    const request = ++liveryRequest
+    const livery = liveryById(id)
+    if (!livery) return showGraphic(blank)
+    new THREE.TextureLoader().load(smallAtlas ? livery.decalMobile : livery.decal, (t) => {
+      if (disposed || request !== liveryRequest) return t.dispose()
+      t.colorSpace = THREE.SRGBColorSpace
+      t.flipY = false
+      t.premultiplyAlpha = false
+      t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping
+      t.minFilter = THREE.LinearMipmapLinearFilter
+      t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy())
+      t.needsUpdate = true
+      showGraphic(t)
+    }, undefined, () => { if (request === liveryRequest) showGraphic(blank) })
+  }
   const rims = new THREE.MeshStandardMaterial({ color: '#c2c5ca', ...finishes.polished })
   const calipers = new THREE.MeshPhysicalMaterial({ color: '#e2b007', roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.1 })
   const discs = new THREE.MeshStandardMaterial({ color: '#6b6e73', metalness: 1, roughness: 0.42 })
@@ -295,15 +328,18 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
   }
   function apply(b: Build, now = false) {
     current = b
-    fadeTo(paint.color, b.paint.color, now)
     const { flakes, ...coat } = paintFinishes[b.coat.id as keyof typeof paintFinishes]
-    Object.assign(paint, coat)
-    paint.userData.flakeAmount.value = flakes
+    for (const m of [paint, trimPaint]) {
+      fadeTo(m.color, b.paint.color, now)
+      Object.assign(m, coat)
+      m.userData.flakeAmount.value = flakes
+    }
+    setLivery(b.livery.id)
     fadeTo(rims.color, b.wheels.color, now)
     Object.assign(rims, finishes[b.finish.id as keyof typeof finishes])
     fadeTo(calipers.color, b.calipers.color, now)
     fadeTo(leather.color, b.interior.color, now)
-    const trim = b.carbon.id === 'carbon' ? carbon : b.carbon.id === 'black' ? blackGloss : paint
+    const trim = b.carbon.id === 'carbon' ? carbon : b.carbon.id === 'black' ? blackGloss : trimPaint
     for (const m of carbonParts) m.material = trim
   }
 
@@ -351,10 +387,10 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
       controls.dispose()
       draco.dispose()
       scene.environment?.dispose()
-      for (const t of [weave.map, weave.height, leatherGrain, fade, poolTex, lensTex, badgeTex]) t?.dispose()
+      for (const t of [weave.map, weave.height, leatherGrain, fade, poolTex, lensTex, badgeTex, graphic.value, blank]) t?.dispose()
       mirror.dispose()
       // Every material drawn, plus the trim finishes not applied right now (apply swaps them in and out).
-      const materials = new Set<THREE.Material>([paint, carbon, blackGloss])
+      const materials = new Set<THREE.Material>([paint, trimPaint, carbon, blackGloss])
       scene.traverse((o) => {
         if (!(o instanceof THREE.Mesh)) return
         o.geometry.dispose()

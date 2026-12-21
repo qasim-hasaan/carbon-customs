@@ -1,0 +1,274 @@
+{
+  "version": 1,
+  "model": "/models/ferrari.glb",
+  "targetMesh": "body",
+  "modelSHA256": "cafe3f48da6797aa9bde75ca768bc5b57db366575fd233e90df186ae988a876e",
+  "projection": "cc458-local-1",
+  "default": {
+    "id": "none",
+    "label": "Factory",
+    "paint": "red",
+    "baseColorSRGB": "#a3121a",
+    "decal": null,
+    "apply": {
+      "paint": "red",
+      "coat": "metallic"
+    },
+    "suggestedTrim": {
+      "wheels": "silver",
+      "finish": "polished",
+      "interior": "black",
+      "calipers": "yellow",
+      "carbon": "carbon"
+    },
+    "home": {
+      "profile": {
+        "src": "/liveries/factory/profile.webp",
+        "mobile": "/liveries/factory/profile-760.webp",
+        "width": 1550,
+        "height": 550
+      },
+      "top": {
+        "src": "/liveries/factory/top.webp",
+        "mobile": "/liveries/factory/top-760.webp",
+        "width": 1550,
+        "height": 1302
+      }
+    }
+  },
+  "liveries": [
+    {
+      "order": 1,
+      "id": "verde-27",
+      "name": "Verde 27",
+      "palette": [
+        "#F5ECD2",
+        "#CA9C52",
+        "#112922"
+      ],
+      "detail": "Twin ivory stripes, gold pinlines and hand-drawn 27 roundels on forest green.",
+      "baseColorSRGB": "#1d3a2a",
+      "apply": {
+        "paint": "green",
+        "coat": "gloss"
+      },
+      "suggestedTrim": {
+        "wheels": "bronze",
+        "finish": "satin",
+        "calipers": "bronze",
+        "interior": "tan",
+        "carbon": "carbon"
+      },
+      "decal": "/liveries/verde-27/decal-4096.png",
+      "decalMobile": "/liveries/verde-27/decal-2048.png",
+      "thumbnail": "/liveries/verde-27/thumb.webp",
+      "chip": "/liveries/verde-27/chip.webp",
+      "home": {
+        "profile": {
+          "src": "/liveries/verde-27/profile.webp",
+          "mobile": "/liveries/verde-27/profile-760.webp",
+          "width": 1550,
+          "height": 550
+        },
+        "top": {
+          "src": "/liveries/verde-27/top.webp",
+          "mobile": "/liveries/verde-27/top-760.webp",
+          "width": 1550,
+          "height": 1302
+        }
+      }
+    },
+    {
+      "order": 2,
+      "id": "alpine-arc",
+      "name": "Alpine Arc",
+      "palette": [
+        "#0C204B",
+        "#1558C5",
+        "#68C5EB"
+      ],
+      "detail": "A cobalt sweep over the rear haunch, with an offset navy stripe on chalk white.",
+      "baseColorSRGB": "#e3e0d8",
+      "apply": {
+        "paint": "chalk",
+        "coat": "gloss"
+      },
+      "suggestedTrim": {
+        "wheels": "gunmetal",
+        "finish": "satin",
+        "calipers": "blue",
+        "interior": "black",
+        "carbon": "carbon"
+      },
+      "decal": "/liveries/alpine-arc/decal-4096.png",
+      "decalMobile": "/liveries/alpine-arc/decal-2048.png",
+      "thumbnail": "/liveries/alpine-arc/thumb.webp",
+      "chip": "/liveries/alpine-arc/chip.webp",
+      "home": {
+        "profile": {
+          "src": "/liveries/alpine-arc/profile.webp",
+          "mobile": "/liveries/alpine-arc/profile-760.webp",
+          "width": 1550,
+          "height": 550
+        },
+        "top": {
+          "src": "/liveries/alpine-arc/top.webp",
+          "mobile": "/liveries/alpine-arc/top-760.webp",
+          "width": 1550,
+          "height": 1302
+        }
+      }
+    },
+    {
+      "order": 3,
+      "id": "nero-filo",
+      "name": "Nero Filo",
+      "palette": [
+        "#D9B67A",
+        "#785336",
+        "#302923"
+      ],
+      "detail": "Champagne coachlines trace the hood and rise above smoked bronze sills.",
+      "baseColorSRGB": "#0e0f11",
+      "apply": {
+        "paint": "obsidian",
+        "coat": "metallic"
+      },
+      "suggestedTrim": {
+        "wheels": "bronze",
+        "finish": "polished",
+        "calipers": "black",
+        "interior": "tan",
+        "carbon": "carbon"
+      },
+      "decal": "/liveries/nero-filo/decal-4096.png",
+      "decalMobile": "/liveries/nero-filo/decal-2048.png",
+      "thumbnail": "/liveries/nero-filo/thumb.webp",
+      "chip": "/liveries/nero-filo/chip.webp",
+      "home": {
+        "profile": {
+          "src": "/liveries/nero-filo/profile.webp",
+          "mobile": "/liveries/nero-filo/profile-760.webp",
+          "width": 1550,
+          "height": 550
+        },
+        "top": {
+          "src": "/liveries/nero-filo/top.webp",
+          "mobile": "/liveries/nero-filo/top-760.webp",
+          "width": 1550,
+          "height": 1302
+        }
+      }
+    },
+    {
+      "order": 4,
+      "id": "riviera",
+      "name": "Riviera",
+      "palette": [
+        "#F4EDDA",
+        "#057C87",
+        "#21C5BF"
+      ],
+      "detail": "Midnight blue with a turquoise waterline, a tapered deck stripe and ivory edging.",
+      "baseColorSRGB": "#16284a",
+      "apply": {
+        "paint": "blue",
+        "coat": "metallic"
+      },
+      "suggestedTrim": {
+        "wheels": "silver",
+        "finish": "polished",
+        "calipers": "blue",
+        "interior": "cream",
+        "carbon": "carbon"
+      },
+      "decal": "/liveries/riviera/decal-4096.png",
+      "decalMobile": "/liveries/riviera/decal-2048.png",
+      "thumbnail": "/liveries/riviera/thumb.webp",
+      "chip": "/liveries/riviera/chip.webp",
+      "home": {
+        "profile": {
+          "src": "/liveries/riviera/profile.webp",
+          "mobile": "/liveries/riviera/profile-760.webp",
+          "width": 1550,
+          "height": 550
+        },
+        "top": {
+          "src": "/liveries/riviera/top.webp",
+          "mobile": "/liveries/riviera/top-760.webp",
+          "width": 1550,
+          "height": 1302
+        }
+      }
+    },
+    {
+      "order": 5,
+      "id": "vector-08",
+      "name": "Vector 08",
+      "palette": [
+        "#1C2026",
+        "#E52E21",
+        "#8A1523",
+        "#F2EFE9"
+      ],
+      "detail": "Vermilion cuts across silver and graphite with a compact 08 on each door.",
+      "baseColorSRGB": "#9da1a7",
+      "apply": {
+        "paint": "silver",
+        "coat": "metallic"
+      },
+      "suggestedTrim": {
+        "wheels": "black",
+        "finish": "satin",
+        "calipers": "red",
+        "interior": "black",
+        "carbon": "carbon"
+      },
+      "decal": "/liveries/vector-08/decal-4096.png",
+      "decalMobile": "/liveries/vector-08/decal-2048.png",
+      "thumbnail": "/liveries/vector-08/thumb.webp",
+      "chip": "/liveries/vector-08/chip.webp"
+    },
+    {
+      "order": 6,
+      "id": "giallo-v",
+      "name": "Giallo V",
+      "palette": [
+        "#15171C",
+        "#333841",
+        "#969FA4"
+      ],
+      "detail": "A graphite hood chevron, dark rear quarters and a graduated set of strakes.",
+      "baseColorSRGB": "#e2b007",
+      "apply": {
+        "paint": "yellow",
+        "coat": "gloss"
+      },
+      "suggestedTrim": {
+        "wheels": "black",
+        "finish": "matte",
+        "calipers": "yellow",
+        "interior": "black",
+        "carbon": "carbon"
+      },
+      "decal": "/liveries/giallo-v/decal-4096.png",
+      "decalMobile": "/liveries/giallo-v/decal-2048.png",
+      "thumbnail": "/liveries/giallo-v/thumb.webp",
+      "chip": "/liveries/giallo-v/chip.webp"
+    }
+  ],
+  "homepage": [
+    "verde-27",
+    "alpine-arc",
+    "nero-filo",
+    "riviera"
+  ],
+  "studio": [
+    "verde-27",
+    "alpine-arc",
+    "nero-filo",
+    "riviera",
+    "vector-08",
+    "giallo-v"
+  ]
+}

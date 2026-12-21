@@ -223,12 +223,14 @@ test('menu fits one screen without scrolling, with full-size links, and closes w
   await page.context().close()
 })
 
-test('the homepage paint studio fits one frame with the top and side views and the studio link', async () => {
+test('the homepage paint studio fits one frame with the side and top views, the finish choices and the studio link', async () => {
   const { page } = await open('/')
   const studio = page.getByRole('region', { name: /Choose the finish/ })
+  // The chips are decorative (alt=""), so the only images are the two views.
   const views = studio.getByRole('img')
   const studioLink = studio.getByRole('link', { name: 'Open in the 3D studio' })
-  assert.equal(await studio.locator('input, label').count(), 0)
+  const choices = studio.getByRole('group', { name: 'Finish' }).getByRole('button')
+  assert.deepEqual(await choices.allTextContents(), ['Factory', 'Verde 27', 'Alpine Arc', 'Nero Filo', 'Riviera'])
   await page.evaluate(() => document.fonts.ready)
 
   for (const [w, h] of [[1851, 935], [1366, 768], [1024, 600], [740, 360], [390, 844], [360, 640]]) {
@@ -241,22 +243,32 @@ test('the homepage paint studio fits one frame with the top and side views and t
     await views.evaluateAll((imgs: HTMLImageElement[]) => Promise.all(imgs.map((img) => img.decode())))
     const sectionBox = (await studio.boundingBox())!
     assert.ok(sectionBox.y + sectionBox.height <= h + 1, `studio is taller than the frame at ${w}x${h}`)
-    const [top, side] = await Promise.all((await views.all()).map(async (v) => (await v.boundingBox())!))
+    const [side, top] = await Promise.all((await views.all()).map(async (v) => (await v.boundingBox())!))
     const link = (await studioLink.boundingBox())!
-    // One composition: the turned top view above (or level with) the side view. Phones show both at one width;
-    // desktop runs the side view large on the left and the top view smaller on the right.
-    const [topWidth, sideWidth] = await views.evaluateAll((imgs: HTMLImageElement[]) => imgs.map((img) => img.offsetWidth))
+    // Side view first: left of the top view, or above it when stacked. Phones keep one width (one scale);
+    // desktop runs the side view larger on the left.
+    const [sideWidth, topWidth] = await views.evaluateAll((imgs: HTMLImageElement[]) => imgs.map((img) => img.offsetWidth))
     const desktop = w >= 1024 && h > 500 && w > h
-    assert.ok(top.y + top.height / 2 <= side.y + side.height / 2 + 2, `top view sits below the side view at ${w}x${h}`)
-    assert.ok(desktop ? side.x < top.x && sideWidth > topWidth : Math.abs(topWidth - sideWidth) <= 1, `views are not laid out as designed at ${w}x${h}`)
+    assert.ok(side.x + side.width <= top.x + 1 || side.y + side.height <= top.y + 1, `the side view is not first at ${w}x${h}`)
+    assert.ok(desktop ? sideWidth > topWidth : Math.abs(topWidth - sideWidth) <= 1, `views are not laid out as designed at ${w}x${h}`)
     assert.ok(Math.max(top.y + top.height, side.y + side.height) <= link.y, `a view overlaps the studio link at ${w}x${h}`)
-    for (const control of [...await views.all(), studioLink]) {
+    for (const control of [...await views.all(), ...await choices.all(), studioLink]) {
       const box = (await control.boundingBox())!
       assert.ok(box.x >= 0 && box.x + box.width <= w && box.y >= 0 && box.y + box.height <= h, `studio control is off screen at ${w}x${h}`)
     }
   }
 
-  assert.equal(new URL((await studioLink.getAttribute('href'))!, base).searchParams.get('paint'), 'red')
+  const link = async () => Object.fromEntries(new URL((await studioLink.getAttribute('href'))!, base).searchParams)
+  assert.deepEqual([(await link()).livery, (await link()).paint], ['none', 'red'])
+  // A livery swaps both views together, and the studio link carries it with its paint and trim; Factory goes back.
+  await studio.getByRole('button', { name: 'Verde 27' }).click()
+  await studio.getByRole('img', { name: /from the side, Verde 27 livery/ }).waitFor()
+  await studio.getByRole('img', { name: /from above, Verde 27 livery/ }).waitFor()
+  assert.equal(await studio.getByRole('button', { name: 'Verde 27' }).getAttribute('aria-pressed'), 'true')
+  assert.deepEqual((({ livery, paint, coat, wheels, interior }) => [livery, paint, coat, wheels, interior])(await link()), ['verde-27', 'green', 'gloss', 'bronze', 'tan'])
+  await studio.getByRole('button', { name: 'Factory' }).click()
+  await studio.getByRole('img', { name: /from the side, Racing Red/ }).waitFor()
+  assert.deepEqual([(await link()).livery, (await link()).paint], ['none', 'red'])
   await page.context().close()
 })
 
@@ -324,8 +336,11 @@ test('contact form: validation, prefill and a stored inquiry', async () => {
 
 test('configurator: options update the URL, the 3D model loads and the build reaches the request form', async () => {
   const { page, problems } = await open('/configurator', 390)
+  // A livery brings its paint in the same step; a plain paint takes the livery off again.
+  await page.locator('label').filter({ hasText: 'Verde 27' }).click()
+  await page.waitForFunction(() => new URLSearchParams(location.search).get('livery') === 'verde-27' && new URLSearchParams(location.search).get('paint') === 'green')
   await page.getByTitle('Deep Blue').click()
-  await page.waitForFunction(() => location.search.includes('paint=blue'))
+  await page.waitForFunction(() => location.search.includes('paint=blue') && !location.search.includes('livery'))
   await page.getByRole('button', { name: 'Reset view' }).waitFor({ timeout: 30000 })
   // Vehicle controls: toggles report their state, the horn sounds while held, reset leaves the build alone, and none
   // of them moves the camera.

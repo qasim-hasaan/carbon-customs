@@ -1,7 +1,7 @@
 import { Box } from 'lucide-react'
 import { lazy, Suspense, useCallback, useState } from 'react'
 import { images, paintChip } from '../config/images'
-import { configGroups, configOptions, type Backdrop, type Build, type CameraView, type CarState, type PaintId } from '../lib/configurator'
+import { configGroups, configOptions, liveryById, type Backdrop, type Build, type CameraView, type CarState, type PaintId } from '../lib/configurator'
 import type { ViewerStatus } from '../lib/viewerState'
 import { ErrorBoundary } from './ErrorBoundary'
 
@@ -30,8 +30,8 @@ export function CarStage({ live, onStart, build, view, onReset, backdrop, car, o
       {reference && (
         <p className="label absolute left-3 top-3 flex items-center gap-2.5 border border-line-strong bg-bg/90 py-1.5 pl-2.5 pr-3 text-muted md:left-5 md:top-5">
           Reference view <span className="text-line-strong">·</span>
-          <img src={paintChip(build.paint.id as PaintId, build.coat.id)} alt="" width={240} height={160} className="h-3.5 w-5 border border-line-strong object-cover" />
-          <span className="text-fg">{build.paint.label}, {build.coat.label.toLowerCase()}</span>
+          <img src={liveryById(build.livery.id)?.chip ?? paintChip(build.paint.id as PaintId, build.coat.id)} alt="" width={240} height={160} className="h-3.5 w-5 border border-line-strong object-cover" />
+          <span className="text-fg">{build.livery.id !== 'none' && `${build.livery.label} on `}{build.paint.label}, {build.coat.label.toLowerCase()}</span>
         </p>
       )}
       {live ? (
