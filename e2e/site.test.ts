@@ -243,9 +243,9 @@ test('the homepage paint studio fits one frame with the top and side views and t
     assert.ok(sectionBox.y + sectionBox.height <= h + 1, `studio is taller than the frame at ${w}x${h}`)
     const [top, side] = await Promise.all((await views.all()).map(async (v) => (await v.boundingBox())!))
     const link = (await studioLink.boundingBox())!
-    // One composition: the turned top view left of the side view, both images the same width (one scale).
+    // One composition: the turned top view above (or level with) the side view, both images the same width (one scale).
     const widths = await views.evaluateAll((imgs: HTMLImageElement[]) => imgs.map((img) => img.offsetWidth))
-    assert.ok(top.x + top.width / 2 < side.x + side.width / 2 && Math.abs(widths[0] - widths[1]) <= 1, `views are not one composition at one scale at ${w}x${h}`)
+    assert.ok(top.y + top.height / 2 <= side.y + side.height / 2 + 2 && Math.abs(widths[0] - widths[1]) <= 1, `views are not one composition at one scale at ${w}x${h}`)
     assert.ok(Math.max(top.y + top.height, side.y + side.height) <= link.y, `a view overlaps the studio link at ${w}x${h}`)
     for (const control of [...await views.all(), studioLink]) {
       const box = (await control.boundingBox())!

@@ -126,10 +126,23 @@
   .finish-top { left: 3.75%; top: 23.5%; rotate: -30deg; }
   .finish-side { left: 51.5%; top: 56%; }
   @container (aspect-ratio < 1.4) {
-    .finish-views { aspect-ratio: 1; width: min(100cqw, 100cqh); }
-    .finish-views > * { width: 72%; }
-    .finish-top { left: 8%; top: 17.5%; rotate: -35deg; }
-    .finish-side { left: 25%; top: 73.5%; }
+    /* Both centered, one above the other, the same width (one scale). */
+    .finish-views { aspect-ratio: 1 / 1.15; width: min(100cqw, calc(100cqh / 1.15)); }
+    .finish-views > * { left: 8%; width: 84%; }
+    .finish-top { top: 18.3%; rotate: -35deg; }
+    .finish-side { top: 73.9%; }
+  }
+  /* Phone landscape and other short screens: the cars share the first row with the heading and sit right of it,
+     using the room under it, both the same size on one center line. */
+  @media (min-width: 640px) and (max-height: 500px) {
+    .paint-explorer { grid-template-columns: minmax(0, 1fr); }
+    .paint-explorer > :first-child { grid-area: 1 / 1; z-index: 1; align-self: start; }
+    .paint-explorer > :nth-child(2) { grid-area: 1 / 1; }
+    /* Starts right of the heading, which is about 7 times its font size (Home.tsx) wide. */
+    .finish-views { aspect-ratio: 2.28; width: min(228cqh, 100cqw - 7 * clamp(2rem, min(6vw, 10svh), 6rem)); justify-self: end; }
+    .finish-views > * { width: 44.4%; }
+    .finish-top { left: 3.4%; top: 23.2%; }
+    .finish-side { left: 54.6%; top: 34%; }
   }
   /* Light editorial chapter: the same utilities, re-pointed at paper and ink. */
   .theme-paper {
