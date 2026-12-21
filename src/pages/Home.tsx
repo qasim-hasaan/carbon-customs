@@ -394,8 +394,9 @@ function ServiceIndex() {
 /** Chapter 07. The work itself, in three short films. */
 function Inside() {
   return (
-    <section aria-labelledby="inside-title" className="section border-t border-line">
-      <div className="container-page">
+    // From lg up the chapter fits one window: the films take the height the heading leaves, never narrower than 4:5.
+    <section aria-labelledby="inside-title" className="section border-t border-line lg:flex lg:h-svh lg:min-h-[44rem] lg:flex-col lg:py-14">
+      <div className="container-page lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
         <div className="grid gap-8 lg:grid-cols-12" data-reveal="mask">
           <div className="lg:col-span-8">
             <ChapterMark n="07">Inside Carbon Customs</ChapterMark>
@@ -410,10 +411,10 @@ function Inside() {
           </div>
         </div>
         {/* Film strip: the work itself, in motion. */}
-        <ul className="mt-16 grid gap-6 md:grid-cols-3" aria-label="In the bays">
+        <ul className="mt-16 grid gap-6 md:grid-cols-3 lg:mt-10 lg:min-h-0 lg:flex-1 lg:grid-rows-1" aria-label="In the bays">
           {[films.polish, films.ceramic, films.engine].map((f, i) => (
-            <li key={f.src} data-reveal="image" style={stagger(i)}>
-              <Film film={f} frameClassName="aspect-video md:aspect-[4/5]" />
+            <li key={f.src} data-reveal="image" style={stagger(i)} className="lg:min-h-0 lg:@container">
+              <Film film={f} frameClassName="aspect-video md:aspect-[4/5] lg:aspect-auto lg:h-full lg:max-h-[125cqw]" />
             </li>
           ))}
         </ul>

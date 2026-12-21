@@ -23,10 +23,11 @@ function ScrollManager() {
   // While a position is being restored, the page may still be too short for it: don't save the clamped value.
   const restoring = useRef(false)
   useEffect(() => {
-    const save = () => { if (!restoring.current) scrollPositions.set(key, window.scrollY) }
+    // The path check: a new, shorter page clamps the scroll before this listener moves to its key; don't let that count here.
+    const save = () => { if (!restoring.current && window.location.pathname === pathname) scrollPositions.set(key, window.scrollY) }
     window.addEventListener('scroll', save, { passive: true })
     return () => window.removeEventListener('scroll', save)
-  }, [key])
+  }, [key, pathname])
   useEffect(() => {
     const target = hash && document.getElementById(hash.slice(1))
     const saved = pop ? scrollPositions.get(key) : undefined

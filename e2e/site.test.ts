@@ -473,6 +473,11 @@ test('with motion: smooth scroll reveals sections, the assembly advances and rev
   await page.waitForFunction(() => [...document.querySelectorAll('[aria-labelledby="inside-title"] [data-reveal]')].some((e) => e.hasAttribute('data-in')))
   await scrollTo('[aria-label="In the bays"]')
   await page.waitForFunction(() => [...document.querySelectorAll('video')].some((v) => !v.paused))
+  // No visible control: the frame itself pauses the film (WCAG 2.2.2).
+  const film = page.locator('[aria-label="In the bays"] li').first()
+  await film.getByRole('button', { name: /^Pause film/ }).click()
+  await film.getByRole('button', { name: /^Play film/ }).waitFor()
+  assert.equal(await film.locator('video').evaluate((v: HTMLVideoElement) => v.paused), true)
   assert.deepEqual(problems, [])
   await page.context().close()
 })
