@@ -40,15 +40,19 @@ function ScrollManager() {
       for (const t of inputs) removeEventListener(t, stop)
     }
     if (saved !== undefined) {
-      // The page's data and images are still arriving and its layout still shifts: hold the position for a
-      // second, unless the visitor scrolls or types first.
-      const until = performance.now() + 1000
+      // The page's data may arrive late (slow phones, slow networks) and its layout shifts as images load: keep
+      // trying for up to 3 s until the position is reachable, then hold it a moment longer while things settle.
+      // The visitor scrolling or typing ends it at once.
+      const now = () => performance.now()
+      const deadline = now() + 3000
+      let reached = 0
       restoring.current = true
       for (const t of inputs) addEventListener(t, stop, { passive: true })
       const restore = () => {
         if (Math.abs(window.scrollY - saved) > 2) window.scrollTo({ top: saved, behavior: 'instant' })
-        if (performance.now() < until) frame = requestAnimationFrame(restore)
-        else stop()
+        if (Math.abs(window.scrollY - saved) <= 2) reached ||= now()
+        if ((reached && now() - reached > 600) || now() > deadline) stop()
+        else frame = requestAnimationFrame(restore)
       }
       restore()
     } else if (target) target.scrollIntoView()
