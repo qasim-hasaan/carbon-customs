@@ -256,10 +256,6 @@
   align-items: center;
   gap: 10px;
 }
-.cc-note em {
-  font-style: normal;
-  color: #687984;
-}
 @media (max-width: 900px) and (min-height: 621px) {
   .cc-machine {
     --travel: 270svh;
@@ -328,9 +324,6 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
-  .cc-note span:last-child {
-    display: none;
   }
   .cc-note {
     justify-content: center;

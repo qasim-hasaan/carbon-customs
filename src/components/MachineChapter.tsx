@@ -292,9 +292,6 @@ export function MachineChapter() {
                 </>
               )}
             </span>
-            <span>
-              Concept study <em>/</em> 458
-            </span>
           </footer>
         </div>
       </div>
