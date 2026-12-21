@@ -249,11 +249,9 @@ function ShowroomReel() {
 
 const optionLabel = (group: 'paint' | 'coat' | 'calipers', id: string) => configOptions[group].find((o) => o.id === id)!.label
 
-/** Chapter 05. Paint and finish explorer: renders of the configurator model, leading into the live studio. */
+/** Chapter 05. One render of the configurator model in its default finish, leading into the live studio. */
 function PaintExplorer() {
-  const [active, setActive] = useState(0)
-  const { build } = paintRenders[active]
-  const swatch = (id: string) => configOptions.paint.find((o) => o.id === id)!.color
+  const { build, image } = paintRenders[0]
 
   return (
     <section aria-labelledby="studio-title" className="relative overflow-clip border-y border-line bg-surface">
@@ -269,33 +267,16 @@ function PaintExplorer() {
             <div className="relative isolate aspect-[2400/762] w-[min(100cqw,65rem,calc(100cqh*2400/762))]">
               <p aria-hidden className="display pointer-events-none absolute inset-x-0 top-[8%] -z-10 select-none text-center text-[min(16cqw,50cqh,11rem)] text-fg/[0.045]">{optionLabel('paint', build.paint)}</p>
               <div aria-hidden className="absolute inset-x-[8%] top-[90%] -z-10 h-[6%] rounded-[50%] bg-black/70 blur-xl" />
-              {paintRenders.map((r, i) => (
-                <img key={r.build.paint} src={r.image.src} srcSet={r.image.srcSet} sizes="(min-width: 1040px) 1040px, 100vw" width={r.image.width} height={r.image.height} loading="lazy" decoding="async"
-                  alt={i === active ? `${carModel.name} in ${optionLabel('paint', r.build.paint)}, ${optionLabel('coat', r.build.coat).toLowerCase()} finish, with ${optionLabel('calipers', r.build.calipers).toLowerCase()} calipers` : ''}
-                  aria-hidden={i !== active}
-                  className={`absolute inset-x-0 top-0 w-full transition-[opacity,translate] duration-700 ease-[var(--ease)] ${i === active ? 'opacity-100' : 'translate-x-4 opacity-0'}`} />
-              ))}
+              <img src={image.src} srcSet={image.srcSet} sizes="(min-width: 1040px) 1040px, 100vw" width={image.width} height={image.height} loading="lazy" decoding="async"
+                alt={`${carModel.name} in ${optionLabel('paint', build.paint)}, ${optionLabel('coat', build.coat).toLowerCase()} finish, with ${optionLabel('calipers', build.calipers).toLowerCase()} calipers`}
+                className="absolute inset-x-0 top-0 w-full" />
             </div>
           </div>
         </div>
 
-        <fieldset className="min-w-0">
-          <legend className="label text-muted">Paint and finish</legend>
-          <div className="mt-2 grid w-fit grid-cols-4 gap-2 sm:grid-cols-8">
-            {paintRenders.map((r, i) => (
-              <label key={r.build.paint} title={`${optionLabel('paint', r.build.paint)}, ${optionLabel('coat', r.build.coat)}`}
-                className={`relative grid size-11 cursor-pointer place-items-center border transition-[border-color] duration-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent sm:[@media(min-height:700px)]:size-14 ${i === active ? 'border-fg' : 'border-line-strong hover:border-muted'}`}>
-                <input type="radio" name="paint-explorer" className="sr-only" checked={i === active} onChange={() => setActive(i)} />
-                <span className="sr-only">{optionLabel('paint', r.build.paint)}, {optionLabel('coat', r.build.coat).toLowerCase()}</span>
-                <span aria-hidden className={`size-7 transition-transform duration-300 ease-[var(--ease)] sm:[@media(min-height:700px)]:size-9 ${i === active ? 'scale-100' : 'scale-90'}`}
-                  style={{ background: `${r.build.coat === 'matte' ? '' : 'linear-gradient(150deg,rgb(255 255 255 / 0.45),transparent 38%),'}${swatch(r.build.paint)}` }} />
-              </label>
-            ))}
-          </div>
-          <p className="mt-2 font-display text-xl uppercase md:[@media(min-height:700px)]:text-2xl" aria-live="polite">
-            {optionLabel('paint', build.paint)} <span className="text-muted">· {optionLabel('coat', build.coat)} · {optionLabel('calipers', build.calipers)} calipers</span>
-          </p>
-        </fieldset>
+        <p className="font-display text-xl uppercase md:[@media(min-height:700px)]:text-2xl">
+          {optionLabel('paint', build.paint)} <span className="text-muted">· {optionLabel('coat', build.coat)} · {optionLabel('calipers', build.calipers)} calipers</span>
+        </p>
 
         <div className="flex flex-wrap items-center gap-x-8 gap-y-2 border-t border-line pt-2 md:[@media(min-height:700px)]:pt-4">
           <Link to={`/configurator?${new URLSearchParams(build)}`} className="btn btn-primary">Open in the 3D studio <ArrowRight className="size-4" aria-hidden /></Link>
