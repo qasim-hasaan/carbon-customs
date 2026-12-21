@@ -1,6 +1,6 @@
 # Carbon Customs
 
-<a href="https://carbon-customs-iota.vercel.app"><img src="docs/screenshots/home.webp" alt="Carbon Customs homepage: a real-time 3D render of a red Ferrari 458 behind the headline Engineered Obsession" width="100%"></a>
+<a href="https://carbon-customs-iota.vercel.app"><img src="docs/screenshots/home.webp" alt="Carbon Customs homepage: a studio render of a red Ferrari 458 Spider between the words of the headline Engineered Obsession" width="100%"></a>
 
 Website and staff platform for Carbon Customs, a **fictional concept** vehicle showroom and automotive workshop for cars and motorcycles. The business, people, prices and policies are invented and the site says so; the platform itself is real: inquiries, booking requests and custom build requests are stored, and staff manage them in a protected admin.
 
@@ -10,7 +10,7 @@ Website and staff platform for Carbon Customs, a **fictional concept** vehicle s
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/configurator.webp" alt="Customization studio: 3D Ferrari 458 with exterior color, paint finish and carbon-fiber part options"><br><sub><b>Studio</b> · real-time 3D configurator with paint, finish, wheels and interior</sub></td>
+    <td width="50%"><img src="docs/screenshots/configurator.webp" alt="Customization studio: still of the Ferrari 458 Spider beside exterior color chips, paint finish and carbon-fiber part options"><br><sub><b>Studio</b> · real-time 3D configurator with paint, finish, wheels and interior</sub></td>
     <td width="50%"><img src="docs/screenshots/showroom.webp" alt="Showroom page headed The Collection, with a spotlighted Lamborghini Huracán"><br><sub><b>Showroom</b> · server-side filters, search, sort and paging</sub></td>
   </tr>
   <tr>

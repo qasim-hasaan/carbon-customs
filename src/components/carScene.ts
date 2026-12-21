@@ -14,10 +14,6 @@ export interface Scene {
   apply: (b: Build) => void
   goTo: (v: CameraView, spin?: boolean) => void
   setBackdrop: (b: Backdrop) => void
-  /** Scripted camera: glide toward this position and target (scroll-driven chapters). */
-  fly: (pos: THREE.Vector3Tuple, target: THREE.Vector3Tuple, speed?: number) => void
-  /** Turns the car and the stage dial, in radians. */
-  spin: (angle: number) => void
   /** Headlights and daytime running lights on or off, with a short electronic fade. */
   setLights: (on: boolean) => void
   /** Opens or closes the doors or the bonnet (with `parts`). The camera stays where the visitor left it. */
@@ -29,55 +25,8 @@ export interface Scene {
 export interface SceneOptions {
   /** The car alone on a transparent background (renders the homepage cut-outs). */
   alpha?: boolean
-  /** Camera driven by code only: no orbit controls, no auto-rotate, no opening flight. */
-  scripted?: boolean
-  /** The built studio set: dial rings on the floor, light blades and an overhead softbox. */
-  stage?: boolean
-  /** Cut out the doors and bonnet so they can open (the configurator; the homepage chapter has no use for them). */
+  /** Cut out the doors and bonnet so they can open (the configurator; renders have no use for them). */
   parts?: boolean
-}
-
-/**
- * A precision-instrument set built from primitives: a dial of 120 ticks with a red index ring
- * around the turntable, five vertical light blades on an arc behind the car and a long softbox
- * overhead. All emissive, so they read in the paint and in the mirror floor without extra lights.
- */
-function buildStage() {
-  const stage = new THREE.Group()
-  const line = (color: string, opacity = 1) => new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, toneMapped: false, side: THREE.DoubleSide })
-  const flat = (geo: THREE.BufferGeometry, mat: THREE.Material, y = 0.004) => { const m = new THREE.Mesh(geo, mat); m.rotation.x = -Math.PI / 2; m.position.y = y; return m }
-
-  const dial = new THREE.Group()
-  dial.add(flat(new THREE.RingGeometry(3.05, 3.075, 160), line('#ee3f3f')))
-  dial.add(flat(new THREE.RingGeometry(3.55, 3.56, 160), line('#e9e7e2', 0.35)))
-  dial.add(flat(new THREE.RingGeometry(4.6, 4.605, 160), line('#e9e7e2', 0.12)))
-  const tick = new THREE.PlaneGeometry(0.012, 1)
-  const ticks = new THREE.InstancedMesh(tick, line('#e9e7e2', 0.5), 120)
-  const m = new THREE.Matrix4()
-  for (let i = 0; i < 120; i++) {
-    const a = (i / 120) * Math.PI * 2
-    const len = i % 10 === 0 ? 0.32 : i % 5 === 0 ? 0.2 : 0.1
-    const r = 3.6 + len / 2
-    m.compose(new THREE.Vector3(Math.sin(a) * r, 0.004, Math.cos(a) * r), new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, a)), new THREE.Vector3(1, len, 1))
-    ticks.setMatrixAt(i, m)
-  }
-  dial.add(ticks)
-  stage.add(dial)
-
-  const blade = new THREE.BoxGeometry(0.035, 3.4, 0.035)
-  const bladeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffffff').multiplyScalar(2.2), toneMapped: false })
-  for (let i = 0; i < 5; i++) {
-    // Behind the car as seen from the front views (the nose points to -z).
-    const a = (i - 2) * 0.32
-    const b = new THREE.Mesh(blade, bladeMat)
-    b.position.set(Math.sin(a) * 7.5, 1.7, Math.cos(a) * 7.5)
-    stage.add(b)
-  }
-  const softbox = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 0.9), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffffff').multiplyScalar(1.6), toneMapped: false, side: THREE.DoubleSide }))
-  softbox.rotation.x = Math.PI / 2
-  softbox.position.y = 4.2
-  stage.add(softbox)
-  return { stage, dial }
 }
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -86,7 +35,7 @@ const BG = backdrops[0].bg
 const finishes = { polished: { metalness: 1, roughness: 0.12 }, satin: { metalness: 0.9, roughness: 0.38 }, matte: { metalness: 0.6, roughness: 0.75 } }
 
 /** `alpha` renders the car alone on a transparent background (used to render the homepage hero cut-out). */
-export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatus: (s: 'ready' | 'error' | 'lost') => void, onProgress: (pct: number | null) => void, { alpha = false, scripted = false, stage = false, parts = false }: SceneOptions = {}): Scene & { dispose: () => void; render: () => void } {
+export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatus: (s: 'ready' | 'error' | 'lost') => void, onProgress: (pct: number | null) => void, { alpha = false, parts = false }: SceneOptions = {}): Scene & { dispose: () => void; render: () => void } {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha, preserveDrawingBuffer: alpha })
   const dpr = Math.min(window.devicePixelRatio, 2)
   renderer.setPixelRatio(dpr)
@@ -108,16 +57,12 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
   controls.minDistance = 0.5
   controls.maxDistance = 10
   controls.maxPolarAngle = Math.PI / 2 - 0.04
-  controls.enabled = !scripted
-  // OrbitControls sets touch-action: none on the canvas even when disabled, so a scroll-driven
-  // scene would swallow every swipe on phones: detach its listeners and give the canvas back.
-  if (scripted) controls.disconnect()
-  controls.autoRotate = !reducedMotion() && !scripted
+  controls.autoRotate = !reducedMotion()
   controls.autoRotateSpeed = 0.5
   controls.addEventListener('start', () => { controls.autoRotate = false; flight = null })
   // Opening shot: the camera glides in from a wide, high angle once the model is ready.
   const front = cameraViews.front
-  const still = reducedMotion() || scripted
+  const still = reducedMotion()
   camera.position.set(...front.pos).multiplyScalar(still ? 1 : 1.7).setY(still ? front.pos[1] : 4.2)
   controls.target.set(...front.target)
 
@@ -129,9 +74,7 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
   floor.rotation.x = -Math.PI / 2
   floor.position.y = 0.001
   if (!alpha) scene.add(mirror, floor)
-  const set = stage && !alpha ? buildStage() : null
-  if (set) scene.add(set.stage)
-  // The car and its generated calipers turn together, like a turntable.
+  // The car and its generated calipers, kept together in one group.
   const turntable = new THREE.Group()
   scene.add(turntable)
 
@@ -153,7 +96,7 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
   const carbonParts: THREE.Mesh[] = []
   // Headlights: daytime running lights and the main lamps fade separately (the ignition runs one after the other).
   // The homepage chapter keeps them a touch lower than the studio.
-  const peak = { lens: stage ? 2.2 : 2.8, drl: stage ? 3.2 : 4, housing: stage ? 0.05 : 0.07, pool: stage ? 0.2 : 0.28 }
+  const peak = { lens: 2.8, drl: 4, housing: 0.07, pool: 0.28 }
   const glow: Partial<Record<'lens' | 'drl' | 'housing', THREE.MeshStandardMaterial>> = {}
   const day = { v: 0, target: 0, rate: 1, delay: 0 }
   const lamp = { v: 0, target: 0, rate: 1, delay: 0 }
@@ -308,7 +251,6 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
   io.observe(host)
 
   let flight: { pos: THREE.Vector3; target: THREE.Vector3; speed: number } | null = null
-  let spinTo = 0
   // Colors ease to their new value, so each change is visible as it happens.
   const fades: [THREE.Color, THREE.Color][] = []
   let last = 0
@@ -338,10 +280,7 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
       controls.target.lerp(flight.target, f)
       if (camera.position.distanceTo(flight.pos) < 0.001 && controls.target.distanceTo(flight.target) < 0.001) flight = null
     }
-    turntable.rotation.y += (spinTo - turntable.rotation.y) * (1 - Math.exp(-dt * 5))
-    if (set) set.dial.rotation.y = turntable.rotation.y * 0.5
-    if (scripted) camera.lookAt(controls.target)
-    else controls.update(dt)
+    controls.update(dt)
     renderer.render(scene, camera)
     if (announce) { announce = false; onStatus('ready') }
   })
@@ -387,11 +326,6 @@ export function buildScene(canvas: HTMLCanvasElement, host: HTMLElement, onStatu
       if (reducedMotion()) { camera.position.copy(pos); controls.target.copy(target) }
       else flight = { pos, target, speed: 1 }
     },
-    fly: (pos, target, speed = 2.5) => {
-      flight = { pos: new THREE.Vector3(...pos), target: new THREE.Vector3(...target), speed }
-      if (reducedMotion()) { camera.position.copy(flight.pos); controls.target.copy(flight.target); flight = null }
-    },
-    spin: (angle) => { spinTo = angle },
     setLights: (on) => {
       lightsOn = on
       if (!glow.lens) return // applied when the model arrives
