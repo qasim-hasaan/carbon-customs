@@ -264,7 +264,7 @@ function PaintExplorer() {
 
         <div className="relative" data-reveal="up">
           {/* Top and side views as one composition (.finish-views in index.css), fitted to the space left by the heading and studio link. */}
-          <div className="absolute inset-0 grid place-items-center [container-type:size]">
+          <div className="absolute inset-0 grid grid-rows-1 place-items-center [container-type:size]">
             <div className="finish-views">
               <img src={topRender.src} srcSet={topRender.srcSet} sizes="(min-width: 1200px) 560px, 72vw" width={topRender.width} height={topRender.height} loading="lazy" decoding="async"
                 alt={`${carModel.name} from above, ${finish}`} className="finish-top" />
