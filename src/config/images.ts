@@ -74,14 +74,6 @@ export const images = {
   workshopHall: cc('hall'),
   servicesBanner: cc('polishing'),
   manifesto: cc('manifesto'),
-  // Generated concept study of the studio's open-top 458 (owner-supplied kit, public/images/cc-v2); a dark studio, shown whole.
-  layersProfile: {
-    src: '/images/cc-v2/458-profile-1672.webp',
-    srcSet: '/images/cc-v2/458-profile-640.webp 640w, /images/cc-v2/458-profile-1080.webp 1080w, /images/cc-v2/458-profile-1672.webp 1672w',
-    alt: 'Side profile of a red Ferrari 458 Spider, top down, with silver five-spoke wheels and yellow brake calipers in a dark studio',
-    width: 1672,
-    height: 941,
-  },
   inspection: cc('inspection'),
   workshopDaily: cc('daily'),
   areaShowroom: cc('showroom'),
@@ -297,3 +289,6 @@ export const wheelCursor = {
   caliper: '/images/cursor/wheel-caliper.webp',
   front: '/images/cursor/wheel-front.webp',
 }
+
+// Chapter 03. Still studies rendered from the same assembly for reduced motion and non-WebGL browsers.
+export const assemblyStills = ['frame','stance','carbon','surface','complete'].map(id => '/images/assembly/'+id+'.webp')

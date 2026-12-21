@@ -1,8 +1,9 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
-import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import gsap from 'gsap'
 import { Link } from 'react-router'
 import { ChapterMark, MaskedLines } from '../components/Chapter'
+import { MachineChapter } from '../components/MachineChapter'
 import { IntroCurtain } from '../components/IntroCurtain'
 import { Seo } from '../components/Seo'
 import { SmartImage } from '../components/SmartImage'
@@ -30,7 +31,7 @@ export default function Home() {
       <IntroCurtain />
       <Hero />
       <Manifesto />
-      <Layers />
+      <MachineChapter />
       <ShowroomReel />
       <PaintExplorer />
       <ServiceIndex />
@@ -162,93 +163,7 @@ function Manifesto() {
   )
 }
 
-/** The layers of a build, in order; the last one sums them up. */
-const layers = [
-  { id: 'proportion', name: 'Proportion', text: 'We measure the car before we touch it: ride height, wheel offset, panel gaps. Every later layer is checked against those numbers.', image: images.layersProfile, contain: true, link: { to: '/services#exterior', label: 'Exterior customization' } },
-  { id: 'surface', name: 'Surface', text: 'Paint corrected panel by panel, then sealed under a ceramic coating, so color, depth and gloss read as one finish.', image: serviceImages['detailing'], link: { to: '/services#detailing', label: 'Ceramic coating and detailing' } },
-  { id: 'carbon', name: 'Carbon', text: 'Carbon-fiber parts with the weave lined up from panel to panel, test-fitted before they are clear-coated.', image: serviceImages['carbon-fiber'], link: { to: '/services#carbon-fiber', label: 'Carbon-fiber components' } },
-  { id: 'stance', name: 'Stance', text: 'Coilovers set to the measured ride height, bigger brakes behind the wheels, calipers in the color you choose.', image: serviceImages['suspension-brakes'], link: { to: '/services#suspension-brakes', label: 'Suspension and brake upgrades' } },
-  { id: 'yours', name: 'Yours', text: 'Try every layer on the same car in the 3D studio, then send us the build. You get a written plan and a quote.', image: images.configuratorPoster, link: null },
-] as const
-
-/** What the studio lets you choose for each layer, counted from the configurator's own options. */
-const studioChoices = [
-  ['Paint', `${configOptions.paint.length} colors, ${configOptions.coat.length} finishes`],
-  ['Carbon', configOptions.carbon.map((o) => o.label.toLowerCase()).join(', ')],
-  ['Wheels', `${configOptions.wheels.length} colors, ${configOptions.finish.length} finishes`],
-  ['Calipers', `${configOptions.calipers.length} colors`],
-] as const
-
-/** Chapter 03. A build in layers: pick a layer to see it; no pinned scroll, and stacked on phones. */
-function Layers() {
-  const [active, setActive] = useState(0)
-  const layer = layers[active]
-  const choose = (i: number, focus = true) => {
-    const next = (i + layers.length) % layers.length
-    setActive(next)
-    if (focus) document.getElementById(`layer-tab-${layers[next].id}`)?.focus()
-  }
-  // Tabs: arrow keys move between layers, Home and End jump to the ends.
-  const onKey = (e: KeyboardEvent) => {
-    const to = { ArrowRight: active + 1, ArrowDown: active + 1, ArrowLeft: active - 1, ArrowUp: active - 1, Home: 0, End: layers.length - 1 }[e.key]
-    if (to === undefined) return
-    e.preventDefault()
-    choose(to)
-  }
-  return (
-    <section aria-labelledby="layers-title" className="section border-t border-line">
-      <div className="container-page grid gap-10 lg:grid-cols-12 lg:gap-x-10">
-        <div className="min-w-0 lg:col-span-4" data-reveal="mask">
-          <ChapterMark n="03">The machine</ChapterMark>
-          <h2 id="layers-title" className="display display-md mt-6"><MaskedLines lines={['Built in', <>layers<span className="text-accent">.</span></>]} /></h2>
-          <div role="tablist" aria-label="Layers of a build" onKeyDown={onKey}
-            className="mt-8 flex overflow-x-auto border-t border-line-strong [scrollbar-width:none] lg:mt-12 lg:flex-col lg:overflow-visible">
-            {layers.map((l, i) => (
-              <button key={l.id} id={`layer-tab-${l.id}`} type="button" role="tab" aria-selected={i === active} aria-controls="layer-panel" tabIndex={i === active ? 0 : -1} onClick={() => setActive(i)}
-                className={`group relative flex min-h-12 shrink-0 items-baseline gap-4 border-line py-3 pr-5 text-left transition-colors duration-200 lg:border-b lg:pr-0 ${i === active ? 'text-fg' : 'text-fg/55 hover:text-fg'}`}>
-                <span className={`label w-6 ${i === active ? 'text-accent' : 'text-muted'}`}>{pad(i + 1)}</span>
-                <span className="font-display text-2xl font-semibold uppercase leading-none lg:text-3xl">{l.name}</span>
-                <span aria-hidden className={`absolute -top-px left-0 h-0.5 bg-accent transition-[width] duration-300 ease-[var(--ease)] lg:hidden ${i === active ? 'w-full' : 'w-0'}`} />
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div id="layer-panel" role="tabpanel" aria-labelledby={`layer-tab-${layer.id}`} className="min-w-0 lg:col-span-8">
-          <div className="relative aspect-video overflow-hidden border border-line bg-[#050505]">
-            <img key={layer.id} src={layer.image.src} srcSet={layer.image.srcSet} sizes="(min-width: 1024px) 60vw, 100vw" alt={layer.image.alt} width={layer.image.width} height={layer.image.height} loading="lazy" decoding="async"
-              className={`swap-in size-full ${'contain' in layer ? 'object-contain' : 'object-cover'}`} />
-          </div>
-          <div key={layer.id} className="swap-in mt-6 grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
-            <div>
-              <h3 className="display text-4xl">{layer.name}</h3>
-              <p className="mt-3 max-w-xl leading-relaxed text-muted">{layer.text}</p>
-              {layer.id === 'yours' && (
-                <dl className="mono mt-5 max-w-xl border-t border-line text-sm">
-                  {studioChoices.map(([k, v]) => (
-                    <div key={k} className="flex justify-between gap-6 border-b border-line py-2.5"><dt className="label text-muted">{k}</dt><dd className="text-right text-fg">{v}</dd></div>
-                  ))}
-                </dl>
-              )}
-            </div>
-            {layer.link ? (
-              <Link to={layer.link.to} className="inline-flex min-h-11 items-center gap-2 font-display text-lg font-semibold uppercase tracking-[0.06em] hover:text-accent">{layer.link.label} <ArrowRight className="size-4" aria-hidden /></Link>
-            ) : (
-              <Link to="/configurator" className="btn btn-primary">Build yours <ArrowRight className="size-4" aria-hidden /></Link>
-            )}
-          </div>
-          {layer.id !== 'yours' && (
-            <button type="button" onClick={() => choose(active + 1, false)} className="label mt-6 inline-flex min-h-11 items-center gap-2 text-muted hover:text-fg">
-              Next layer: {layers[active + 1].name} <ArrowRight className="size-3.5" aria-hidden />
-            </button>
-          )}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/** Chapter 03. Featured stock from the database, one vehicle at a time. */
+/** Chapter 04. Featured stock from the database, one vehicle at a time. */
 function ShowroomReel() {
   const featured = useAsync(getFeaturedVehicles, [])
   const [index, setIndex] = useState(0)

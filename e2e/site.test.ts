@@ -366,7 +366,7 @@ test('configurator: a failed 3D view keeps the still, says why, and Retry brings
   await noGl.page.context().close()
 })
 
-test('with motion: smooth scroll reveals sections, the layers study switches and films play, all without errors', async () => {
+test('with motion: smooth scroll reveals sections, the assembly advances and reverses and films play, all without errors', async () => {
   // Every other test runs with reduced motion; this one runs the GSAP/Lenis path a visitor normally gets.
   const { page, problems } = await open('/', 1440, (p) => p.context().addInitScript(() => sessionStorage.setItem('cc-intro-seen', '1')))
   await page.emulateMedia({ reducedMotion: 'no-preference' })
@@ -381,23 +381,35 @@ test('with motion: smooth scroll reveals sections, the layers study switches and
       await page.waitForTimeout(80)
     }
   }
-  const threeD: string[] = []
-  page.on('request', (r) => /\.glb|carScene|CarViewer/.test(r.url()) && threeD.push(r.url()))
+  const chapter = page.locator('.cc-machine')
+  const pin = chapter.locator('.cc-pin')
   await scrollTo('#layers-title')
-  // Chapters are tabs: a click or an arrow key changes the panel, and the page never pins or scrolls on its own.
-  // Let the smooth scroll come to rest first.
-  let y = -1
-  for (let i = 0; i < 40 && y !== (y = await page.evaluate(() => scrollY)); i++) await page.waitForTimeout(150)
-  await page.getByRole('tab', { name: /Stance/ }).click()
-  await page.getByRole('tabpanel').getByRole('heading', { name: 'Stance' }).waitFor()
-  await page.keyboard.press('ArrowRight')
-  await page.getByRole('tabpanel').getByRole('link', { name: /Build yours/ }).waitFor()
-  assert.ok(Math.abs((await page.evaluate(() => scrollY)) - y) < 2)
+  await page.waitForSelector('.cc-machine:is([data-view="live"],[data-view="still"])', { timeout: 60000 })
+  // Let the wheel's smooth scroll come to rest first (Lenis keeps easing below a pixel), or it undoes an instant jump.
+  await page.waitForFunction(() => !document.documentElement.classList.contains('lenis-scrolling'))
+  const seek = async (p: number) => {
+    await chapter.evaluate((el, progress) => {
+      const h = el.querySelector<HTMLElement>('.cc-pin')!.offsetHeight
+      window.scrollTo(0, scrollY + el.getBoundingClientRect().top + progress * (el.getBoundingClientRect().height - h))
+    }, p)
+    await page.waitForFunction((progress) => Math.abs(Number(document.querySelector<HTMLElement>('.cc-pin')?.dataset.progress) - progress) < .008, p)
+  }
+  for (const [p, name] of [[.02,'Proportion'],[.28,'Stance'],[.48,'Carbon'],[.67,'Surface'],[.99,'Yours'],[.67,'Surface'],[.28,'Stance'],[.01,'Proportion']] as const) {
+    await seek(p)
+    await chapter.getByRole('heading', { name: new RegExp(name) }).waitFor()
+    const rect = (await pin.boundingBox())!
+    assert.ok(Math.abs(rect.y) < 2 && Math.abs(rect.height - page.viewportSize()!.height) < 2)
+  }
+  await page.getByRole('tab', { name: 'Stance' }).click()
+  await chapter.getByRole('heading', { name: /Stance/ }).waitFor()
+  await page.keyboard.press('End')
+  await chapter.getByRole('link', { name: /Build yours/ }).waitFor()
+  // End scrolls smoothly to the last stage's focus; let it land before moving on.
+  await page.waitForFunction(() => Math.abs(Number(document.querySelector<HTMLElement>('.cc-pin')?.dataset.progress) - .98) < .008)
   await scrollTo('#inside-title')
   await page.waitForFunction(() => [...document.querySelectorAll('[aria-labelledby="inside-title"] [data-reveal]')].some((e) => e.hasAttribute('data-in')))
   await scrollTo('[aria-label="In the bays"]')
   await page.waitForFunction(() => [...document.querySelectorAll('video')].some((v) => !v.paused))
-  assert.deepEqual(threeD, [], 'the homepage never downloads the 3D viewer')
   assert.deepEqual(problems, [])
   await page.context().close()
 })
