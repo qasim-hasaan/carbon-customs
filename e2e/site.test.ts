@@ -283,10 +283,13 @@ test('the homepage paint studio fits one frame with the side and top views, the 
 test('showroom filters, empty state and reset', async () => {
   const { page } = await open('/showroom')
   const cards = page.locator('main article')
-  // The spotlight car sits above the grid, so the grid leaves it out instead of showing it twice.
-  await waitForCount(cards, sampleVehicles.length - 1)
-  const spotlight = await page.locator('main h2 a').first().getAttribute('href')
-  assert.equal(await cards.locator(`a[href="${spotlight}"]`).count(), 0, 'spotlight car is not repeated in the grid')
+  // Every vehicle is in the grid (the sample fits one page), and the heading stays on one line.
+  await waitForCount(cards, sampleVehicles.length)
+  for (const w of [1440, 1024, 768, 390, 320]) {
+    await resize(page, w)
+    assert.equal(await page.locator('h1').evaluate((h) => h.getClientRects().length === 1 && h.scrollWidth <= h.clientWidth + 1 && h.getBoundingClientRect().height < parseFloat(getComputedStyle(h).fontSize) * 1.5), true, `The collection wraps or overflows at ${w}px`)
+  }
+  await resize(page, 1440)
   await page.getByRole('button', { name: 'SUVs' }).click()
   await page.getByLabel('Make').selectOption('Porsche')
   await waitForCount(cards, 1)
@@ -294,7 +297,7 @@ test('showroom filters, empty state and reset', async () => {
   await page.getByLabel('Search').fill('tractor')
   await page.getByRole('heading', { name: 'No vehicles match' }).waitFor()
   await page.getByRole('button', { name: 'Reset filters' }).click()
-  await waitForCount(cards, sampleVehicles.length - 1)
+  await waitForCount(cards, sampleVehicles.length)
   // Back from a vehicle returns to the same place in the list.
   await cards.last().scrollIntoViewIfNeeded()
   const y = await page.evaluate(() => scrollY)
@@ -303,7 +306,7 @@ test('showroom filters, empty state and reset', async () => {
   await page.waitForURL(/\/showroom\/.+/)
   await page.getByRole('heading', { level: 1 }).waitFor()
   await page.goBack()
-  await waitForCount(cards, sampleVehicles.length - 1)
+  await waitForCount(cards, sampleVehicles.length)
   await page.waitForFunction((y) => Math.abs(scrollY - y) < 3, y)
   await page.context().close()
 })

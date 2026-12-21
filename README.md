@@ -11,7 +11,7 @@ Website and staff platform for Carbon Customs, a **fictional concept** vehicle s
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/configurator.webp" alt="Customization studio: the Ferrari 458 Spider in 3D in the green Verde 27 livery, beside livery chips, exterior color chips, paint finish and carbon-fiber part options"><br><sub><b>Studio</b> · real-time 3D configurator with six liveries, paint, finish, wheels and interior</sub></td>
-    <td width="50%"><img src="docs/screenshots/showroom.webp" alt="Showroom page headed The Collection, with a spotlighted Lamborghini Huracán"><br><sub><b>Showroom</b> · server-side filters, search, sort and paging</sub></td>
+    <td width="50%"><img src="docs/screenshots/showroom.webp" alt="Showroom page headed The Collection on one line, above category tabs, search and filters and a grid of vehicle cards"><br><sub><b>Showroom</b> · server-side filters, search, sort and paging</sub></td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/book.webp" alt="Book a service: checklist of workshop services with descriptions"><br><sub><b>Booking</b> · services, free times per day, held until staff confirm</sub></td>

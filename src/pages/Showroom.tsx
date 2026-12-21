@@ -1,15 +1,13 @@
-import { ArrowRight, ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from 'lucide-react'
 import { useState, type CSSProperties } from 'react'
-import { Link, useSearchParams } from 'react-router'
-import { VehicleImage } from '../components/VehicleImage'
+import { useSearchParams } from 'react-router'
 import { Seo } from '../components/Seo'
 import { LoadError, Loading } from '../components/StatusMessage'
 import { VehicleCard } from '../components/VehicleCard'
 import { images } from '../config/images'
 import { useAsync, useDebounced } from '../hooks/useAsync'
-import { availabilityLabel, formatDistance, formatPrice } from '../lib/format'
 import { parseVehicleQuery, segmentOptions, sortOptions } from '../lib/vehicleQuery'
-import { getFeaturedVehicles, getMakes, searchVehicles } from '../services/vehicleService'
+import { getMakes, searchVehicles } from '../services/vehicleService'
 
 type Param = 'type' | 'make' | 'q' | 'sort' | 'available' | 'page'
 
@@ -20,14 +18,10 @@ export default function Showroom() {
   const settled = useDebounced(params.toString(), 250)
   const { data, loading, error } = useAsync(() => searchVehicles(new URLSearchParams(settled)), [settled], { keepPrevious: true })
   const makes = useAsync(getMakes, [])
-  const featured = useAsync(getFeaturedVehicles, [])
-  // The most exclusive featured car still for sale.
-  const spotlight = featured.data?.filter((v) => v.availability === 'available').sort((a, b) => b.pricing.price - a.pricing.price)[0]
   // On phones the filter fields fold away behind one button; the category tabs stay visible.
   const [filtersOpen, setFiltersOpen] = useState(false)
   const filtered = params.size > 0
-  // The spotlight car already sits above the grid, so the grid leaves it out.
-  const results = (data?.items ?? []).filter((v) => filtered || v.id !== spotlight?.id)
+  const results = data?.items ?? []
   const total = data?.total ?? 0
   const pages = data ? Math.ceil(data.total / data.pageSize) : 1
   const page = data?.page ?? 1
@@ -51,39 +45,13 @@ export default function Showroom() {
       <Seo title="Vehicle Inventory" description="Browse sports cars, hot hatches, pickup trucks, SUVs, sedans and motorcycles at Carbon Customs, from a Mazda MX-5 to a McLaren 720S." image={images.areaShowroom.src} />
       <section className="border-b border-line">
         <div className="container-page grid gap-8 pb-10 pt-8 md:pt-12 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-8">
+          <div className="@container lg:col-span-8">
             <p className="label mb-6 flex items-center gap-3 text-muted"><span className="size-1.5 bg-accent" aria-hidden />Showroom{data && <> · {data.total} {data.total === 1 ? 'vehicle' : 'vehicles'}</>}</p>
-            <h1 className="display text-[clamp(4rem,13vw,13rem)]">The collection<span className="text-accent">.</span></h1>
+            {/* One line at every width: the heading is about 6 times its font size wide, so the size follows its column. */}
+            <h1 className="display whitespace-nowrap text-[length:min(13rem,calc(100cqw/6.1))]">The collection<span className="text-accent">.</span></h1>
           </div>
           <p className="max-w-md leading-relaxed text-muted md:text-lg lg:col-span-4">Sports cars, hot hatches, trucks, SUVs, sedans and motorcycles, each inspected on 120 points before it goes on sale.</p>
         </div>
-        {/* Holds the spotlight's space while featured vehicles load, so the filters and grid do not jump down. */}
-        {featured.loading && !filtered && (
-          <div aria-hidden className="container-page grid gap-6 pb-12 lg:grid-cols-12 lg:gap-10">
-            <div className="aspect-[16/9] bg-surface lg:col-span-8" />
-            <div className="h-[16.8rem] md:h-[14.5rem] lg:hidden" />
-          </div>
-        )}
-        {spotlight && !filtered && (
-          <div className="container-page grid gap-6 pb-12 lg:grid-cols-12 lg:items-end lg:gap-10">
-            <Link to={`/showroom/${spotlight.id}`} className="group block overflow-hidden bg-surface lg:col-span-8" tabIndex={-1} aria-hidden>
-              <VehicleImage vehicle={spotlight} eager sizes="(min-width: 1024px) 64vw, 100vw" className="aspect-[16/9] w-full transition-[scale] duration-[1.4s] ease-[var(--ease)] group-hover:scale-[1.03]" />
-            </Link>
-            <div className="lg:col-span-4">
-              <p className="label text-accent">Spotlight · {availabilityLabel[spotlight.availability]}</p>
-              <h2 className="display mt-4 text-[clamp(2.75rem,4.6vw,4.5rem)]"><Link to={`/showroom/${spotlight.id}`} className="hover:text-accent">{spotlight.year} {spotlight.make} {spotlight.model}</Link></h2>
-              <dl className="mono mt-6 grid grid-cols-3 border-y border-line py-3 text-sm">
-                <div><dt className="label text-muted">Power</dt><dd className="mt-1">{spotlight.specs.powerHp} hp</dd></div>
-                <div><dt className="label text-muted">0–62 mph</dt><dd className="mt-1">{spotlight.specs.acceleration ? `${spotlight.specs.acceleration.toFixed(1)} s` : '—'}</dd></div>
-                <div><dt className="label text-muted">Mileage</dt><dd className="mt-1">{formatDistance(spotlight.mileageKm)}</dd></div>
-              </dl>
-              <div className="mt-6 flex items-center justify-between gap-4">
-                <p className="display text-4xl tabular-nums">{formatPrice(spotlight.pricing.price)}</p>
-                <Link to={`/showroom/${spotlight.id}`} className="btn btn-secondary">View<span className="sr-only"> the {spotlight.make} {spotlight.model}</span> <ArrowRight className="size-4" aria-hidden /></Link>
-              </div>
-            </div>
-          </div>
-        )}
       </section>
 
       <section className="container-page pb-16 md:pb-24">
