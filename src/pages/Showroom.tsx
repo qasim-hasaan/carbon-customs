@@ -46,7 +46,6 @@ export default function Showroom() {
       <section className="border-b border-line">
         <div className="container-page grid gap-8 pb-10 pt-8 md:pt-12 lg:grid-cols-12 lg:items-end">
           <div className="@container lg:col-span-8">
-            <p className="label mb-6 flex items-center gap-3 text-muted"><span className="size-1.5 bg-accent" aria-hidden />Showroom{data && <> · {data.total} {data.total === 1 ? 'vehicle' : 'vehicles'}</>}</p>
             {/* One line at every width: the heading is about 6 times its font size wide, so the size follows its column. */}
             <h1 className="display whitespace-nowrap text-[length:min(13rem,calc(100cqw/6.1))]">The collection<span className="text-accent">.</span></h1>
           </div>
