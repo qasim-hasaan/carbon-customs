@@ -223,10 +223,10 @@ test('menu fits one screen without scrolling, with full-size links, and closes w
   await page.context().close()
 })
 
-test('the homepage paint studio fits one frame with the car, its finish and the studio link', async () => {
+test('the homepage paint studio fits one frame with the top and side views and the studio link', async () => {
   const { page } = await open('/')
   const studio = page.getByRole('region', { name: /Choose the finish/ })
-  const caption = studio.getByText(/calipers$/)
+  const views = studio.getByRole('img')
   const studioLink = studio.getByRole('link', { name: 'Open in the 3D studio' })
   assert.equal(await studio.locator('input, label').count(), 0)
   await page.evaluate(() => document.fonts.ready)
@@ -237,14 +237,17 @@ test('the homepage paint studio fits one frame with the car, its finish and the 
       const headerHeight = document.querySelector('header')!.getBoundingClientRect().height
       window.scrollBy(0, section.getBoundingClientRect().top - headerHeight)
     })
-    const car = studio.getByRole('img')
-    await car.evaluate((img: HTMLImageElement) => img.decode())
+    assert.equal(await views.count(), 2)
+    await views.evaluateAll((imgs: HTMLImageElement[]) => Promise.all(imgs.map((img) => img.decode())))
     const sectionBox = (await studio.boundingBox())!
     assert.ok(sectionBox.y + sectionBox.height <= h + 1, `studio is taller than the frame at ${w}x${h}`)
-    const carBox = (await car.boundingBox())!
-    const below = (await caption.boundingBox())!
-    assert.ok(carBox.height > 0 && carBox.y + carBox.height <= below.y, `car overlaps its caption at ${w}x${h}`)
-    for (const control of [caption, studioLink]) {
+    const [top, side] = await Promise.all((await views.all()).map(async (v) => (await v.boundingBox())!))
+    const link = (await studioLink.boundingBox())!
+    // One composition: the turned top view left of the side view, both images the same width (one scale).
+    const widths = await views.evaluateAll((imgs: HTMLImageElement[]) => imgs.map((img) => img.offsetWidth))
+    assert.ok(top.x + top.width / 2 < side.x + side.width / 2 && Math.abs(widths[0] - widths[1]) <= 1, `views are not one composition at one scale at ${w}x${h}`)
+    assert.ok(Math.max(top.y + top.height, side.y + side.height) <= link.y, `a view overlaps the studio link at ${w}x${h}`)
+    for (const control of [...await views.all(), studioLink]) {
       const box = (await control.boundingBox())!
       assert.ok(box.x >= 0 && box.x + box.width <= w && box.y >= 0 && box.y + box.height <= h, `studio control is off screen at ${w}x${h}`)
     }

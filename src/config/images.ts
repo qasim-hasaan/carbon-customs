@@ -270,6 +270,10 @@ export const paintRenders = [
   },
 }))
 
+/** The first paint render's build seen from straight above, nose to the right, at the same scale as its profile
+ * (render-studio.mjs with view=top&pos=0.001,11,0). Shown beside the profile on the homepage. */
+export const topRender = { ...renders('/images/studio/top-red', [800, 1600, 2400], 1600), width: 2400, height: 1270 }
+
 /**
  * Short silent films (Mixkit free stock, Mixkit License), 720p, self-hosted in public/videos with a poster
  * frame. Subjects checked frame by frame. Shown on the homepage and listed on /credits.

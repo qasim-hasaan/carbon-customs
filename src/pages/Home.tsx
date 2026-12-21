@@ -9,7 +9,7 @@ import { Seo } from '../components/Seo'
 import { SmartImage } from '../components/SmartImage'
 import { LoadError, Loading } from '../components/StatusMessage'
 import { VehicleImage } from '../components/VehicleImage'
-import { carModel, films, heroLights, images, paintRenders, serviceImages } from '../config/images'
+import { carModel, films, heroLights, images, paintRenders, serviceImages, topRender } from '../config/images'
 import { Film } from '../components/Film'
 import { companyIntro, values } from '../content/company'
 import { serviceTracks } from '../content/serviceTracks'
@@ -249,9 +249,10 @@ function ShowroomReel() {
 
 const optionLabel = (group: 'paint' | 'coat' | 'calipers', id: string) => configOptions[group].find((o) => o.id === id)!.label
 
-/** Chapter 05. One render of the configurator model in its default finish, leading into the live studio. */
+/** Chapter 05. The configurator model in its default finish, from above and from the side, leading into the live studio. */
 function PaintExplorer() {
   const { build, image } = paintRenders[0]
+  const finish = `${optionLabel('paint', build.paint)}, ${optionLabel('coat', build.coat).toLowerCase()} finish, with ${optionLabel('calipers', build.calipers).toLowerCase()} calipers`
 
   return (
     <section aria-labelledby="studio-title" className="relative overflow-clip border-y border-line bg-surface">
@@ -262,21 +263,20 @@ function PaintExplorer() {
         </div>
 
         <div className="relative" data-reveal="up">
-          {/* Fit the render to the space left by the heading, paint controls and studio link. */}
+          {/* Top and side views as one composition (.finish-views in index.css), fitted to the space left by the heading and studio link. */}
           <div className="absolute inset-0 grid place-items-center [container-type:size]">
-            <div className="relative isolate aspect-[2400/762] w-[min(100cqw,65rem,calc(100cqh*2400/762))]">
-              <p aria-hidden className="display pointer-events-none absolute inset-x-0 top-[8%] -z-10 select-none text-center text-[min(16cqw,50cqh,11rem)] text-fg/[0.045]">{optionLabel('paint', build.paint)}</p>
-              <div aria-hidden className="absolute inset-x-[8%] top-[90%] -z-10 h-[6%] rounded-[50%] bg-black/70 blur-xl" />
-              <img src={image.src} srcSet={image.srcSet} sizes="(min-width: 1040px) 1040px, 100vw" width={image.width} height={image.height} loading="lazy" decoding="async"
-                alt={`${carModel.name} in ${optionLabel('paint', build.paint)}, ${optionLabel('coat', build.coat).toLowerCase()} finish, with ${optionLabel('calipers', build.calipers).toLowerCase()} calipers`}
-                className="absolute inset-x-0 top-0 w-full" />
+            <div className="finish-views">
+              <img src={topRender.src} srcSet={topRender.srcSet} sizes="(min-width: 1200px) 560px, 72vw" width={topRender.width} height={topRender.height} loading="lazy" decoding="async"
+                alt={`${carModel.name} from above, ${finish}`} className="finish-top" />
+              <div className="finish-side isolate">
+                <div aria-hidden className="absolute inset-x-[8%] top-[90%] -z-10 h-[6%] rounded-[50%] bg-black/70 blur-xl" />
+                <img src={image.src} srcSet={image.srcSet} sizes="(min-width: 1200px) 560px, 72vw" width={image.width} height={image.height} loading="lazy" decoding="async"
+                  alt={`${carModel.name} from the side, ${finish}`} className="block h-auto w-full" />
+              </div>
             </div>
           </div>
         </div>
 
-        <p className="font-display text-xl uppercase md:[@media(min-height:700px)]:text-2xl">
-          {optionLabel('paint', build.paint)} <span className="text-muted">· {optionLabel('coat', build.coat)} · {optionLabel('calipers', build.calipers)} calipers</span>
-        </p>
 
         <div className="flex flex-wrap items-center gap-x-8 gap-y-2 border-t border-line pt-2 md:[@media(min-height:700px)]:pt-4">
           <Link to={`/configurator?${new URLSearchParams(build)}`} className="btn btn-primary">Open in the 3D studio <ArrowRight className="size-4" aria-hidden /></Link>

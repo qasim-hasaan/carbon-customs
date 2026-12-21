@@ -2,8 +2,11 @@
 <div id="host" style="width:4800px;height:2400px"><canvas id="c" style="width:4800px;height:2400px"></canvas></div>
 <script type="module">
 import { buildScene } from '/src/components/carScene.ts'
-import { parseBuild } from '/src/lib/configurator.ts'
+import { cameraViews, parseBuild } from '/src/lib/configurator.ts'
 const q = new URLSearchParams(location.search)
+// Optional camera for this render only, e.g. pos=0.001,11,0 (straight down, nose to the right): overrides the view's preset.
+const at = (k) => q.get(k)?.split(',').map(Number)
+if (at('pos')) cameraViews[q.get('view') || 'front'] = { pos: at('pos'), target: at('target') ?? [0, 0, 0] }
 const s = buildScene(document.getElementById('c'), document.getElementById('host'), (st) => { if (st === 'ready') setTimeout(() => { s.apply(parseBuild(q)); s.goTo(q.get('view') || 'front'); setTimeout(() => { window.READY = true }, 4000) }, 300) }, () => {}, { alpha: true })
 const grab = () => {
   s.render()

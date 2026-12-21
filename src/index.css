@@ -97,10 +97,10 @@
   }
   .paint-explorer {
     display: grid;
-    grid-template-rows: auto minmax(5rem, 1fr) auto auto;
+    grid-template-rows: auto minmax(5rem, 1fr) auto;
     gap: clamp(0.5rem, 2svh, 1rem);
     /* Leave room for the sticky header, including the header and section borders. */
-    height: min(36rem, calc(100svh - 4rem - 3px));
+    height: min(46rem, calc(100svh - 4rem - 3px));
     min-height: min-content;
     padding-block: clamp(1rem, 4svh, 2.5rem);
   }
@@ -110,10 +110,26 @@
   @media (min-width: 640px) and (max-height: 500px) {
     .paint-explorer {
       grid-template-columns: minmax(max-content, 1fr) minmax(0, 1.5fr);
-      grid-template-rows: minmax(5rem, 1fr) auto auto;
+      grid-template-rows: minmax(5rem, 1fr) auto;
       padding-block: 0.75rem;
     }
-    .paint-explorer > :nth-child(n + 3) { grid-column: 1 / -1; }
+    /* contain: the studio link row spans both columns; without it its width stretches the heading column. */
+    .paint-explorer > :nth-child(n + 3) { grid-column: 1 / -1; contain: inline-size; }
+  }
+  /*
+   * Chapter 05: the top view turned on the page like a drawing on a desk, the side view below and to the right.
+   * Both images are the same width, so the car keeps one scale (renders 2400/1270 and 2400/762, nose to the right).
+   * Positions are percentages of the composition; a portrait version takes over when the space is tall.
+   */
+  .finish-views { position: relative; aspect-ratio: 2.15; width: min(100cqw, 215cqh, 80rem); }
+  .finish-views > * { position: absolute; width: 46.5%; }
+  .finish-top { left: 3.75%; top: 23.5%; rotate: -30deg; }
+  .finish-side { left: 51.5%; top: 56%; }
+  @container (aspect-ratio < 1.4) {
+    .finish-views { aspect-ratio: 1; width: min(100cqw, 100cqh); }
+    .finish-views > * { width: 72%; }
+    .finish-top { left: 8%; top: 17.5%; rotate: -35deg; }
+    .finish-side { left: 25%; top: 73.5%; }
   }
   /* Light editorial chapter: the same utilities, re-pointed at paper and ink. */
   .theme-paper {
