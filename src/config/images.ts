@@ -61,6 +61,21 @@ export const heroLights = {
   rect: { left: 51.301, top: 32.926, width: 45.088, height: 32.975 },
 }
 
+/**
+ * The opening titles' light layers (scripts/render-intro.py, then intro-layers.mjs): one render per light source, all
+ * the same frame. index.html preloads the same URLs and sizes: change them together (see heroCar below).
+ */
+const introLayer = (name: string) => renders(`/images/intro/headlights-${name}`, [1280, 1920, 2880], 1920)
+export const introLayers = {
+  /** The widths of .intro-stage in index.css. */
+  sizes: '(min-width: 640px) 96vw, 104vw',
+  housing: introLayer('off'),
+  led: introLayer('led'),
+  projectors: introLayer('projectors'),
+  reflections: introLayer('reflections'),
+  glow: { src: `/images/intro/headlights-glow-1280.webp?v=${RENDERS}` },
+}
+
 export const images = {
   showroomInterior: {
     src: '/images/showroom-1672.webp',

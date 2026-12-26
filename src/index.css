@@ -269,7 +269,7 @@
    is allowed: without JS or with reduced motion everything is simply visible.
    - data-reveal="up|image|wipe|mask" (+ .line > span, .settle-in, .draw, .marker inside),
      --i staggers siblings; data-parallax="0.1" drifts with scroll.
-   - .swap-in, .page-enter, .intro-settle, .reel-in, .intro-curtain, the menu: entrances played by GSAP.
+   - .swap-in, .page-enter, .intro-settle, .reel-in, the menu: entrances played by GSAP.
 --------------------------------------------------------------------------- */
 .motion [data-reveal="up"]:not([data-in]) { opacity: 0; }
 .motion [data-reveal="image"]:not([data-in]) { clip-path: inset(100% 0 0 0); }
@@ -279,6 +279,33 @@
 .motion [data-reveal]:not([data-in]) .marker { opacity: 0; }
 [data-reveal] .line > span { display: inline-block; }
 .menu-dialog::backdrop { background: transparent; }
+
+/* Opening titles (src/components/IntroCurtain.tsx). While they are up the page cannot scroll; the gutter keeps the
+   scrollbar's width, so nothing shifts when it returns, and the hero's lights wait for their cue. */
+html:has(.intro-curtain) { overflow: hidden; scrollbar-gutter: stable; }
+:root:has(.intro-curtain) .hero-lights { animation-play-state: paused; }
+/* The light layers' frame: a headlight in each half, together about 85% of its width. Sized by the window's height too,
+   so the wordmark below always fits (windows wider than they are tall). */
+.intro-stage {
+  --w: min(104vw, 165svh);
+  position: absolute; left: 50%; top: 43%; width: var(--w); aspect-ratio: 2; translate: -50% -50%;
+  mix-blend-mode: screen; /* here too: the transforms isolate the layers, and their black would show as a box */
+}
+@media (min-width: 40rem) { .intro-stage { --w: min(96vw, 165svh); } }
+.intro-stage [data-intro="led"] { mask-image: linear-gradient(to top, #000 var(--lit, 0%), transparent calc(var(--lit, 0%) + 1.5%)); }
+.intro-streak {
+  position: absolute; top: 60.4%; width: 52%; height: 0.9%; translate: -50% -50%; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgb(247 250 255 / 0.85), rgb(234 244 255 / 0.28) 35%, transparent);
+}
+.intro-brand {
+  --track: 0.14em;
+  --open: 62%;
+  mask-image: linear-gradient(90deg, transparent calc(38% - var(--open)), #000 calc(50% - var(--open)), #000 calc(50% + var(--open)), transparent calc(62% + var(--open)));
+  position: absolute; left: 50%; top: 104%; translate: -50% -50%; display: flex; align-items: center; gap: 0.44em;
+  font-size: max(1.75rem, var(--w) * 0.05); line-height: 1; letter-spacing: var(--track); white-space: nowrap; opacity: 0;
+}
+/* The tracking after each word's last letter, taken back so the wordmark is truly centered. */
+.intro-brand > :not([data-intro]) { margin-right: calc(-1 * var(--track)); }
 
 /* Homepage hero: the headlights catch with a few uneven flickers, hold, fade out and rest, on a loop. Off (as in
    the render beneath) without motion. */

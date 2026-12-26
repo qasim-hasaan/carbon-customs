@@ -233,6 +233,8 @@ test('menu fits one screen without scrolling, with full-size links, and closes w
 
 test('the homepage paint studio fits one frame with the side and top views, the finish choices and the studio link', async () => {
   const { page } = await open('/')
+  // The vehicles above load from the API and push this section down: measure only once they are in.
+  await page.getByRole('region', { name: 'Featured vehicles' }).waitFor()
   const studio = page.getByRole('region', { name: /Choose the finish/ })
   // The chips are decorative (alt=""), so the only images are the two views.
   const views = studio.getByRole('img')
@@ -480,6 +482,53 @@ test('with motion: smooth scroll reveals sections, the assembly advances and rev
   assert.equal(await film.locator('video').evaluate((v: HTMLVideoElement) => v.paused), true)
   assert.deepEqual(problems, [])
   await page.context().close()
+})
+
+test('opening titles: play once per session over an inert page, and skip or drop out cleanly', async () => {
+  const visit = async (prepare?: (p: Page) => Promise<unknown>) => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' })
+    contexts.add(context)
+    const page = await context.newPage()
+    const problems: string[] = []
+    page.on('pageerror', (e) => problems.push(e.message))
+    page.on('console', (m) => ['error', 'warning'].includes(m.type()) && problems.push(m.text()))
+    await prepare?.(page)
+    await page.goto(base)
+    return { page, problems, titles: page.locator('.intro-curtain') }
+  }
+  const inert = (page: Page) => page.evaluate(() => document.getElementById('root')!.inert)
+
+  // Played to the end. The page beneath takes no focus and no scrolling until the titles are gone.
+  const full = await visit()
+  await full.titles.waitFor()
+  assert.equal(await inert(full.page), true)
+  await full.page.mouse.move(700, 450)
+  await full.page.mouse.wheel(0, 600)
+  await full.titles.waitFor({ state: 'detached', timeout: 6000 })
+  assert.equal(await inert(full.page), false)
+  assert.equal(await full.page.evaluate(() => scrollY), 0)
+  await full.page.mouse.wheel(0, 600)
+  await full.page.waitForFunction(() => scrollY > 100)
+  // Leaving and coming back does not replay it.
+  await full.page.evaluate(() => scrollTo(0, 0))
+  await full.page.getByRole('navigation').getByRole('link', { name: 'Showroom' }).first().click()
+  await full.page.waitForURL('**/showroom')
+  await full.page.goBack()
+  await full.page.locator('#hero-title').waitFor()
+  assert.equal(await full.titles.count(), 0)
+  assert.deepEqual(full.problems, [])
+
+  const skipped = await visit()
+  await skipped.titles.waitFor()
+  await skipped.page.keyboard.press('Escape')
+  await skipped.titles.waitFor({ state: 'detached', timeout: 1000 })
+  assert.equal(await inert(skipped.page), false)
+
+  // A missing layer drops the titles rather than playing them half-lit.
+  const broken = await visit((p) => p.route(/images\/intro/, (r) => r.abort()))
+  await broken.page.locator('#hero-title').waitFor()
+  await broken.titles.waitFor({ state: 'detached', timeout: 1500 })
+  assert.equal(await inert(broken.page), false)
 })
 
 test('wheel cursor: follows the mouse, keeps turning, lets clicks through and gives way to fields', async () => {

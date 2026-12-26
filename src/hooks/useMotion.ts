@@ -8,6 +8,16 @@ import 'lenis/dist/lenis.css'
 gsap.registerPlugin(ScrollTrigger)
 
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+/** index.html reads the same key and motion setting to preload the opening titles and hold back the boot screen. */
+export const INTRO_KEY = 'cc-intro-seen'
+/** Whether this visit to the homepage opens with the titles: once per session, never with reduced motion. */
+export const introPending = () => {
+  try {
+    return !sessionStorage.getItem(INTRO_KEY) && !reducedMotion()
+  } catch {
+    return false
+  }
+}
 /** Mechanical precision: fast out, long settle, no bounce. */
 export const EASE = 'expo.out'
 export const EASE_IN_OUT = 'power3.inOut'
@@ -37,17 +47,11 @@ function reveal(el: HTMLElement) {
   if (markers.length) tl.from(markers, { opacity: 0, scale: 0.6, duration: 0.5, stagger: 0.05 }, 0.6)
 }
 
-/** Entrances for elements that appear (re-keyed content, page changes, the hero, the menu, the opening titles). */
+/** Entrances for elements that appear (re-keyed content, page changes, page photos). */
 const entrances: [string, (el: HTMLElement) => void][] = [
   ['.swap-in, .page-enter', (el) => gsap.from(el, { opacity: 0, y: 14, duration: 0.6, ease: EASE, clearProps: clear })],
   ['.intro-settle', (el) => gsap.from(el, { scale: 1.07, xPercent: 3, duration: 2.2, ease: EASE, clearProps: 'transform' })],
   ['.reel-in', (el) => gsap.from(el, { clipPath: 'inset(0% 0% 0% 100%)', duration: 1.1, ease: EASE_IN_OUT, clearProps: 'clipPath' })],
-  ['.intro-curtain', (el) => {
-    gsap.timeline({ defaults: { ease: EASE } })
-      .from(el.querySelectorAll('.intro-word'), { opacity: 0, y: 18, duration: 0.8, stagger: 0.3 }, 0)
-      .fromTo(el.querySelector('.intro-scan'), { xPercent: -101 }, { xPercent: 101, duration: 1.1, ease: EASE_IN_OUT }, 0.15)
-      .to(el, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.75, ease: EASE_IN_OUT }, 1.35)
-  }],
 ]
 
 /** Scroll-linked drift: [data-parallax="0.12"] moves by that share of its height while it crosses the viewport. */

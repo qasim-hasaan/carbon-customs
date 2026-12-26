@@ -14,7 +14,7 @@ import { Film } from '../components/Film'
 import { companyIntro, values } from '../content/company'
 import { serviceTracks } from '../content/serviceTracks'
 import { useAsync } from '../hooks/useAsync'
-import { EASE, reducedMotion } from '../hooks/useMotion'
+import { EASE, introPending, reducedMotion } from '../hooks/useMotion'
 import { chooseLivery, liveries, liveryById, parseBuild } from '../lib/configurator'
 import { availabilityLabel, formatDistance, formatPrice, segmentLabel } from '../lib/format'
 import { getFeaturedVehicles } from '../services/vehicleService'
@@ -25,11 +25,14 @@ const stagger = (i: number) => ({ '--i': i }) as CSSProperties
 const pad = (n: number) => String(n).padStart(2, '0')
 
 export default function Home() {
+  const [intro, setIntro] = useState(introPending)
+  // The hero holds its entrance until the opening titles dissolve.
+  const [heroHeld, setHeroHeld] = useState(intro)
   return (
     <>
       <Seo description="Carbon Customs: a showroom, performance workshop and customization studio for sports cars, SUVs and superbikes in Tempe, Arizona. Explore the collection or build your car in 3D." />
-      <IntroCurtain />
-      <Hero />
+      {intro && <IntroCurtain onReveal={() => setHeroHeld(false)} onDone={() => setIntro(false)} />}
+      <Hero held={heroHeld} />
       <Manifesto />
       <MachineChapter />
       <ShowroomReel />
@@ -44,16 +47,16 @@ export default function Home() {
 /**
  * Hero choreography (GSAP): the car rolls onto its mark and the red full stop lands, then layers follow
  * the mouse at different depths and the whole stage parts as the visitor scrolls away. Transforms only,
- * so the headline and the car paint at once (LCP); waits for the opening titles when they play.
+ * so the headline and the car paint at once (LCP). `held` keeps the entrance at its first frame.
  */
-function useHeroMotion<T extends HTMLElement>() {
+function useHeroMotion<T extends HTMLElement>(held: boolean) {
   const ref = useRef<T>(null)
+  const entrance = useRef<gsap.core.Timeline>(null)
   useLayoutEffect(() => {
     const el = ref.current
     if (!el || reducedMotion()) return
     const ctx = gsap.context(() => {
-      const delay = document.querySelector('.intro-curtain') ? 1.45 : 0.1
-      gsap.timeline({ delay, defaults: { ease: EASE } })
+      entrance.current = gsap.timeline({ paused: true, defaults: { ease: EASE } })
         .from('[data-hero="car"]', { xPercent: 22, duration: 2.4 }, 0)
         .from('[data-hero="reflection"]', { opacity: 0, duration: 1.6 }, 0.6)
         .from('[data-hero="back"]', { scale: 1.06, duration: 2.2 }, 0)
@@ -79,12 +82,13 @@ function useHeroMotion<T extends HTMLElement>() {
     }, el)
     return () => ctx.revert()
   }, [])
+  useLayoutEffect(() => { if (!held) entrance.current?.play() }, [held])
   return ref
 }
 
 /** Chapter 01. The headline sits behind the car and the second line in front of it; everything shifts a little with the pointer and scroll. */
-function Hero() {
-  const ref = useHeroMotion<HTMLElement>()
+function Hero({ held }: { held: boolean }) {
+  const ref = useHeroMotion<HTMLElement>(held)
   const car = images.heroCar
   return (
     <section ref={ref} aria-labelledby="hero-title" style={{ '--gutter': 'max(1.25rem, calc((100vw - 90rem) / 2 + 2.5rem))' } as CSSProperties} className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-clip md:min-h-[calc(100svh-5rem)]">

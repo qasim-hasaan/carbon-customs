@@ -18,12 +18,25 @@
     <link rel="preload" as="font" type="font/woff2" href="/fonts/BarlowCondensed-700.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/BarlowCondensed-600.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/Inter-var.woff2" crossorigin />
-    <!-- This file serves every route, so the homepage hero is preloaded only on the homepage. -->
+    <!-- This file serves every route, so the homepage's images are preloaded only on the homepage. -->
     <script>
-      if (location.pathname === '/') document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', fetchPriority: 'high', href: '/images/studio/hero-car-1600.webp?v=3', imageSrcset: '/images/studio/hero-car-1000.webp?v=3 1000w, /images/studio/hero-car-1600.webp?v=3 1600w, /images/studio/hero-car-2400.webp?v=3 2400w, /images/studio/hero-car-3200.webp?v=3 3200w', imageSizes: '(min-width: 1024px) 70vw, (min-width: 640px) 92vw, 118vw' }))
+      if (location.pathname === '/') {
+        const preload = (props) => document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', fetchPriority: 'high' }, props))
+        // The opening titles (components/IntroCurtain) are about to play: fetch their layers, and keep the boot screen dark unless loading drags on.
+        try {
+          if (!sessionStorage.getItem('cc-intro-seen') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.documentElement.classList.add('intro')
+            const url = (name, w) => `/images/intro/headlights-${name}-${w}.webp?v=3`
+            for (const name of ['off', 'led', 'projectors', 'reflections']) preload({ href: url(name, 1920), imageSrcset: [1280, 1920, 2880].map((w) => `${url(name, w)} ${w}w`).join(', '), imageSizes: '(min-width: 640px) 96vw, 104vw' })
+            preload({ href: url('glow', 1280) })
+          }
+        } catch {}
+        preload({ href: '/images/studio/hero-car-1600.webp?v=3', imageSrcset: '/images/studio/hero-car-1000.webp?v=3 1000w, /images/studio/hero-car-1600.webp?v=3 1600w, /images/studio/hero-car-2400.webp?v=3 2400w, /images/studio/hero-car-3200.webp?v=3 3200w', imageSizes: '(min-width: 1024px) 70vw, (min-width: 640px) 92vw, 118vw' })
+      }
     </script>
     <style>
       .boot{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;background:#080808;color:#e9e7e2;font:700 30px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.08em;text-transform:uppercase;animation:boot-in .5s .15s both}
+      .intro .boot{animation-delay:3s}
       .boot b{margin-left:.3em;font-weight:500;color:#969a9e}
       .boot i{position:relative;width:132px;height:1px;overflow:hidden;background:#232427}
       .boot i::after{content:"";position:absolute;inset:0;background:#ee3f3f;transform-origin:left;animation:boot-bar 1.2s cubic-bezier(.16,1,.3,1) infinite}
