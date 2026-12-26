@@ -26,12 +26,12 @@
         try {
           if (!sessionStorage.getItem('cc-intro-seen') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
             document.documentElement.classList.add('intro')
-            const url = (name, w) => `/images/intro/headlights-${name}-${w}.webp?v=3`
-            for (const name of ['off', 'led', 'projectors', 'reflections']) preload({ href: url(name, 1920), imageSrcset: [1280, 1920, 2880].map((w) => `${url(name, w)} ${w}w`).join(', '), imageSizes: '(min-width: 640px) 96vw, 104vw' })
+            const url = (name, w) => `/images/intro/headlights-${name}-${w}.webp?v=4`
+            for (const name of ['off', 'led', 'projectors', 'reflections']) preload({ href: url(name, 1920), imageSrcset: [1280, 1920, 2880].map((w) => `${url(name, w)} ${w}w`).join(', '), imageSizes: '(min-width: 640px) 100vw, 114vw' })
             preload({ href: url('glow', 1280) })
           }
         } catch {}
-        preload({ href: '/images/studio/hero-car-1600.webp?v=3', imageSrcset: '/images/studio/hero-car-1000.webp?v=3 1000w, /images/studio/hero-car-1600.webp?v=3 1600w, /images/studio/hero-car-2400.webp?v=3 2400w, /images/studio/hero-car-3200.webp?v=3 3200w', imageSizes: '(min-width: 1024px) 70vw, (min-width: 640px) 92vw, 118vw' })
+        preload({ href: '/images/studio/hero-car-1600.webp?v=4', imageSrcset: '/images/studio/hero-car-1000.webp?v=4 1000w, /images/studio/hero-car-1600.webp?v=4 1600w, /images/studio/hero-car-2400.webp?v=4 2400w, /images/studio/hero-car-3200.webp?v=4 3200w', imageSizes: '(min-width: 1024px) 70vw, (min-width: 640px) 92vw, 118vw' })
       }
     </script>
     <style>

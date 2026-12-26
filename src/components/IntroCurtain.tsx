@@ -13,9 +13,9 @@ const Layer = ({ name, image }: { name: string; image: { src: string; srcSet?: s
 )
 
 /**
- * Opening titles: the studio 458's headlights, close up in the dark. The running lights wake from the inner edge outward, the
+ * Opening titles: a pair of headlights in the dark, from the owner's design. The LED outline wakes from the inner edge outward, the
  * projectors catch in one pulse, the wordmark appears below and it all dissolves into the homepage (3.5 s).
- * Each light is its own render (scripts/render-intro.py) added over the dark, so every lamp dims on its own.
+ * Each light is its own layer (scripts/intro-layers.mjs) added over the dark, so every lamp dims on its own.
  * `onReveal` fires as the dissolve starts, for the hero's entrance; `onDone` when the titles can be removed. Any
  * click or key skips. The page renders underneath, inert, and its scrolling is locked in index.css.
  */
@@ -64,8 +64,8 @@ export function IntroCurtain({ onReveal, onDone }: { onReveal: () => void; onDon
           <Layer name="led" image={layers.led} />
           <Layer name="projectors" image={layers.projectors} />
           <Layer name="glow" image={layers.glow} />
-          {/* Anamorphic streaks, one through each projector. */}
-          {[29.1, 70.9].map((x) => <span key={x} data-intro="streak" className="intro-streak" style={{ left: `${x}%` }} />)}
+          {/* Anamorphic streaks, one through each inner projector. */}
+          {[27.3, 72.7].map((x) => <span key={x} data-intro="streak" className="intro-streak" style={{ left: `${x}%` }} />)}
         </div>
         <p data-intro="brand" className="intro-brand font-display uppercase">
           <span className="font-bold">Carbon</span>
@@ -87,16 +87,16 @@ function play(el: HTMLElement, reveal: () => void, done: () => void) {
     // Darkness: the faintest trace of metal, and a slow push-in that has all but stopped by the hold.
     .fromTo(on('camera'), { scale: 0.97 }, { scale: 1, duration: 2.6 }, 0)
     .to(on('housing'), { opacity: 0.22, duration: 0.35, ease: 'sine.in' }, 0)
-    // The running lights wake row by row, up from the projector to the outer tip.
-    .to(on('housing'), { opacity: 0.85, duration: 0.75, ease: 'sine.inOut' }, 0.35)
+    // The LED outline wakes from its inner tip to the outer corner.
+    .to(on('housing'), { opacity: 1, duration: 0.75, ease: 'sine.inOut' }, 0.35)
     .set(on('led'), { opacity: 1 }, 0.35)
-    .fromTo(on('led'), { '--lit': '48%' }, { '--lit': '76%', duration: 0.65, ease: 'sine.inOut' }, 0.42)
+    .fromTo(on('led'), { '--lit': '13%' }, { '--lit': '40%', duration: 0.65, ease: 'sine.inOut' }, 0.42)
     // Ignition: one pulse, 100 ms up, then the lamps settle to a level that is easy to look at.
     .to([on('projectors'), on('glow'), on('reflections')], { opacity: 1, duration: 0.1, ease: 'power2.in' }, 1.1)
     .fromTo(on('streak'), { scaleX: 0.35 }, { scaleX: 1, opacity: 0.8, duration: 0.12, ease: 'power2.in' }, 1.1)
     .to(on('projectors'), { opacity: 0.82, duration: 0.4 }, 1.22)
     .to(on('glow'), { opacity: 0.45, duration: 0.45 }, 1.22)
-    .to(on('reflections'), { opacity: 0.6, duration: 0.5 }, 1.22)
+    .to(on('reflections'), { opacity: 0.85, duration: 0.5 }, 1.22)
     .to(on('streak'), { opacity: 0.14, scaleX: 0.7, duration: 0.4 }, 1.22)
     // The wordmark opens from its red rule.
     .fromTo(on('rule'), { scaleY: 0 }, { scaleY: 1, duration: 0.4 }, 1.4)

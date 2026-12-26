@@ -45,7 +45,7 @@ export const credit = (title: string, author: string, license: string, licenseUr
  * Renders of the 3D model (hero, paint swatches, posters) keep their file names when re-rendered, and /images is
  * cached for a day and served stale for a week after, so their URLs carry this version: bump it with every re-render.
  */
-const RENDERS = '3'
+const RENDERS = '4'
 /** src and srcSet of a render saved as `<base>-<width>.webp`. */
 const renders = (base: string, widths: number[], src: number) => ({
   src: `${base}-${src}.webp?v=${RENDERS}`,
@@ -62,13 +62,13 @@ export const heroLights = {
 }
 
 /**
- * The opening titles' light layers (scripts/render-intro.py, then intro-layers.mjs): one render per light source, all
+ * The opening titles' light layers (scripts/intro-layers.mjs): one image per light source, all
  * the same frame. index.html preloads the same URLs and sizes: change them together (see heroCar below).
  */
 const introLayer = (name: string) => renders(`/images/intro/headlights-${name}`, [1280, 1920, 2880], 1920)
 export const introLayers = {
   /** The widths of .intro-stage in index.css. */
-  sizes: '(min-width: 640px) 96vw, 104vw',
+  sizes: '(min-width: 640px) 100vw, 114vw',
   housing: introLayer('off'),
   led: introLayer('led'),
   projectors: introLayer('projectors'),

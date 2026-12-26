@@ -284,25 +284,25 @@
    scrollbar's width, so nothing shifts when it returns, and the hero's lights wait for their cue. */
 html:has(.intro-curtain) { overflow: hidden; scrollbar-gutter: stable; }
 :root:has(.intro-curtain) .hero-lights { animation-play-state: paused; }
-/* The light layers' frame: a headlight in each half, together about 85% of its width. Sized by the window's height too,
+/* The light layers' frame: a headlight in each half, together about 80% of its width. Sized by the window's height too,
    so the wordmark below always fits (windows wider than they are tall). */
 .intro-stage {
-  --w: min(104vw, 165svh);
-  position: absolute; left: 50%; top: 43%; width: var(--w); aspect-ratio: 2; translate: -50% -50%;
+  --w: min(114vw, 200svh);
+  position: absolute; left: 50%; top: 50%; width: var(--w); aspect-ratio: 2; translate: -50% -50%;
   mix-blend-mode: screen; /* here too: the transforms isolate the layers, and their black would show as a box */
 }
-@media (min-width: 40rem) { .intro-stage { --w: min(96vw, 165svh); } }
-.intro-stage [data-intro="led"] { mask-image: linear-gradient(to top, #000 var(--lit, 0%), transparent calc(var(--lit, 0%) + 1.5%)); }
+@media (min-width: 40rem) { .intro-stage { --w: min(100vw, 200svh); } }
+.intro-stage [data-intro="led"] { mask-image: linear-gradient(90deg, transparent calc(50% - var(--lit, 0%)), #000 calc(52% - var(--lit, 0%)), #000 calc(48% + var(--lit, 0%)), transparent calc(50% + var(--lit, 0%))); }
 .intro-streak {
-  position: absolute; top: 60.4%; width: 52%; height: 0.9%; translate: -50% -50%; opacity: 0; mix-blend-mode: screen;
+  position: absolute; top: 52%; width: 40%; height: 0.9%; translate: -50% -50%; opacity: 0; mix-blend-mode: screen;
   background: radial-gradient(closest-side, rgb(247 250 255 / 0.85), rgb(234 244 255 / 0.28) 35%, transparent);
 }
 .intro-brand {
   --track: 0.14em;
   --open: 62%;
   mask-image: linear-gradient(90deg, transparent calc(38% - var(--open)), #000 calc(50% - var(--open)), #000 calc(50% + var(--open)), transparent calc(62% + var(--open)));
-  position: absolute; left: 50%; top: 104%; translate: -50% -50%; display: flex; align-items: center; gap: 0.44em;
-  font-size: max(1.75rem, var(--w) * 0.05); line-height: 1; letter-spacing: var(--track); white-space: nowrap; opacity: 0;
+  position: absolute; left: 50%; top: 83%; translate: -50% -50%; display: flex; align-items: center; gap: 0.44em;
+  font-size: max(1.75rem, var(--w) * 0.043); line-height: 1; letter-spacing: var(--track); white-space: nowrap; opacity: 0;
 }
 /* The tracking after each word's last letter, taken back so the wordmark is truly centered. */
 .intro-brand > :not([data-intro]) { margin-right: calc(-1 * var(--track)); }

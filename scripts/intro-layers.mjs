@@ -1,48 +1,62 @@
-// Turns the passes from scripts/render-intro.py into the opening titles' layers (public/images/intro/).
-// Usage: node scripts/intro-layers.mjs <folder with off|led|beam|spill.png> [out folder]
-// Every layer is light on black, the same size and alignment, and is added over the page with `mix-blend-mode: screen`,
-// so there is no edge to see. The one rendered lamp is mirrored into the pair.
-import { mkdirSync } from 'node:fs'
-import { join } from 'node:path'
+// Splits the headlight art into the opening titles' light layers (public/images/intro/). Usage: node scripts/intro-layers.mjs
+// scripts/intro-headlight.png is the left lamp of the owner's design, enlarged 4x with its edges tightened, on pure black.
+// Every layer is light on black, the same 2:1 frame and alignment, and is added over the page with `mix-blend-mode:
+// screen`, so there is no edge to see. The right lamp is the left one mirrored.
 import sharp from 'sharp'
 
-const [dir, out = 'public/images/intro'] = process.argv.slice(2)
+const OUT = 'public/images/intro'
 const widths = [1280, 1920, 2880]
-mkdirSync(out, { recursive: true })
-const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
+const [W, H] = [2880, 1440]
+/** The art's box in the frame, and the art's own drawing units (all shapes below are in them). */
+const BOX = { left: Math.round(W * 0.0828), top: Math.round(H * 0.2927), width: 840, height: 600 }
+const UNITS = [1400, 1000]
 
-/** A pass as 8-bit RGB: left half mirrored onto the right, faded to pure black before every edge. */
-async function pass(name) {
-  const gain = name === 'beam' ? 1.12 : 1 // the projector's core to clean white
-  const { data, info: { width: W, height: H } } = await sharp(join(dir, `${name}.png`)).removeAlpha().toColourspace('srgb').raw({ depth: 'uchar' }).toBuffer({ resolveWithObject: true })
-  for (let y = 0; y < H; y++) {
-    const v = y / H, fy = smooth(0, 0.08, v) * (1 - smooth(0.78, 0.86, v))
-    for (let x = 0; x < W / 2; x++) {
-      // Black between the two lamps, so they never join into a car's face. The metal around the lamp (spill) is only hinted at: it fades out in an ellipse around it.
-      const f = fy * smooth(0, 0.03, x / W) * (1 - smooth(0.425, 0.49, x / W)) * (name === 'spill' ? 1 - smooth(0.45, 1, Math.hypot((x / W - 0.26) / 0.25, (v - 0.48) / 0.36)) : 1), l = (y * W + x) * 3, r = (y * W + W - 1 - x) * 3
-      for (let c = 0; c < 3; c++) data[l + c] = data[r + c] = Math.min(255, Math.round(data[l + c] * f * gain))
-    }
-  }
-  return { data, W, H }
+/** The LED outline: loose shapes around it, narrowed to the bright pixels inside. */
+const LED = [
+  '235,228 330,258 430,296 530,322 1190,503 1208,552 1120,534 330,322 243,264',
+  '248,298 342,333 402,548 470,603 1015,698 1100,648 1272,688 1288,744 1120,728 1030,764 400,634 338,592',
+  '1172,546 1212,550 1266,656 1235,666',
+]
+/** The projector lenses: center and radius. */
+const LENSES = [[522, 478, 84], [915, 547, 74]]
+
+const svg = (body) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${BOX.width}" height="${BOX.height}" viewBox="0 0 ${UNITS.join(' ')}">${body}</svg>`)
+const raw = (input) => sharp(input).resize(BOX.width, BOX.height).flatten({ background: '#000' }).removeAlpha().raw().toBuffer()
+const art = await raw('scripts/intro-headlight.png')
+const ledArea = await raw(svg(LED.map((p) => `<polygon points="${p}" fill="#fff"/>`).join('')))
+const lensArea = await raw(svg(`<defs><radialGradient id="g"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#f7faff"/><stop offset=".78" stop-color="#b4c4d6"/><stop offset="1" stop-color="#4a5866"/></radialGradient></defs>${LENSES.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#g)"/>`).join('')}`))
+
+/** How far each pixel belongs to the LEDs, 0 to 1. */
+const led = Float32Array.from({ length: BOX.width * BOX.height }, (_, i) => {
+  const lum = Math.min(art[i * 3], art[i * 3 + 1], art[i * 3 + 2]) / 255
+  return (ledArea[i * 3] / 255) * Math.min(1, Math.max(0, (lum - 0.45) / 0.35))
+})
+const layer = (value) => {
+  const px = Buffer.alloc(art.length)
+  for (let i = 0; i < art.length; i++) px[i] = Math.min(255, Math.round(value(art[i], led[Math.floor(i / 3)], i)))
+  return px
 }
 
-const save = async (name, img) => {
-  const { width } = await img.clone().metadata()
-  const png = await img.png().toBuffer()
-  for (const w of widths.filter((w) => w <= width)) await sharp(png).resize(w).webp({ quality: 92, smartSubsample: true }).toFile(join(out, `${name}-${w}.webp`))
+/** Places the lamp on the left, its mirror on the right, and optionally adds its own bloom. */
+async function frame(px, bloom = []) {
+  const lamp = sharp(px, { raw: { width: BOX.width, height: BOX.height, channels: 3 } })
+  const [left, right] = await Promise.all([lamp.clone().png().toBuffer(), lamp.clone().flop().png().toBuffer()])
+  const pair = await sharp({ create: { width: W, height: H, channels: 3, background: '#000' } })
+    .composite([{ input: left, left: BOX.left, top: BOX.top }, { input: right, left: W - BOX.left - BOX.width, top: BOX.top }]).png().toBuffer()
+  const halos = await Promise.all(bloom.map(([sigma, gain]) => sharp(pair).blur(sigma).linear(gain, 0).png().toBuffer()))
+  return { pair, halos: halos.map((input) => ({ input, blend: 'screen' })) }
 }
-const image = ({ data, W, H }) => sharp(data, { raw: { width: W, height: H, channels: 3 } })
+async function save(name, px, bloom) {
+  const { pair, halos } = await frame(px, bloom)
+  const png = await sharp(pair).composite(halos).png().toBuffer()
+  for (const w of widths) await sharp(png).resize(w).webp({ quality: 90, smartSubsample: true }).toFile(`${OUT}/headlights-${name}-${w}.webp`)
+}
 
-for (const [from, to] of [['off', 'headlights-off'], ['beam', 'headlights-projectors'], ['spill', 'headlights-reflections']]) await save(to, image(await pass(from)))
-
-// The running lights carry their own small bloom, so it wakes with them.
-const leds = await image(await pass('led')).png().toBuffer()
-const { width: W } = await sharp(leds).metadata()
-await save('headlights-led', sharp(await sharp(leds).composite([{ input: await sharp(leds).blur(W * 0.008).linear(0.9, 0).png().toBuffer(), blend: 'screen' }]).png().toBuffer()))
-
-// Bloom: the lit lamps scattered in the lens, a tight halo plus a wide faint one. All blur, so one small size does.
-const beam = await pass('beam')
-const base = await image(beam).resize(1280).png().toBuffer()
-const blurred = (sigma, gain) => sharp(base).blur(sigma).linear(gain, 0).png().toBuffer()
-const wide = await blurred(60, 1.9)
-await sharp(await blurred(11, 0.8)).composite([{ input: wide, blend: 'screen' }]).webp({ quality: 82 }).toFile(join(out, 'headlights-glow-1280.webp'))
+await save('off', layer((c, on) => c * (0.42 * (1 - on) + 0.13 * on)))
+await save('led', layer((c, on) => c * on), [[14, 0.75], [50, 0.5]])
+const lit = layer((c, on, i) => lensArea[i])
+await save('projectors', lit)
+// What the lamp's own light brings out of the housing.
+await save('reflections', layer((c, on) => c * 0.8 * (1 - on)))
+const { halos } = await frame(lit, [[26, 1.5], [90, 1.6]])
+await sharp(halos[0].input).composite(halos.slice(1)).png().toBuffer().then((b) => sharp(b).resize(1280).webp({ quality: 86 }).toFile(`${OUT}/headlights-glow-1280.webp`))
