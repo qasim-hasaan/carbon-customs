@@ -118,14 +118,21 @@
   }
   /*
    * Chapter 05: the owner's side view on the left and top view (already turned) on the right, each whole and contained
-   * in its own cell: no crop, filter or mirroring. Both renders are 1550px wide at one scale, so equal cells keep one
+   * in its own cell: no crop, filter or mirroring (except while a finish change plays). Both renders are 1550px wide at one scale, so equal cells keep one
    * car size. Stacked, side view first, when the space is tall (550 and 1302 are the renders' heights).
    */
   .finish-views {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr);
     gap: 1rem; width: 100cqw; height: 100cqh;
   }
-  .finish-views > img { width: 100%; height: 100%; object-fit: contain; }
+  .finish-view { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  .finish-view > img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: contain; }
+  /* A finish change (Home.tsx): --paint runs from tail to nose, along the way the car points in each view. */
+  .finish-view { --along: 90deg; }
+  .finish-top { --along: 62deg; }
+  .finish-new { mask-image: linear-gradient(var(--along), #000 calc(var(--paint) - 6%), transparent calc(var(--paint) + 6%)); }
+  .finish-old { mask-image: linear-gradient(var(--along), transparent calc(var(--paint) - 6%), #000 calc(var(--paint) + 6%)); }
+  .finish-sheen { filter: brightness(1.7); mask-image: linear-gradient(var(--along), transparent calc(var(--paint) - 12%), rgb(0 0 0 / 0.75) var(--paint), transparent calc(var(--paint) + 5%)); }
   @container (aspect-ratio < 1.67) {
     .finish-views { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 550fr) minmax(0, 1302fr); gap: 0.5rem; }
   }
@@ -136,7 +143,7 @@
     .paint-explorer > :first-child { grid-area: 1 / 1; z-index: 1; align-self: start; }
     .paint-explorer > :nth-child(2) { grid-area: 1 / 1; }
     .finish-views { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 2rem; }
-    .finish-side { object-position: 50% 100%; }
+    .finish-side > img { object-position: 50% 100%; }
   }
   /* Phone landscape and other short screens: the cars share the first row with the heading and sit right of it. */
   @media (min-width: 640px) and (max-height: 500px) {

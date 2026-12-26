@@ -255,15 +255,45 @@ function ShowroomReel() {
 const finishLink = (id: string) => `/configurator?${chooseLivery(new URLSearchParams(), id)}`
 const views = (id: string) => (liveryById(id) ?? liveries.default).home!
 const sizes = { profile: '(min-width: 1024px) 50vw, 92vw', top: '(min-width: 1024px) 40vw, 92vw' }
-const srcSet = (v: { src: string; mobile: string }) => `${v.mobile} 760w, ${v.src} 1550w`
+type View = ReturnType<typeof views>['profile']
+const srcSet = (v: View) => `${v.mobile} 760w, ${v.src} 1550w`
+
+/**
+ * One view of the car. While the finish changes (`from` is the outgoing one), the new paint sweeps over the old from
+ * tail to nose with a light band on its edge (.finish-view in index.css); both renders share one silhouette.
+ */
+function FinishView({ view, from, sizes: s, alt, className }: { view: View; from?: View; sizes: string; alt: string; className: string }) {
+  const img = (v: View) => ({ src: v.src, srcSet: srcSet(v), sizes: s, width: v.width, height: v.height })
+  return (
+    <div className={`finish-view ${className}`}>
+      {from && <img {...img(from)} alt="" aria-hidden decoding="sync" className="finish-old" />}
+      <img {...img(view)} alt={alt} loading="lazy" decoding="async" className={from && 'finish-new'} />
+      {from && <img {...img(view)} alt="" aria-hidden decoding="sync" className="finish-sheen" />}
+    </div>
+  )
+}
 
 /**
  * Chapter 05. The configurator model from the side and from above, in the factory finish or one of the four featured
  * liveries (pre-rendered by the owner: no 3D here), leading into the live studio with the same choice.
  */
 function PaintExplorer() {
-  // chosen: the pressed button; shown: the pair on screen, which changes only once both of its images are decoded.
-  const [pick, setPick] = useState({ chosen: 'none', shown: 'none' })
+  // chosen: the pressed button; shown: the pair on screen, which changes only once both of its images are decoded;
+  // from: the pair being painted over, only while that plays.
+  const [pick, setPick] = useState<{ chosen: string; shown: string; from?: string }>({ chosen: 'none', shown: 'none' })
+  const stage = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (!pick.from) return
+    const ctx = gsap.context(() => {
+      gsap.timeline({ onComplete: () => setPick((p) => ({ ...p, from: undefined })) })
+        .fromTo('.finish-view', { '--paint': '-15%' }, { '--paint': '115%', duration: 1.1, ease: 'power2.inOut' }, 0)
+        // The car rolls a little toward its nose and settles back on its mark.
+        .to('.finish-side', { x: 16, duration: 0.55, ease: 'power2.out' }, 0)
+        .to('.finish-top', { x: 13, y: -8, duration: 0.55, ease: 'power2.out' }, 0)
+        .to('.finish-view', { x: 0, y: 0, duration: 0.75, ease: 'power3.inOut' }, 0.55)
+    }, stage)
+    return () => ctx.revert()
+  }, [pick.from, pick.shown])
   const request = useRef(0)
   const choose = (id: string) => {
     const r = ++request.current
@@ -276,12 +306,13 @@ function PaintExplorer() {
       img.src = pair[k].src
       return img.decode()
     })).then(
-      () => { if (r === request.current) setPick({ chosen: id, shown: id }) },
+      () => { if (r === request.current) setPick((p) => ({ chosen: id, shown: id, from: p.shown === id || reducedMotion() ? undefined : p.shown })) },
       // Keep the last good pair, and the button that goes with it.
       () => { if (r === request.current) setPick((p) => ({ ...p, chosen: p.shown })) },
     )
   }
   const { profile, top } = views(pick.shown)
+  const old = pick.from ? views(pick.from) : undefined
   const b = parseBuild(chooseLivery(new URLSearchParams(), pick.shown))
   const finish = `${b.livery.id === 'none' ? '' : `${b.livery.label} livery on `}${b.paint.label}, ${b.coat.label.toLowerCase()} finish, with ${b.calipers.label.toLowerCase()} calipers`
   const choices = [{ id: 'none', name: liveries.default.label, chip: paintChip('red', 'metallic') }, ...liveries.homepage.map((id) => liveryById(id)!)]
@@ -297,11 +328,9 @@ function PaintExplorer() {
         <div className="relative" data-reveal="up">
           {/* Side view left, top view (already turned) right, each whole and contained in its cell (.finish-views in index.css). */}
           <div className="absolute inset-0 [container-type:size]">
-            <div className="finish-views">
-              <img src={profile.src} srcSet={srcSet(profile)} sizes={sizes.profile} width={profile.width} height={profile.height} loading="lazy" decoding="async"
-                alt={`${carModel.name} from the side, ${finish}`} className="finish-side" />
-              <img src={top.src} srcSet={srcSet(top)} sizes={sizes.top} width={top.width} height={top.height} loading="lazy" decoding="async"
-                alt={`${carModel.name} from above, ${finish}`} className="finish-top" />
+            <div ref={stage} className="finish-views">
+              <FinishView view={profile} from={old?.profile} sizes={sizes.profile} alt={`${carModel.name} from the side, ${finish}`} className="finish-side" />
+              <FinishView view={top} from={old?.top} sizes={sizes.top} alt={`${carModel.name} from above, ${finish}`} className="finish-top" />
             </div>
           </div>
         </div>
@@ -311,14 +340,14 @@ function PaintExplorer() {
             <div className="flex gap-1.5" role="group" aria-label="Finish">
               {choices.map((c) => (
                 <button key={c.id} type="button" onClick={() => choose(c.id)} aria-pressed={pick.chosen === c.id} title={c.name}
-                  className={`border p-0.5 transition-colors ${pick.chosen === c.id ? 'border-fg' : 'border-transparent hover:border-line-strong'}`}>
+                  className={`border p-0.5 transition-[border-color,translate] duration-300 ease-[var(--ease)] ${pick.chosen === c.id ? '-translate-y-1 border-fg' : 'border-transparent hover:border-line-strong'}`}>
                   <img src={c.chip} alt="" width={360} height={220} loading="lazy" decoding="async" className="block h-9 w-[3.375rem] border border-line-strong object-cover" />
                   <span className="sr-only">{c.name}</span>
                 </button>
               ))}
             </div>
             {/* Hidden on short screens, where the row has to leave room for the back-to-top button. */}
-            <p className="label text-muted [@media(max-height:500px)]:hidden">{choices.find((c) => c.id === pick.chosen)!.name}</p>
+            <p key={pick.chosen} className="swap-in label text-muted [@media(max-height:500px)]:hidden">{choices.find((c) => c.id === pick.chosen)!.name}</p>
           </div>
           <Link to={finishLink(pick.chosen)} className="btn btn-primary">Open in the 3D studio <ArrowRight className="size-4" aria-hidden /></Link>
         </div>

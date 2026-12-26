@@ -471,6 +471,14 @@ test('with motion: smooth scroll reveals sections, the assembly advances and rev
   await chapter.getByRole('link', { name: /Build yours/ }).waitFor()
   // End scrolls smoothly to the last stage's focus; let it land before moving on.
   await page.waitForFunction(() => Math.abs(Number(document.querySelector<HTMLElement>('.cc-pin')?.dataset.progress) - .98) < .008)
+  // A new finish is painted over the old one, then the old pair leaves.
+  await scrollTo('#studio-title')
+  const studio = page.getByRole('region', { name: /Choose the finish/ })
+  await studio.getByRole('button', { name: 'Verde 27' }).click()
+  await studio.locator('.finish-old').first().waitFor({ state: 'attached' })
+  await studio.locator('.finish-old').first().waitFor({ state: 'detached' })
+  await studio.getByRole('img', { name: /from the side, Verde 27 livery/ }).waitFor()
+  assert.equal(await studio.locator('.finish-view img').count(), 2)
   await scrollTo('#inside-title')
   await page.waitForFunction(() => [...document.querySelectorAll('[aria-labelledby="inside-title"] [data-reveal]')].some((e) => e.hasAttribute('data-in')))
   await scrollTo('[aria-label="In the bays"]')
