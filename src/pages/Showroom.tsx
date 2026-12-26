@@ -44,23 +44,22 @@ export default function Showroom() {
     <>
       <Seo title="Vehicle Inventory" description="Browse sports cars, hot hatches, pickup trucks, SUVs, sedans and motorcycles at Carbon Customs, from a Mazda MX-5 to a McLaren 720S." image={images.areaShowroom.src} />
       <section className="border-b border-line">
-        <div className="container-page grid gap-8 pb-10 pt-8 md:pt-12 lg:grid-cols-12 lg:items-end">
-          <div className="@container lg:col-span-8">
+        <div className="container-page pb-10 pt-8 md:pt-12">
+          <div className="@container mx-auto text-center lg:w-2/3">
             {/* One line at every width: the heading is about 6 times its font size wide, so the size follows its column. */}
             <h1 className="display whitespace-nowrap text-[length:min(13rem,calc(100cqw/6.1))]">The collection<span className="text-accent">.</span></h1>
           </div>
-          <p className="max-w-md leading-relaxed text-muted md:text-lg lg:col-span-4">Sports cars, hot hatches, trucks, SUVs, sedans and motorcycles, each inspected on 120 points before it goes on sale.</p>
         </div>
       </section>
 
       <section className="container-page pb-16 md:pb-24">
         <div className="sticky top-0 z-30 -mx-5 grid grid-cols-[minmax(0,1fr)] gap-4 border-b border-line bg-bg px-5 py-4 md:-mx-10 md:px-10">
           <div className="flex items-center justify-between gap-4">
-          <div role="group" aria-label="Vehicle category" className="flex min-w-0 overflow-x-auto [scrollbar-width:none]">
-            <div className="inline-flex border border-line">
+          <div role="group" aria-label="Vehicle category" className="flex min-w-0 overflow-x-auto [scrollbar-width:none] md:flex-1">
+            <div className="inline-flex border border-line md:flex md:w-full">
               {segmentOptions.map((c) => (
                 <button key={c.value} type="button" aria-pressed={query.segment === c.value} onClick={() => update('type', c.value, c.value === 'all')}
-                  className={`min-h-11 whitespace-nowrap px-3 font-display text-sm font-semibold uppercase tracking-[0.08em] transition-colors duration-300 sm:px-5 sm:text-base ${query.segment === c.value ? 'bg-fg text-bg' : 'text-muted hover:text-fg'}`}>
+                  className={`min-h-11 whitespace-nowrap px-3 font-display text-sm font-semibold uppercase tracking-[0.08em] transition-colors duration-300 sm:text-base md:min-h-14 md:flex-auto lg:text-xl ${query.segment === c.value ? 'bg-fg text-bg' : 'text-muted hover:text-fg'}`}>
                   {c.label}
                 </button>
               ))}
