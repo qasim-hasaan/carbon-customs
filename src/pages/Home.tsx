@@ -16,7 +16,7 @@ import { serviceTracks } from '../content/serviceTracks'
 import { useAsync } from '../hooks/useAsync'
 import { EASE, introPending, reducedMotion } from '../hooks/useMotion'
 import { chooseLivery, liveries, liveryById, parseBuild } from '../lib/configurator'
-import { availabilityLabel, formatDistance, formatPrice, segmentLabel } from '../lib/format'
+import { formatDistance, formatPrice } from '../lib/format'
 import { getFeaturedVehicles } from '../services/vehicleService'
 import { getWorkshopServices } from '../services/workshopService'
 import type { VehicleListItem } from '../types'
@@ -198,10 +198,7 @@ function ShowroomReel() {
                 </Link>
               </div>
               <div key={v.id} aria-live="polite" className="swap-in flex flex-col">
-                <div className="flex items-center justify-between">
-                  <p className="label text-muted">{pad(index + 1)} <span className="text-line-strong">/</span> {pad(list.length)}</p>
-                  <p className="label text-muted">{segmentLabel[v.segment]} · {availabilityLabel[v.availability]}</p>
-                </div>
+                <p className="label text-muted">{pad(index + 1)} <span className="text-line-strong">/</span> {pad(list.length)}</p>
                 <p className="mt-8 text-sm text-muted lg:mt-auto">{v.year} {v.make}</p>
                 <h3 className="display mt-2 text-[clamp(2.75rem,4vw,4.25rem)]">
                   <Link to={`/showroom/${v.id}`} className="hover:text-accent focus-visible:text-accent">{v.model}</Link>

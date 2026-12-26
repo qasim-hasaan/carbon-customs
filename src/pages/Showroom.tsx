@@ -53,7 +53,7 @@ export default function Showroom() {
       </section>
 
       <section className="container-page pb-16 md:pb-24">
-        <div className="sticky top-0 z-30 -mx-5 grid grid-cols-[minmax(0,1fr)] gap-4 border-b border-line bg-bg px-5 py-4 md:-mx-10 md:px-10">
+        <div className="-mx-5 grid grid-cols-[minmax(0,1fr)] gap-4 border-b border-line bg-bg px-5 py-4 md:-mx-10 md:px-10">
           <div className="flex items-center justify-between gap-4">
           <div role="group" aria-label="Vehicle category" className="flex min-w-0 overflow-x-auto [scrollbar-width:none] md:flex-1">
             <div className="inline-flex border border-line md:flex md:w-full">
